@@ -8,3 +8,6 @@
 - R9 CI: see the exact revision's Actions run.
 - Archive contains historical unreviewed sources. The R7 LaTeX note is superseded numerically by R9; do not submit it unchanged.
 - Submission: seek independent expert feedback first; no preprint or journal submission has been made.
+
+## R10 kernel audit
+The very short one-point criteria of R9 are vacuous; see research/R10_KERNEL.md. R10 replaces them with sufficient paired/multiple-orbit conditions; none of the required uniform geometric assertions is proved. Exact numeric tests passed locally.

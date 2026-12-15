@@ -11,6 +11,7 @@ on:
       - 'research/check_r8.py'
       - 'research/check_mu.py'
       - 'research/check_layercake.py'
+      - 'research/check_kernel.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -41,6 +42,7 @@ jobs:
           python3 research/check_r8.py
           python3 research/check_mu.py
           python3 research/check_layercake.py
+          python3 research/check_kernel.py
       - name: Check proof placeholders
         run: |
           if grep -En '(^|[[:space:]])(sorry|admit|axiom)([[:space:]]|$)' Goldberg.lean Goldberg/*.lean; then exit 1; fi

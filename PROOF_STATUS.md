@@ -27,3 +27,7 @@ R12 Lean CI passed (49669757153). R13 derives a quantitative Clark-measure deriv
 ## R14 — quantitative nondegeneration
 
 Under previous analytic reductions, the new proof draft excludes same-label cuffs of length <=0.3 by localized quasiconformal surgery and gives a compactness gate for the doubled core, with an explicit finite bounded-length generating graph. Mixed-label cuffs were bounded in R13. The exact numerical certificate was run locally. The analytic surgery proof is not independently reviewed or Lean-formalized. The global G8 contraction and elimination remain OPEN. See research/R14_SURGERY.md.
+
+## R14ABC — structural minimizer restrictions
+
+R14 CI passed (49672340769). R14ABC derives Fourier rigidity in cyclic covers, an exact core critical-multiplicity count and a variational support bound (analytic draft using prior length/word gates). G8 minimizers have at least four active marked points; G1 minimizers all three, excluding the R12 singleton-nonescaping secondary-minimizer type conditionally. G8 moduli search is reduced to separated domains of at most six real coordinates. Improved Clark and critical-distance criteria are certified numerically; the conditional box aggregator is tested on synthetic records only. No global domain cover, uniform contraction, or full elimination is proved. See research/R14ABC_STRUCTURE.md. New Lean lemmas are elementary arithmetic/combinatorial implications only; see actual CI status.

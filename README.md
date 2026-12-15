@@ -31,3 +31,7 @@ The R12 build passed. See research/R13_R14_CUSPS.md for a Clark-measure contract
 ## R14 nondegeneration update
 
 See research/R14_SURGERY.md for the same-label cuff length >0.3 result (conditional on the prior analytic reductions), quantitative quasiconformal surgery, and compactness gate. Full G8 elimination remains open; no unconditional proof is claimed.
+
+## R14ABC update
+
+See research/R14ABC_STRUCTURE.md for cyclic-strip Fourier rigidity, core critical counts, variational support restriction, a six-real-coordinate minimizer search reduction, improved Clark bounds and critical-distance exclusions. R14 CI passed. The new exact box checker needs independently certified geometric input; its examples are synthetic. G8 and G1 remain open.

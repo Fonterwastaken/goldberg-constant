@@ -1,5 +1,10 @@
 # Goldberg constant A₂ — research in progress
 
-This repository studies the Goldberg constant A₂. The conjecture A₂ = μ is not solved here. In particular G1 and G8 are open obligations. The proposed improved lower bound and geometric lemmas require independent mathematical verification. A successful Lean build of conditional reductions must not be interpreted as a proof of the conjecture.
+This repository studies the conjecture A₂ = μ. **It is not solved here.** G1 and G8 remain unresolved.
 
-Lean 4 / Mathlib v4.19.0. Run `lake build`. See the audit notes for the scope of each result.
+- Active Lean 4 / Mathlib v4.19.0 modules contain explicit conditional reductions, arithmetic lemmas and an attempted formalization of a polynomial witness proving nonemptiness.
+- Historical research notes and scripts R1–R7 are under archive/. They are unreviewed and may include errors; the LaTeX source of the R7 note is included.
+- R8 proposes a sharper lower bound A₂ ≥ 0.00985, conditional on the geometric proof and classical analytic inputs. See research/R8.md and research/check_r8.py.
+- A successful Lean build is not equivalent to a solution of the conjecture. See PROOF_STATUS.md.
+
+Run the arithmetic scripts with Python 3 and the Lean project with `lake build`. Consult the Actions logs for actual compilation status. The first run failed at checkout before Lean could start; the workflow now checks out main explicitly and verifies the revision.

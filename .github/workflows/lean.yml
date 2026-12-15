@@ -3,26 +3,45 @@ on:
   push:
     branches: [main]
     paths:
-      - '**.lean'
+      - 'Goldberg.lean'
+      - 'Goldberg/**'
       - 'lean-toolchain'
       - 'lakefile.toml'
       - '.github/workflows/lean.yml'
+      - 'research/check_r8.py'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout branch (prior SHA fetch failed)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Record actual checkout
+        run: |
+          echo "Event revision: $GITHUB_SHA"
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Exact arithmetic certificates
+        run: |
+          python3 archive/R7/check_bounds.py
+          python3 research/check_r8.py
+      - name: Check proof placeholders
+        run: |
+          if grep -En '(^|[[:space:]])(sorry|admit|axiom)([[:space:]]|$)' Goldberg.lean Goldberg/*.lean; then exit 1; fi
       - uses: leanprover/lean-action@v1
         with:
           build: true
       - name: Audit active theorem dependencies
         run: |
           set -o pipefail
-          lake env lean Goldberg/Reduction.lean | tee reduction-axioms.txt
-          lake env lean Goldberg/Bounds.lean | tee bounds-axioms.txt
-          lake env lean Goldberg/Arithmetic.lean | tee arithmetic-axioms.txt
+          for m in Reduction Bounds Arithmetic Witness R8; do
+            lake env lean "Goldberg/$m.lean" | tee "$m-axioms.txt"
+          done
           if grep -q 'sorryAx' *-axioms.txt; then exit 1; fi

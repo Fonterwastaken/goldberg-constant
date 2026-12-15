@@ -64,6 +64,21 @@ For small-radius G1/G8, the positive outer word classification (Bergweiler–Ere
 
 Compactness therefore yields a constant theta<1 bounding ||df|| uniformly on the above compact regions for these families, when the word and collision exclusions hold throughout the family. This is a qualitative statement, with no numerical estimate on theta. In particular, if a compact region contains the outer geodesics of such a family, the sufficient uniform thresholds from R9 are theta<2 acosh(5)/4.7 for G8 (approximately 0.9755), and theta<2 acosh(3)/4.25 for G1 (approximately 0.8295). Neither threshold has been established. A bare uniform strict contraction is insufficient to close either case.
 
+## 5a. The compact region does contain all outer geodesics under a length cutoff
+
+Here is a quantitative geometric compactness supplement to section 5. Suppose the marked points have modulus <=R0<1, pairwise Euclidean separation >=delta>0, and the outer simple geodesic gamma has hyperbolic length ell<=T. Then every p on gamma satisfies
+
+ |p| <= R1 := tanh(atanh(R0)+T/4) < 1,
+ |p-a| >= (1-R0*R1)*(delta/2)^(exp(T/2)) > 0
+
+for every marked point a. Indeed the shorter arc of gamma between p and any q on gamma has length <=T/2. Since the hyperbolic metric of D is no larger than that of the punctured disk, gamma lies in the closed hyperbolic disk of D about p of radius T/2. Such a disk is also a Euclidean disk, hence contains the bounded interior of the Jordan curve gamma and all marks. The triangle inequality in D gives the first bound.
+
+For the second, select another mark b with |b-a|>=delta. Since b is inside gamma, the maximum of |z-a| on the closed Jordan interior occurs on gamma, giving q on gamma with |q-a|>=delta. Apply T_a(z)=(z-a)/(1-conj(a)z). Then |T_a(q)|>=delta/2, and the domain D minus all marks embeds in D minus {a}. The punctured disk metric of curvature -1 after T_a is |dw|/(|w| log(1/|w|)). The radial distance lower bound and the shorter gamma arc imply
+ |log(log(1/|T_a(p)|)/log(1/|T_a(q)|))| <= T/2.
+Hence log(1/|T_a(p)|) <= exp(T/2)*log(2/delta) and |T_a(p)| >= (delta/2)^exp(T/2). Multiply by |1-conj(a)p| >=1-R0*R1.
+
+Thus the continuity/compactness argument of section 5 really gives uniform strict contraction on all outer geodesics with bounded ell, not just on a chosen auxiliary compact region. For G8 the earlier collision and word reductions are still analytic inputs; for G1 use any fixed gap cutoff r0<mu so no collision is possible. The resulting theta<1 is nonconstructive, and may be too close to 1 to meet the numerical thresholds. This does not close either residual case.
+
 ## 6. Next mathematical target
 
 G8: prove an explicit theta bound on the outer geodesics, or exploit the active-support constraints and boundary escape to prove impossibility of a minimum. G1: treat the antipodal repeated-label case with arbitrary singleton position and no real symmetry, and the both-escaping case. None is automatically covered by Belgian Chocolate. The variational lemma is elementary; its novelty and relation to existing extremal deformation theory require review.

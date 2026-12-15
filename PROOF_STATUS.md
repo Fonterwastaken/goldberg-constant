@@ -11,3 +11,7 @@
 
 ## R10 kernel audit
 The very short one-point criteria of R9 are vacuous; see research/R10_KERNEL.md. R10 replaces them with sufficient paired/multiple-orbit conditions; none of the required uniform geometric assertions is proved. Exact numeric tests passed locally.
+
+## R11 structural update
+
+R10 CI passed (49664912968). R11 proves a variational active-support restriction in the analytic draft and a compactness argument, plus qualitative uniform Schwarz–Pick deficit on compact regions under the existing collision/word reductions. G8 and G1 are NOT eliminated, and the analytic theorem is not fully formalized. See research/R11_STRUCTURE.md. The new Lean module covers only elementary algebraic lemmas; consult its actual CI result.

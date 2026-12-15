@@ -15,3 +15,7 @@ Run the arithmetic scripts with Python 3 and the Lean project with `lake build`.
 ## R9 update
 
 The R8 cutoff CI passed. R9 proposes A₂ ≥ 0.009885 using a layer-cake bound, and gives quantitative sufficient criteria for excluding G1 and G8 via kernel displacement. Neither residual case is closed. See research/R9.md, research/check_layercake.py and PROOF_STATUS.md. Review/publication steps: research/PUBLICATION_PLAN.md.
+
+## R11 structural update
+
+See research/R11_STRUCTURE.md for a boundary-escape/active-support theorem, compactness, and a qualitative Schwarz–Pick deficit. No full solution is claimed. R10 CI passed; R11 adds algebraic formalizations only.

@@ -17,15 +17,20 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - name: Checkout branch (prior SHA fetch failed)
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 1
-          persist-credentials: false
-      - name: Record actual checkout
+      - name: Checkout exact revision with matching Git object format
+        shell: bash
         run: |
-          echo "Event revision: $GITHUB_SHA"
+          set -euo pipefail
+          case "${#GITHUB_SHA}" in
+            64) object_format=sha256 ;;
+            40) object_format=sha1 ;;
+            *) echo "Unexpected Git object id length"; exit 1 ;;
+          esac
+          git init --object-format="$object_format" .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA" || git fetch --no-tags --depth=1 origin refs/heads/main
+          git checkout --detach FETCH_HEAD
+          echo "Expected revision: $GITHUB_SHA"
           git rev-parse HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Exact arithmetic certificates

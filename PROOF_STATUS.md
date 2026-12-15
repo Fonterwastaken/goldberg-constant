@@ -19,3 +19,7 @@ R10 CI passed (49664912968). R11 proves a variational active-support restriction
 ## R12 secondary minimization and symmetric subclass
 
 A secondary minimizing counterexample in G8 must have both labels escaping; in G1 it has both labels escaping or the singleton at 0 and the repeated points antipodal. The real-symmetric subset of the latter geometry is excluded by an exact harmonic-measure lower certificate using the external 2026 Belgian Chocolate threshold theorem. The general complex case and both-escaping case remain open. The proof draft is research/R12_SYMMETRY.md; new algebraic Lean lemmas and Python certificate are subject to CI. No full solution or independent review is claimed.
+
+## R13/R14 — Clark-measure and kernel criteria
+
+R12 Lean CI passed (49669757153). R13 derives a quantitative Clark-measure derivative deficit from repeated-image cusp lifts, explicit target cusp height bounds, stronger one-point exclusion criteria, and a lower bound on mixed-label internal cuffs, within the previous analytic length/word reductions. Exact numerical certificates and elementary Lean lemmas are included. The necessary universal source geometry is NOT proved: R13's uniform bound and R14's full G8 elimination remain open. No full solution or independent review is claimed. See research/R13_R14_CUSPS.md and current CI.

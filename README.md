@@ -23,3 +23,7 @@ See research/R11_STRUCTURE.md for a boundary-escape/active-support theorem, comp
 ## R12 update
 
 Secondary minimizers and the exact real-symmetric G1 exclusion are in research/R12_SYMMETRY.md. This uses the published-as-preprint Belgian Chocolate disk threshold theorem as an external input. The full G1 and G8 cases remain open.
+
+## R13/R14 update
+
+The R12 build passed. See research/R13_R14_CUSPS.md for a Clark-measure contraction formula, certified cusp-pair and kernel exclusion thresholds, and a quantitative mixed-label cuff lower bound. R13 uniform contraction and R14 full G8 elimination remain open.

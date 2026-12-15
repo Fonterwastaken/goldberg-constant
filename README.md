@@ -2,9 +2,12 @@
 
 This repository studies the conjecture A₂ = μ. **It is not solved here.** G1 and G8 remain unresolved.
 
-- Active Lean 4 / Mathlib v4.19.0 modules contain explicit conditional reductions, arithmetic lemmas and an attempted formalization of a polynomial witness proving nonemptiness.
+- Active Lean 4 / Mathlib v4.19.0 modules contain explicit conditional reductions, arithmetic lemmas and a kernel-checked polynomial witness proving nonemptiness.
 - Historical research notes and scripts R1–R7 are under archive/. They are unreviewed and may include errors; the LaTeX source of the R7 note is included.
 - R8 proposes a sharper lower bound A₂ ≥ 0.00985, conditional on the geometric proof and classical analytic inputs. See research/R8.md and research/check_r8.py.
 - A successful Lean build is not equivalent to a solution of the conjecture. See PROOF_STATUS.md.
 
 Run the arithmetic scripts with Python 3 and the Lean project with `lake build`. Consult the Actions logs for actual compilation status. The first run failed at checkout before Lean could start; the workflow now checks out main explicitly and verifies the revision.
+
+- Exact upper cutoff: mu < 0.0255, using the published conformal representation, a harmonic barrier and exact rational certificates. See research/MU_CUTOFF.md.
+- Lean CI and dependency audit passed at revision 892227637f4f97588fd4ee34e6cf27c21146af42467cf0c842b1b6f9847e4384: https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49661973503. This certifies the active Lean statements at that revision, not the conjecture.

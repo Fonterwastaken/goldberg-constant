@@ -9,6 +9,7 @@ on:
       - 'lakefile.toml'
       - '.github/workflows/lean.yml'
       - 'research/check_r8.py'
+      - 'research/check_mu.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -37,6 +38,7 @@ jobs:
         run: |
           python3 archive/R7/check_bounds.py
           python3 research/check_r8.py
+          python3 research/check_mu.py
       - name: Check proof placeholders
         run: |
           if grep -En '(^|[[:space:]])(sorry|admit|axiom)([[:space:]]|$)' Goldberg.lean Goldberg/*.lean; then exit 1; fi

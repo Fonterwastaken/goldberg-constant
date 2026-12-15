@@ -1,0 +1,35 @@
+PASS: residual profiles: [(2, 1, 3), (3, 2, 5)]
+PASS: R6 numeric bridge k=3
+PASS: R6 numeric bridge k=5
+--- archived R1 arithmetic ---
+(2, 1, (1, 1), (1,))
+(3, 1, (1, 1, 1), (1,))
+(3, 1, (2, 1), (1,))
+(3, 2, (1, 1, 1), (1, 1))
+(3, 2, (1, 1, 1), (2,))
+(3, 2, (2, 1), (1, 1))
+(3, 2, (2, 1), (2,))
+(3, 2, (3,), (1, 1))
+PASS: rational inequalities and eight partition patterns
+--- archived R2 arithmetic ---
+PASS: symbolic trace, determinant, Hurwitz and Vieta identities; all 64 parity-residue cases
+PASS: 7 positive sorted solutions in [1,120]^3 descend to (0,1,1); finite check only
+Numerical threshold (illustrative, not interval certified): 0.04828502424820612
+--- archived R3 arithmetic ---
+PASS: q <= 3, length >= 17627/5000: r > 19/2000 (if r <= 0.026)
+PASS: q <= 4, length >= 5731/1250: r > 13/500 (if r <= 0.026)
+PASS: q <= 5, length >= 5731/1250: r > 227/10000 (if r <= 0.026)
+PASS: all rational certificates
+--- archived R4 arithmetic ---
+PASS: q=3, ell >= 2 acosh(3), r > 977/100000 if r <= 0.026
+PASS: q=5, ell >= 2 acosh(5), r > 229/10000 if r <= 0.026
+PASS: all exact arithmetic checks
+--- archived R5 arithmetic ---
+PASS: absolute trace >=14 implies r>0.031, contradiction if r<=0.026
+PASS: ell<19/4, exp(-collar_width)<5/6
+PASS: q=5, at most 5 radial rays implies r>2297/100000 (if r<=0.026)
+PASS: q=5, at most 4 radial rays implies r>1231/50000 (if r<=0.026)
+PASS: q=5, at most 3 radial rays implies r>2763/100000 (if r<=0.026)
+PASS: positive word cyclic classes: {'AAABB': -22, 'AABAB': 10}
+PASS: all exact arithmetic checks (geometry not machine-verified)
+PASS: finite checks; no analytic theorem or Lean compilation certified

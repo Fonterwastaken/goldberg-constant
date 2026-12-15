@@ -1,0 +1,7 @@
+PASS: absolute trace >=14 implies r>0.031, contradiction if r<=0.026
+PASS: ell<19/4, exp(-collar_width)<5/6
+PASS: q=5, at most 5 radial rays implies r>2297/100000 (if r<=0.026)
+PASS: q=5, at most 4 radial rays implies r>1231/50000 (if r<=0.026)
+PASS: q=5, at most 3 radial rays implies r>2763/100000 (if r<=0.026)
+PASS: positive word cyclic classes: {'AAABB': -22, 'AABAB': 10}
+PASS: all exact arithmetic checks (geometry not machine-verified)

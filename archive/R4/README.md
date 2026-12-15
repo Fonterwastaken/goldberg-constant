@@ -1,0 +1,2 @@
+# Goldberg R4
+Partial research checkpoint. The full conjecture and G1 are NOT solved. New cusp-tail modulus estimate, exact rational lower bound A2 >= 0.00977 (assuming the mathematical proof in PROOF.md and its published inputs), uniform collision exclusion, and compactness reduction. G8 remains open. Run `python verify.py` for the rational certificate. `Arithmetic.lean` is uncompiled and covers only rational arithmetic. No claim of novelty or priority; no GitHub publication. See PROOF.md for all dependencies and limitations.

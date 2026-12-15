@@ -23,3 +23,7 @@ A secondary minimizing counterexample in G8 must have both labels escaping; in G
 ## R13/R14 — Clark-measure and kernel criteria
 
 R12 Lean CI passed (49669757153). R13 derives a quantitative Clark-measure derivative deficit from repeated-image cusp lifts, explicit target cusp height bounds, stronger one-point exclusion criteria, and a lower bound on mixed-label internal cuffs, within the previous analytic length/word reductions. Exact numerical certificates and elementary Lean lemmas are included. The necessary universal source geometry is NOT proved: R13's uniform bound and R14's full G8 elimination remain open. No full solution or independent review is claimed. See research/R13_R14_CUSPS.md and current CI.
+
+## R14 — quantitative nondegeneration
+
+Under previous analytic reductions, the new proof draft excludes same-label cuffs of length <=0.3 by localized quasiconformal surgery and gives a compactness gate for the doubled core, with an explicit finite bounded-length generating graph. Mixed-label cuffs were bounded in R13. The exact numerical certificate was run locally. The analytic surgery proof is not independently reviewed or Lean-formalized. The global G8 contraction and elimination remain OPEN. See research/R14_SURGERY.md.

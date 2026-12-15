@@ -27,3 +27,7 @@ Secondary minimizers and the exact real-symmetric G1 exclusion are in research/R
 ## R13/R14 update
 
 The R12 build passed. See research/R13_R14_CUSPS.md for a Clark-measure contraction formula, certified cusp-pair and kernel exclusion thresholds, and a quantitative mixed-label cuff lower bound. R13 uniform contraction and R14 full G8 elimination remain open.
+
+## R14 nondegeneration update
+
+See research/R14_SURGERY.md for the same-label cuff length >0.3 result (conditional on the prior analytic reductions), quantitative quasiconformal surgery, and compactness gate. Full G8 elimination remains open; no unconditional proof is claimed.

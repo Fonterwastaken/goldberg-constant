@@ -1,11 +1,10 @@
-# Proof status
+# Current proof status — R9
 
-- A₂ = μ: unresolved; no priority or full proof claimed.
-- R1–R7: historical text-source archive uploaded. PDF and some auxiliary generated files are not included; use the R7 LaTeX source.
-- R8: explicit polynomial witness and normalized circumcenter argument; proposed improved bound 0.00985. Rational certificate executed locally. Geometry and cited analytic premises require further work and independent review.
-- Lean: conditional theorems and witness source prepared; compilation not confirmed. First two runs failed before Lean at the checkout step; see GitHub Actions for the latest run.
-- Formalizing the full analytic theorem or closing G1/G8 is a separate open task.
-
-## CI and cutoff update
-
-The active Lean library passed CI at revision 892227637f4f97588fd4ee34e6cf27c21146af42467cf0c842b1b6f9847e4384, including the witness and axiom audit (only standard Lean axioms). See run 49661973503. The exact numerical cutoff mu<0.0255 is derived in research/MU_CUTOFF.md using a published conformal formula and harmonic comparison; this analytic derivation is not Lean-formalized. G1/G8 remain open. No full solution is claimed.
+- Full conjecture A₂ = μ: unresolved. No claim of priority or independent peer review.
+- R8 and exact cutoff certificate: CI passed at ac211fd3550f3e462bba10f12739c60f7c0c4a2b3ba147701dc100db2ecb125b, run 49662962427.
+- R9: proposed A₂ >= 0.009885, G8 radius > 0.022975; exact rational certificates executed locally, based on the analytic layer-cake estimate. See research/R9.md.
+- G1 and G8 remain open. R9 gives sufficient geodesic-length thresholds and short-kernel displacement criteria, not uniform bounds on the kernel.
+- The active Lean code proves only its stated algebraic and conditional implications. The geometric, covering, harmonic and external analytic estimates are not all Lean formalized.
+- R9 CI: see the exact revision's Actions run.
+- Archive contains historical unreviewed sources. The R7 LaTeX note is superseded numerically by R9; do not submit it unchanged.
+- Submission: seek independent expert feedback first; no preprint or journal submission has been made.

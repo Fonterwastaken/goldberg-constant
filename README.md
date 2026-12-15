@@ -11,3 +11,7 @@ Run the arithmetic scripts with Python 3 and the Lean project with `lake build`.
 
 - Exact upper cutoff: mu < 0.0255, using the published conformal representation, a harmonic barrier and exact rational certificates. See research/MU_CUTOFF.md.
 - Lean CI and dependency audit passed at revision 892227637f4f97588fd4ee34e6cf27c21146af42467cf0c842b1b6f9847e4384: https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49661973503. This certifies the active Lean statements at that revision, not the conjecture.
+
+## R9 update
+
+The R8 cutoff CI passed. R9 proposes A₂ ≥ 0.009885 using a layer-cake bound, and gives quantitative sufficient criteria for excluding G1 and G8 via kernel displacement. Neither residual case is closed. See research/R9.md, research/check_layercake.py and PROOF_STATUS.md. Review/publication steps: research/PUBLICATION_PLAN.md.

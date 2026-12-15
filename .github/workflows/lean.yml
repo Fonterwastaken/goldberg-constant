@@ -1,0 +1,28 @@
+name: Goldberg Lean proof audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.lean'
+      - 'lean-toolchain'
+      - 'lakefile.toml'
+      - '.github/workflows/lean.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build: true
+      - name: Audit active theorem dependencies
+        run: |
+          set -o pipefail
+          lake env lean Goldberg/Reduction.lean | tee reduction-axioms.txt
+          lake env lean Goldberg/Bounds.lean | tee bounds-axioms.txt
+          lake env lean Goldberg/Arithmetic.lean | tee arithmetic-axioms.txt
+          if grep -q 'sorryAx' *-axioms.txt; then exit 1; fi

@@ -19,3 +19,7 @@ The R8 cutoff CI passed. R9 proposes A₂ ≥ 0.009885 using a layer-cake bound,
 ## R11 structural update
 
 See research/R11_STRUCTURE.md for a boundary-escape/active-support theorem, compactness, and a qualitative Schwarz–Pick deficit. No full solution is claimed. R10 CI passed; R11 adds algebraic formalizations only.
+
+## R12 update
+
+Secondary minimizers and the exact real-symmetric G1 exclusion are in research/R12_SYMMETRY.md. This uses the published-as-preprint Belgian Chocolate disk threshold theorem as an external input. The full G1 and G8 cases remain open.

@@ -15,3 +15,7 @@ The very short one-point criteria of R9 are vacuous; see research/R10_KERNEL.md.
 ## R11 structural update
 
 R10 CI passed (49664912968). R11 proves a variational active-support restriction in the analytic draft and a compactness argument, plus qualitative uniform Schwarz–Pick deficit on compact regions under the existing collision/word reductions. G8 and G1 are NOT eliminated, and the analytic theorem is not fully formalized. See research/R11_STRUCTURE.md. The new Lean module covers only elementary algebraic lemmas; consult its actual CI result.
+
+## R12 secondary minimization and symmetric subclass
+
+A secondary minimizing counterexample in G8 must have both labels escaping; in G1 it has both labels escaping or the singleton at 0 and the repeated points antipodal. The real-symmetric subset of the latter geometry is excluded by an exact harmonic-measure lower certificate using the external 2026 Belgian Chocolate threshold theorem. The general complex case and both-escaping case remain open. The proof draft is research/R12_SYMMETRY.md; new algebraic Lean lemmas and Python certificate are subject to CI. No full solution or independent review is claimed.

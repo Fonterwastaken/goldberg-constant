@@ -40,9 +40,22 @@ jobs:
       - name: Check proof placeholders
         run: |
           if grep -En '(^|[[:space:]])(sorry|admit|axiom)([[:space:]]|$)' Goldberg.lean Goldberg/*.lean; then exit 1; fi
-      - uses: leanprover/lean-action@v1
-        with:
-          build: true
+      - name: Install pinned Lean toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/goldberg-elan-init.sh
+          sh /tmp/goldberg-elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve pinned Mathlib dependencies
+        run: |
+          lean --version
+          lake --version
+          lake update
+      - name: Download Mathlib compiled cache
+        run: lake exe cache get
+      - name: Compile active Lean library
+        run: lake build
       - name: Audit active theorem dependencies
         run: |
           set -o pipefail

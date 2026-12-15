@@ -6,13 +6,13 @@ noncomputable section
 theorem sqrt_minorant (v : ℝ) (hv0 : 0 ≤ v) (hv1 : v ≤ 1) :
     (1-v)*(1+v/2) ≤ Real.sqrt (1-v) := by
   have hn : 0 ≤ (1-v)*(1+v/2) := mul_nonneg (sub_nonneg.mpr hv1) (by linarith)
-  have hc : 0 ≤ (1-v)*v^2*(3+v) := by positivity
+  have hc : 0 ≤ (1-v)*v^2*(3+v) :=
+    mul_nonneg (mul_nonneg (sub_nonneg.mpr hv1) (sq_nonneg v)) (by linarith)
   have hdiff : 1-v-((1-v)*(1+v/2))^2 = (1-v)*v^2*(3+v)/4 := by ring
   have hsq : ((1-v)*(1+v/2))^2 ≤ 1-v := by linarith
   have hreal := Real.sq_sqrt (sub_nonneg.mpr hv1)
   have hr := Real.sqrt_nonneg (1-v)
-  by_contra h
-  have hlt : Real.sqrt (1-v) < (1-v)*(1+v/2) := lt_of_not_ge h
+  by_contra! hlt
   have hlt2 := pow_lt_pow_left₀ hlt hr (n := 2) (by decide)
   linarith
 

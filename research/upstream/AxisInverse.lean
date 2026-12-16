@@ -47,7 +47,7 @@ theorem r73_axisInv_strip (c a L : ℝ) (z : ℂ)
     exact Complex.div_ofReal_im _ _
   rw [he,Complex.log_im,abs_div,abs_of_pos hL]
   have hh := div_lt_div_of_pos_right harg hL
-  convert hh using 1 <;> ring
+  simpa only [div_div_eq_div_mul] using hh
 
 theorem r73_axisInv_diff (c a L : ℝ) (z : ℂ)
     (ha : 0<a) (hz : 0<z.im) :
@@ -60,10 +60,10 @@ theorem r73_axisInv_diff (c a L : ℝ) (z : ℂ)
     exact Or.inl hre
   have hd1 : DifferentiableAt ℂ (r73_cross c a) z := by
     unfold r73_cross
-    have hu := (differentiableAt_const (a:ℂ)).add
-      (differentiableAt_id.sub_const (c:ℂ))
-    have hv := (differentiableAt_const (a:ℂ)).sub
-      (differentiableAt_id.sub_const (c:ℂ))
+    have hconst : DifferentiableAt ℂ (fun _ : ℂ => (a:ℂ)) z := differentiableAt_const _
+    have hsub : DifferentiableAt ℂ (fun w : ℂ => w-(c:ℂ)) z := differentiableAt_id.sub_const _
+    have hu := hconst.add hsub
+    have hv := hconst.sub hsub
     exact hu.div hv hd
   have hd2 : DifferentiableAt ℂ (fun w => -Complex.I*r73_cross c a w) z :=
     (differentiableAt_const (-Complex.I)).mul hd1
@@ -113,7 +113,7 @@ theorem r73_axis_left_inverse (c a L : ℝ) (w : ℂ)
     (ha : 0<a) (hL : 0<L) (hw : |w.im|<Real.pi/(2*L)) :
     r73_axisInv c a L (r64_axis c a L w)=w := by
   let t := r64_axisT L w
-  have h1 := r64_axisT_den L w hL hw
+  have h1 : 1+t≠0 := r64_axisT_den L w hL hw
   have hp := r64_axis_positive c a L w ha hL hw
   have hd := r73_cross_den c a (r64_axis c a L w) hp
   have hcross : r73_cross c a (r64_axis c a L w)=t := by

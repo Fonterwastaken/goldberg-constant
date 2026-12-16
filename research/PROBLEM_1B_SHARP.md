@@ -103,13 +103,15 @@ For s>0 define
 
     F_s(z)=z J(s(1−z)/(1+z)).
 
-It has exactly one simple zero in D and F_s'(0)=J(s). We now count all its 1-points, without relying on numerical root counts. Fix 0<ρ<1. Choose W>v so |J(w)|>2/ρ for Re w≥0, |w|≥W. For |z|≤ρ, the real part of w=s(1−z)/(1+z) is at least s(1−ρ)/(1+ρ); hence J(w) tends uniformly in modulus to infinity there. On |z|=ρ, |F_s|>1 for large s, so Rouché gives exactly one simple 1-point inside |z|<ρ. On |z|≥ρ, |w|≥W there is no 1-point since |F_s|>2.
+It has exactly one simple zero in D and F_s'(0)=J(s). Here is a root count which avoids Rouché entirely. Fix 0<ρ<ρ'<1 and choose W>v so |J(w)|>2/ρ for Re w≥0, |w|≥W. Write w_s(z)=s(1−z)/(1+z) and g_s(z)=1/J(w_s(z)). On |z|≤ρ', the real part of w_s(z) is at least s(1−ρ')/(1+ρ'), hence g_s tends uniformly to 0 there. Cauchy's derivative estimate gives sup_{|z|≤ρ}|g_s'(z)|→0. For sufficiently large s, g_s maps the closed disk |z|≤ρ strictly into itself and has derivative norm <1/2 there. Integration along line segments gives a contraction on this complete disk, so Banach's fixed-point theorem gives exactly one fixed point, in its interior. Since F_s(z)−1=(z−g_s(z))/g_s(z) and 1−g_s'≠0 there, that 1-point is simple.
 
-On the bounded right half-disk V={Re w>0, |w|<W}, use
+On |z|≥ρ, |w_s(z)|≥W there is no 1-point since |F_s(z)|>2. On the bounded right half-disk V={Re w>0, |w|<W}, use
 
     G_s(w)=((s−w)/(s+w)) J(w)−1.
 
-This converges uniformly on its closure to J(w)−1, with exactly one simple interior zero v and no boundary zeros. The functions extend to a neighborhood of the closure for large s. Rouché on the piecewise smooth Jordan boundary gives exactly one zero v_s in V. Rouché on arbitrarily small circles around v gives v_s→v. Real symmetry and uniqueness give v_s real. It is positive and s>v_s for large s. The inverse images of V lie in |z|>ρ for large s, as (s−w)/(s+w)→1 uniformly for bounded w. Thus exactly two simple 1-points in D, one in |z|<ρ and one at b_s=(s−v_s)/(s+v_s). These regions exhaust all points in D. No boundary roots were included.
+This converges uniformly on its closure to J(w)−1, which has exactly one simple interior zero v and no boundary zeros. Choose a small closed disk K centered at v, strictly inside V, such that |J'(w)−J'(v)|<|J'(v)|/4 on K. On the compact complement of the interior of K in the closed half-disk, |J−1| has a positive minimum, so G_s has no zeros there for sufficiently large s. On K the derivatives G_s' converge uniformly to J', directly by differentiating the displayed formula (or by Cauchy). Hence |G_s'−J'(v)|<|J'(v)|/2 there. Integrating derivatives along straight segments implies G_s is injective on K and its derivative is nonzero. Along the real diameter of K, the endpoints of G_s have opposite signs for large s: J(v)=1, J'(v) is real nonzero, and the interval was chosen sufficiently small. Real symmetry and the intermediate value theorem give a unique real simple zero v_s in the interior of K. Repeating the compact-complement argument for arbitrarily small disks yields v_s→v.
+
+For large s, v_s>0 and s>v_s. The inverse images of V lie in |z|>ρ, because (s−w)/(s+w)→1 uniformly for bounded w. Thus exactly two simple 1-points in D, one in |z|<ρ and one at b_s=(s−v_s)/(s+v_s). These regions exhaust all points in D. No boundary roots were included. This proof uses only a local derivative estimate, a contraction and the intermediate value theorem, rather than the argument principle or Rouché.
 
 For 0<η<1, take s=(1−η)v(1+r)/(1−r) as r↑1. Eventually v_s≥(1−η)v, so b_s≤r, and the other 1-point has modulus <ρ<r. Thus
 
@@ -181,7 +183,7 @@ Classical facts used:
 - Z. Nehari, The Elliptic Modular Function and a Class of Analytic Functions First Considered by Hurwitz, Amer. J. Math. 69 (1947), 70–86, pp. 79–81, equations (13), (13a) and the radial growth analysis: https://www.math.purdue.edu/~eremenko/Pdf/nehari.pdf . The omitted-value subordination and sharp radial growth of the classical covering function itself are not novel claims here.
 - W. Bergweiler and A. Eremenko, Goldberg's constants, J. d'Analyse Math. 119 (2013), 365–402, §1 (Hurwitz–Nehari function), §2 (Γ(2) uniformization), §6 (covering subordination); arXiv:1111.2296; https://www.math.purdue.edu/~eremenko/dvi/goldbergconst.pdf .
 - NIST DLMF §20.5, Jacobi products; §23.15 and §23.18, lambda and modular transformations: https://dlmf.nist.gov/20.5 ; https://dlmf.nist.gov/23.15 ; https://dlmf.nist.gov/23.18 .
-- Classical Rouché, Montel, Harnack and Schwarz–Pick theorems. No unproved A₂ hypothesis.
+- Classical Montel, Harnack, Schwarz–Pick, Cauchy estimates and the contraction principle. Rouché is used only in the older optional fixed-radius attainment proof, not required for Theorems A/B after the degeneration simplification. No unproved A₂ hypothesis.
 
 On 2026-12-16 the original https://www.math.purdue.edu/~eremenko/dvi/goldconst.pdf again returned inconsistent versions: the rendered p.1 dated 2015-04-04 contains 1b, whereas its parsed text dated 2026-10-16 omits it. The project is explicitly historical. Targeted searches including recent 30-day and 2-day filters did not identify this precise restricted asymptotic or two-scale rigidity; search coverage is incomplete and does not establish priority. Classical modular extremal theory is extensive; a specialist review is required.
 

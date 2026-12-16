@@ -27,7 +27,7 @@ theorem r37_mu_trig_cutoff (H : ℝ)
   have ht2 : θ^2≤B^2 := pow_le_pow_left₀ ht0 htB.le 2
   have hc : 1-B^2/2≤Real.cos θ := by
     have hh : 1-θ^2/2≤Real.cos θ := Real.one_sub_sq_div_two_le_cos
-    exact (by linarith only [ht2] : 1-B^2/2≤1-θ^2/2).trans hh
+    exact (sub_le_sub_left (div_le_div_of_nonneg_right ht2 (by norm_num : (0:ℝ)≤2)) 1).trans hh
   have hcp : 0<Real.cos θ := by
     have h : 0<1-B^2/2 := by norm_num [B]
     exact h.trans_le hc

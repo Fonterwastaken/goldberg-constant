@@ -50,3 +50,4 @@ import Goldberg.R47RoundTrace
 import Goldberg.R47ShortAssembly
 import Goldberg.R47Accumulation
 import Goldberg.R48Certificate
+import Goldberg.R49ThetaEnvelope

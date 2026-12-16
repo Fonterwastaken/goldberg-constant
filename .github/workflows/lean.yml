@@ -11,6 +11,7 @@ on:
       - 'research/check_r8.py'
       - 'research/check_mu.py'
       - 'research/check_trace14.py'
+      - 'research/check_r49_envelope.py'
       - 'research/check_theta_coefficients.py'
       - 'research/check_theta_mathlib_replay.py'
       - 'research/check_theta_end_to_end.py'
@@ -55,6 +56,7 @@ jobs:
           python3 archive/R7/check_bounds.py
           python3 research/check_r8.py
           python3 research/check_mu.py
+          python3 research/check_r49_envelope.py
           python3 research/check_trace14.py
           python3 research/check_layercake.py
           python3 research/check_kernel.py

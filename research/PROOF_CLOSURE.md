@@ -220,3 +220,9 @@ Remaining: D01 witness and boundary, D02 actual contour and deck abelianization,
 - D02/D03: explicit classical cusp/winding and strip-width argument; published trace theorem and exact enumeration reduce actual configurations to five profiles. Scalar slit bridge for q<=7, trace 14, covers (4,1) and (4,3) once geometric inputs are formally derived.
 - D05: base term and all finite Taylor contributions assembled with actual recurrence in `Goldberg/R48Certificate.lean`. Exact tail budget R*.473+210 R^7<.077 checked by integer rational arithmetic. True analytic boxes, l1 errors and finiteMajor application are still missing.
 - Remaining D01–D08 and G01–G08 acceptance criteria unchanged. No breakthrough announcement, independent review or release.
+
+## R49 — pointwise theta envelope and Fourier recovery (2026-12-16)
+
+**Metrics unchanged:** core 0/8, shared dependencies 0/8, integrated proof 0/1, publication 0/2. Seven new public theorem sources await CI. R48/R47 queued at start; previously verified theta tails, DFT aliasing and critical existence confirmed in run 49755101070 (whole library failed, fixes already pending).
+
+D04/D05: derive the small-q theta norm bounds from the checked geometric tail; derive the six symmetric modular-orbit norm boxes and logarithmic envelope; prove the two-height linear recovery of opposite Fourier modes. See [R49 note](R49_THETA_ENVELOPE.md) and `Goldberg/R49ThetaEnvelope.lean`. The classical modular identities, fundamental-domain reduction, actual analytic real-part Fourier identity, and sample interval certification still need one-toolchain integration. No new full gate closed.

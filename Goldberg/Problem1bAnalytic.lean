@@ -24,7 +24,7 @@ theorem unique_fixed_point_disk (g : ℂ → ℂ) (r : ℝ) (hr : 0 < r)
     intro z hz
     exact_mod_cast hb z hz
   have hcon : ContractingWith (1/2 : NNReal) (hmap.restrict g S S) :=
-    ⟨by norm_num, (hmap.lipschitzOnWith_iff_restrict).mp hLip⟩
+    ⟨by exact_mod_cast (show (1 / 2 : ℝ) < 1 by norm_num), (hmap.lipschitzOnWith_iff_restrict).mp hLip⟩
   have hcomplete : IsComplete S := isClosed_closedBall.isComplete
   have hz0 : (0 : ℂ) ∈ S := mem_closedBall_self hr.le
   obtain ⟨z,hzs,hfix,_,_⟩ := hcon.exists_fixedPoint' hcomplete hmap hz0 (edist_ne_top _ _)

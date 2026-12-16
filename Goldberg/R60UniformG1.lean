@@ -47,9 +47,10 @@ theorem r60_uniform_four_box (i : Fin 4) (x e : ℝ)
     U D A e' hU hD hA he'
   have hu : (upper (boxU.getD i.val []) (boxA.getD i.val []):ℝ)≤789012631 := by
     exact_mod_cast r60_old_table_max i
+  have hcap := hh.trans hu
+  rw [show (S:ℝ)=(1000000000:ℝ) by norm_num [S]] at hcap
   rw [hshift] at hx
-  norm_num [S] at hh
-  linarith only [hh,hu,hx]
+  linarith only [hcap,hx]
 
 end
 end ShortG1

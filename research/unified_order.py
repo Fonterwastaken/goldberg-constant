@@ -38,6 +38,10 @@ def imports(path):
 
 def order(root, targets):
     root = pathlib.Path(root)
+    # Only the copied Goldberg tree and top-level audit modules are local.
+    # The pinned NoWanderingDomains source tree is already built by Lake.
+    def is_local(dep):
+        return (dep == 'Goldberg' or dep.startswith('Goldberg/') or '/' not in dep) and (root / (dep + '.lean')).is_file()
     state, ordered, deps = {}, [], {}
     stack = []
     def visit(name):
@@ -53,7 +57,7 @@ def order(root, targets):
         local = []
         for mod in imports(path):
             dep = mod.replace('.', '/')
-            if (root / (dep + '.lean')).is_file():
+            if is_local(dep):
                 local.append(dep)
                 visit(dep)
             elif dep == 'Goldberg' or dep.startswith('Goldberg/'):

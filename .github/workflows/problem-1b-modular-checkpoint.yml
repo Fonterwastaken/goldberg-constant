@@ -109,7 +109,7 @@ jobs:
               'Problem1bActualRays': ['extreme_diameter_lift','rayQ_geometry','extreme_ray_data'],
               'Problem1bBoundarySelection': ['center_phase_limit','maps_identity_limit','extreme_diameter_identity'],
               'Problem1bBoundaryConvergence': ['boundary_coordinate_limit','boundary_coordinate_compact','boundary_physical_inverse','extreme_boundary_concrete','extreme_boundary_domain','extreme_outer_one_derivative'],
-              'Problem1bFullRelease': ['sharp_final','critical_final','rigidity_of_series_identity'],
+              'Problem1bFullRelease': ['sharp_final','critical_final','rigidity_of_series_identity','rigidity_final'],
               'Problem1bSeriesRearrange': ['term_norm_bound','term_summable_norm','term_column_sum','odd_double_series'],
               'Problem1bBulkUnique': ['pseudo_norm_bound','unique_bulk_profile'],
               'Problem1bBulkInputs': ['extreme_log_factor_exists','normalizedLog_zero','normalizedLog_positive','extreme_delta_log_limit','normalizedLog_ray_cutoff'],
@@ -150,3 +150,5 @@ jobs:
 # Recheck exact analytic order and bulk uniqueness after actual diagnostics.
 
 # Recheck remaining exact dependencies after CI 49812227824.
+
+# Fail closed on all three original final declarations; recheck corrected prerequisites.

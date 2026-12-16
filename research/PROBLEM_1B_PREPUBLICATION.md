@@ -60,3 +60,26 @@ The latest source check again confirmed the discrepancy between the rendered 201
 ### Release gate remains closed
 
 The exact statements SharpLimit, Rigidity and CriticalRigidity are specified in Problem1bReleaseTargets.lean. Problem1bFinal.lean is still absent at this checkpoint. The full uniform analytic upper and lower estimates have not been proved by the kernel on the actual model; nor has the actual convergence of all extreme sequences. A passed conditional reduction cannot replace them. The current mathematical manuscript is suitable for requesting focused criticism, not for announcing a fully formalized breakthrough. No external email or submission was sent. The finite-radius general extremizer classification is not claimed.
+
+
+## G12 integration checkpoint: 16 December 2026
+
+Observed successful exact-revision CI:
+- 49745201956: all six counted-multiplicity lemmas, including derivative_nonzero_order_one and simple_admissible_counted, now pass with only propext, Classical.choice, Quot.sound.
+- 49744459796: both elementary and modular jobs pass. The six project-specific modular statements (goldberg_cyclicB_holomorphic, goldberg_cyclicB_deriv_zero, goldberg_cyclicB_nonzero, goldberg_cyclicB_one_iff, goldberg_cusp_inversion, goldberg_lambda_cusp_norm_bounds) and the six upstream infrastructure reports have standard dependencies only.
+- 49748344459: all three integrated actual-class statements in Problem1bDegeneration.lean pass. In particular exact_local_escape uses the actual CountedAdmissible class and the verified contraction lemma to prove one simple point inside and one simple point outside a fixed radius when the reciprocal factor and its derivative are sufficiently small. The analytic passage from unbounded derivatives to these smallness hypotheses remains separate.
+- 49748185747: the v4.19 verify job passed all seven portable model / model equivalence reports. The v4.33 job was queued at the last observation; do not mark the entire workflow successful yet.
+- 49748592616: newly added periodic lift workflow, queued at the last observation. This tests identity-theorem propagation of a local nome match to global periodicity. The matching of the prescribed global universal lift with the local cusp inverse must still be established.
+
+Cumulative distinct project-specific reports with confirmed successful jobs: 59 (37 previous + 6 counted-multiplicity + 6 concrete modular + 3 degeneration + 7 model reports). The separate six upstream infrastructure reports are not included. Several of the project reports are conditional or elementary support theorems; no assertion of a fully certified sharp-limit or rigidity theorem follows from this number.
+
+New source modules:
+- Goldberg/Problem1bDegeneration.lean: reciprocalFactor, exact_local_escape, radius_witness_of_simple.
+- research/upstream/Problem1bPeriodicLift.lean: nome period and local-to-global periodicity via the analytic identity theorem.
+- Patched Goldberg/Problem1bModelEquiv.lean and research/upstream/Problem1bNomeDescent.lean after reading actual compiler errors.
+
+The manuscript for review may use the classical Jacobi product bound and phase gap (π²−8), which suffice for the sharp limit and all three profiles, instead of the stronger modular-reduction phase-cusp classification. This makes the paper shorter without weakening those conclusions. For final Lean certification either prove the product identity linking the series B in Problem1bReleaseTargets.lean to the actual verified modular cusp function, or formalize the equivalent concrete modular target and prove their equivalence; do not silently substitute an arbitrary function for B.
+
+Source verification: the original list was checked again in both screenshot and parsed text, with the same discrepancy (2015 rendered problem 1b vs 2026 parsed list). The printed Bergweiler–Eremenko §6 theorem 6.1 was checked for the double-point subclass. This validates the use of its stated subordination theorem, not any priority claim for the new restricted extremum.
+
+Release status: NOT READY. The exact final file and unconditional sharp_final, rigidity_final, critical_final are not established. Independent review, priority search and formal integration are distinct requirements. No external message or submission was sent.

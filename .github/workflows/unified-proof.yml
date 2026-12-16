@@ -58,7 +58,7 @@ jobs:
             test "$n" != 3
           done
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Resolve and build exactly one dependency environment
+      - name: Resolve pinned dependency environment
         working-directory: /tmp/goldberg-unified
         run: |
           set -euo pipefail
@@ -67,7 +67,29 @@ jobs:
           test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = db584cd6d46c92f209a44c0f1c829460d327499d
           test "$(git -C .lake/packages/leancert rev-parse HEAD)" = 7486c107f7c2ce814d0914a5f82f7f157ff8bb57
           lake exe cache get
+      - name: Restore pinned upstream compiled artifacts
+        id: upstream-cache
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: |
+            /tmp/goldberg-unified/.lake/build
+            /tmp/goldberg-unified/.lake/packages/leancert/.lake/build
+          key: goldberg-upstream-linux-0a6497b0-db584cd6-7486c107-v1
+      - name: Build exactly one dependency environment
+        working-directory: /tmp/goldberg-unified
+        run: |
+          set -euo pipefail
           lake build NoWanderingDomains.QC.MRMT.SmoothCase.Stability LeanCert.API.Bounds NoWanderingDomains.QC.MRMT.AnalyticDependence NoWanderingDomains.QC.MRMT.Existence NoWanderingDomains.QC.MRMT.Uniqueness NoWanderingDomains.NormalFamilies.StrongMontel.SphereMontel NoWanderingDomains.NormalFamilies.StrongMontel.ModularLift NoWanderingDomains.Hyperbolic.ModularLambda.TriplyPunctured
+      - name: Save pinned upstream compiled artifacts
+        if: steps.upstream-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: |
+            /tmp/goldberg-unified/.lake/build
+            /tmp/goldberg-unified/.lake/packages/leancert/.lake/build
+          key: goldberg-upstream-linux-0a6497b0-db584cd6-7486c107-v1
       - name: R87 root regression checks (diagnostic)
         continue-on-error: true
         working-directory: /tmp/goldberg-unified
@@ -111,7 +133,7 @@ jobs:
           check Goldberg
           check Goldberg/R86GammaGeneration
           check Goldberg/R87CompactSurgery
-          for m in FoundationsAudit SmoothStraightening PrincipalLinearDisplacement ActualSmoothStraighten DiskReflectionCorrection R82ReflectedCoefficient UniformPrincipalCorrection AnnulusLift StripWidth PeriodicLog FourierHeight RealFourierHeight FourierReconstruction FourierProjection SourceDeficit ActualTargetHeight ThetaPairing ModularPeriodicLog FixedModularAxis AxisInverse ModularOrbit ActualFourierAlias ActualAliasError ActualInverseHeight ActualHalfGrid ActualSampleTail ActualThetaEnvelope ConfigurationLift PoissonBridge NormalizedPoisson ActualJensenLower GlobalDeck ConfigurationMontel R83MontelDichotomy R83Attainment R84ExtremalBridge R85MinimumAssembly ConfigurationLogLift ActualSourceWinding R85SourceBridge R86DeckWinding WideThetaSample R65Actual21 R65Actual32 DFT65_21 DFT65_32 ResidualFourier R84FourierEnvelope R84AxisEnvelope R85FullTarget R85Trace14Axis R85Trace14Envelope R85ActualComposition R55PointBounds ActualSample31 DFT31; do
+          for m in FoundationsAudit SmoothStraightening PrincipalLinearDisplacement ActualSmoothStraighten DiskReflectionCorrection R82ReflectedCoefficient R88SurgeryAssembly UniformPrincipalCorrection AnnulusLift StripWidth PeriodicLog FourierHeight RealFourierHeight FourierReconstruction FourierProjection SourceDeficit ActualTargetHeight ThetaPairing ModularPeriodicLog FixedModularAxis AxisInverse ModularOrbit ActualFourierAlias ActualAliasError ActualInverseHeight ActualHalfGrid ActualSampleTail ActualThetaEnvelope ConfigurationLift PoissonBridge NormalizedPoisson ActualJensenLower GlobalDeck ConfigurationMontel R83MontelDichotomy R83Attainment R84ExtremalBridge R85MinimumAssembly ConfigurationLogLift ActualSourceWinding R85SourceBridge R86DeckWinding WideThetaSample R65Actual21 R65Actual32 DFT65_21 DFT65_32 ResidualFourier R84FourierEnvelope R84AxisEnvelope R85FullTarget R85Trace14Axis R85Trace14Envelope R85ActualComposition R55PointBounds ActualSample31 DFT31; do
             check "$m"
           done
           if ((${#failures[@]})); then

@@ -4,6 +4,7 @@ on:
     branches: [problem-1b]
     paths:
       - 'Goldberg/Problem1b.lean'
+      - 'Goldberg/Problem1bSharp.lean'
       - '.github/workflows/problem-1b.yml'
       - 'lean-toolchain'
       - 'lakefile.toml'
@@ -43,8 +44,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if grep -En '(^|[[:space:]])(sorry|admit|axiom)([[:space:]]|$)' Goldberg/Problem1b.lean; then exit 1; fi
+          if grep -En '(^|[[:space:]])(sorry|admit|axiom)([[:space:]]|$)' Goldberg/Problem1b.lean Goldberg/Problem1bSharp.lean; then exit 1; fi
           lake env lean Goldberg/Problem1b.lean | tee problem-1b-axioms.txt
+          lake env lean Goldberg/Problem1bSharp.lean | tee problem-1b-sharp-axioms.txt
           python3 - <<'PY'
           import re
           from pathlib import Path
@@ -57,4 +59,12 @@ jobs:
               deps = {x.strip() for x in match.group(1).split(",") if x.strip()}
               if deps - allowed:
                   raise SystemExit("Unexpected dependencies: " + str(deps - allowed))
+          sharp = Path("problem-1b-sharp-axioms.txt").read_text()
+          for name in ("odd_basel", "radial_majorant_bound", "diameter_factor", "sharp_endpoint_reduction", "poisson_endpoint", "schwarz_deficit", "rigidity_endpoint"):
+              match = re.search(r"'Goldberg1bSharp\." + name + r"' depends on axioms: \[([^\]]*)\]", sharp)
+              if not match:
+                  raise SystemExit("Missing sharp axiom report for " + name)
+              deps = {x.strip() for x in match.group(1).split(",") if x.strip()}
+              if deps - allowed:
+                  raise SystemExit("Unexpected sharp dependencies: " + str(deps - allowed))
           PY

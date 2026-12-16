@@ -130,10 +130,14 @@ theorem r82_contour_stable (f g : ℂ → ℂ) (R : ℝ)
   have ha := hgd.div hgc hg0
   have hb := hfd.div hfc hf0
   have hzero := r46_primitive_circle F G R hR.le hder (ha.sub hb)
-  change (∮ z in C(0,R), ((fun w : ℂ => deriv g w/g w) - (fun w : ℂ => deriv f w/f w)) z)=0 at hzero
-  rw [circleIntegral.integral_sub (ha.circleIntegrable hR.le)
-    (hb.circleIntegrable hR.le),sub_eq_zero] at hzero
-  exact hzero
+  have hdiff := circleIntegral.integral_sub (ha.circleIntegrable hR.le)
+    (hb.circleIntegrable hR.le)
+  have hdiff' : (∮ z in C(0,R),deriv g z/g z-deriv f z/f z) =
+      (∮ z in C(0,R),deriv g z/g z)-(∮ z in C(0,R),deriv f z/f z) := by
+    simpa only [Pi.div_apply,Pi.sub_apply] using hdiff
+  have hzero' : (∮ z in C(0,R),deriv g z/g z-deriv f z/f z)=0 := hzero
+  rw [hdiff'] at hzero'
+  exact sub_eq_zero.mp hzero'
 
 /-- Every fibre of a nonconstant holomorphic map contained in a
 strictly interior closed disk is finite. The proof uses a finite
@@ -250,6 +254,7 @@ theorem r82_limit_configuration (f : ℂ → ℂ) (c : Configuration)
     rw [← hc1]
     apply circleIntegral.integral_congr hR.le
     intro z hz
+    change deriv (fun w => c.f w-1) z/(c.f z-1)=deriv c.f z/(c.f z-1)
     rw [hder_sub c.f c.holomorphic z hz]
   rw [hc0,he0] at hstable0
   rw [hc1',he1] at hstable1
@@ -262,15 +267,15 @@ theorem r82_limit_configuration (f : ℂ → ℂ) (c : Configuration)
     have h := mul_left_cancel₀ hpi hstable1
     exact_mod_cast h.symm
   have hne0 : s0.Nonempty := by
-    by_contra h
-    have he := Finset.not_nonempty_iff_eq_empty.mp h
+    apply Finset.nonempty_iff_ne_empty.mpr
+    intro he
     rw [he,Finset.sum_empty] at hmass0
     have hcpos := Finset.card_pos.mpr c.zeros_nonempty
     have hc_le := c.zero_card_le_mass
     omega
   have hne1 : s1.Nonempty := by
-    by_contra h
-    have he := Finset.not_nonempty_iff_eq_empty.mp h
+    apply Finset.nonempty_iff_ne_empty.mpr
+    intro he
     rw [he,Finset.sum_empty] at hmass1
     have hcpos := Finset.card_pos.mpr c.ones_nonempty
     have hc_le := c.one_card_le_mass

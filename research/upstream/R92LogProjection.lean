@@ -69,9 +69,10 @@ theorem r92_actual_log_split (f H J : ℂ → ℂ) (a b : ℂ) (R h : ℝ)
     have hma : (a/(R:ℂ))*(Z w)⁻¹∈disk := by simpa [div_eq_mul_inv] using hm.2.1
     have hmb : (b/(R:ℂ))*(Z w)⁻¹∈disk := by simpa [div_eq_mul_inv] using hm.2.2
     have hRexp : Complex.exp (((2*Real.log R:ℝ):ℂ))=(R:ℂ)^2 := by
-      rw [← Complex.ofReal_exp,Real.exp_mul,Real.exp_log hR]
-      norm_cast
-      norm_num
+      rw [← Complex.ofReal_exp]
+      have he : Real.exp (2*Real.log R)=R^2 := by
+        rw [show (2*Real.log R:ℝ)=((2:ℕ):ℝ)*Real.log R by norm_num,Real.exp_nat_mul,Real.exp_log hR]
+      rw [he,Complex.ofReal_pow]
     dsimp [Q,L,N₀]
     rw [Complex.exp_add,Complex.exp_add,Complex.exp_add,hGe _ hm.1,
       hBe _ hma,hBe _ hmb,hRexp,hfac _ hm.1]
@@ -84,8 +85,8 @@ theorem r92_actual_log_split (f H J : ℂ → ℂ) (a b : ℂ) (R h : ℝ)
   let N : ℂ → ℂ := fun z => N₀ z+C
   have hscale (z : ℂ) (hz : z∈closedBall (0:ℂ) 1) : (R:ℂ)*z∈disk := by
     have hn : ‖z‖≤1 := by simpa [mem_closedBall,dist_zero_right] using hz
-    change ‖(R:ℂ)*z‖<1
-    rw [norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hR]
+    change (R:ℂ)*z∈ball (0:ℂ) 1
+    rw [mem_ball,dist_zero_right,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hR]
     exact (mul_le_mul_of_nonneg_left hn hR.le).trans_lt (by simpa using hR1)
   have hLd : DifferentiableOn ℂ L (closedBall (0:ℂ) 1) :=
     hG.comp ((differentiable_const (R:ℂ)).mul differentiable_id).differentiableOn hscale
@@ -94,8 +95,8 @@ theorem r92_actual_log_split (f H J : ℂ → ℂ) (a b : ℂ) (R h : ℝ)
     apply hB.comp ((differentiable_const _).mul differentiable_id).differentiableOn
     intro z hz
     have hn : ‖z‖≤1 := by simpa [mem_closedBall,dist_zero_right] using hz
-    change ‖(v/(R:ℂ))*z‖<1
-    rw [norm_mul,norm_div,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hR]
+    change (v/(R:ℂ))*z∈ball (0:ℂ) 1
+    rw [mem_ball,dist_zero_right,norm_mul,norm_div,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hR]
     exact (mul_le_mul_of_nonneg_left hn (by positivity)).trans_lt
       (by simpa using (div_lt_one hR).2 hv)
   refine ⟨L,N,hLd,((hNd a ha).add (hNd b hb)).add_const _ |>.add_const _,?_,?_⟩
@@ -119,7 +120,8 @@ theorem r92_actual_log_split (f H J : ℂ → ℂ) (a b : ℂ) (R h : ℝ)
       linear_combination hchain
     have hLder := (hGd.hasDerivAt.comp z ((hasDerivAt_id z).const_mul (R:ℂ))).deriv
     change deriv L z = deriv G ((R:ℂ)*z)*((R:ℂ)*1) at hLder
-    rw [hLder,hder,mul_one,mul_comm]
+    rw [hLder,hder,mul_one]
+    ring
 
 /-- Actual source radius and phase, with no supplied annulus
 mapping assumption in the conclusion. -/
@@ -160,7 +162,9 @@ theorem r92_actual_g1_projection (c : Configuration) (H J : ℂ → ℂ)
   dsimp only
   let R := Real.exp (Real.log r/2)
   obtain ⟨hR,hR1,hR2,hZ⟩ := r92_source_scale r hr hr1
-  have hRr : r<R := by rw [← hR2]; nlinarith
+  have hRr : r<R := by
+    have hp := mul_pos hR (sub_pos.mpr hR1)
+    nlinarith only [hp,hR2]
   have hRn : (R:ℂ)≠0 := Complex.ofReal_ne_zero.mpr hR.ne'
   have hmap (w : ℂ) (hw : w∈goldberg_horizStrip (r73_sourceH r)) :
       (R:ℂ)*Complex.exp ((2*(Real.pi:ℂ)*Complex.I)*w)∈disk ∧

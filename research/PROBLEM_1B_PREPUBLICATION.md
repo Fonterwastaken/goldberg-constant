@@ -95,3 +95,21 @@ Release status: NOT READY. The exact final file and unconditional sharp_final, r
 - Fixed workflow group collisions between periodic, subordination and cusp growth jobs.
 
 The analytical final targets are unchanged. Remaining P0 obligations include global normal-family degeneration on the actual class, actual subordination CI and disk recentering, arbitrary-q modular growth bound and phase gap (including the equality of the series and modular definitions or an explicit equivalent-target theorem), complete lower-family membership and uniform upper/lower estimates, and the full sequence convergence/critical rigidity assembly in one compatible Lean toolchain. The existing release gate remains closed; no unconditional sharp_final, rigidity_final or critical_final is claimed. Independent review and correspondence have been deferred at the user's request.
+
+
+## G12 modular checkpoint, continuation
+
+Observed successful CI after the preceding checkpoint:
+- 49748185747: both toolchain jobs now succeeded, including the actual holomorphic periodic nome descent. The portable model is shared across the two toolchains.
+- 49751734392: the extended actual-class degeneration bridge is green, including circle_smallness_escape, which derives the exact root count from smallness on a larger circle.
+- 49755861426: all three periodic-lift theorems (nome_period, periodic_of_high, periodic_of_local_nome) compiled; the logs report only propext, Classical.choice, Quot.sound. The previously reported namespace error was corrected. This proves propagation of a local nome match, not yet existence of the matching lift for every centered function.
+- The previous concrete cusp growth and cyclic subordination runs (49751503370, 49751496635) failed, and the reported arithmetic/namespace errors were patched. Subordination rerun 49755868928 was in progress at the last observation. Cusp job 49756969858 was cancelled. Global growth job 49756454796 was requeued. No success claim for either new growth module is made.
+
+New proof note PROBLEM_1B_MODULAR_HEIGHT.md gives a shorter analytic path: the invariant height H(u)=max(|log|u||, |log|1-u||, |log|u|-log|1-u||) is invariant under the S and T transformations. Reduction to the ordinary fundamental domain proves the global leading coefficient pi² with an additive constant. A phase gap of pi²/4 away from -1 suffices for rigidity, with no parity-coset enumeration. A first-order quantitative complex-log bound proves the uniform tangential cusp growth log|B(Q(T))|=(pi²/2) Re T+O(1) as Re T→∞, sufficient for the two-root lower construction. These mathematical arguments use the actual modular function; they do not prove the final Lean statements on their own.
+
+New formal sources:
+- research/upstream/Problem1bGlobalGrowth.lean, concrete SL2Z-invariant height and global q bound.
+- research/upstream/Problem1bCuspGrowth.lean, uniform Cayley cusp growth.
+- .github/workflows/problem-1b-modular-checkpoint.yml, a single pinned build of the expensive upstream dependency tree, followed by separate compiler and axiom checks for all independent modules. Run 49757332349 was queued at the last observation.
+
+Release remains CLOSED: Problem1bFinal.lean and all three unconditional final targets are absent. Normal-family degeneration still requires the global subsequence argument; the lower construction still requires formal assembly and root exclusion; the exact equality of the series B in the old target with the concrete modular cusp must be proved or a transparently equivalent target adopted and audited. Independent expert review and priority checking are deferred at the user's request; no external messages were sent.

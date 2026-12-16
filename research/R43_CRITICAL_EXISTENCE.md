@@ -1,0 +1,9 @@
+# R43 — critical-point existence without a winding-number formalization
+
+This replaces R17 section 4's argument-principle calculation by a zero-existence version of Rouche proved using only the maximum modulus principle.
+
+Let f and g be holomorphic near a closed disk of radius R, with f(m)=0 at an interior point and |g-f|<|f| on its boundary. If g has no interior zero, the boundary inequality excludes boundary zeros too. The ratio f/g is therefore holomorphic on a neighborhood of the closed disk. On the boundary, |1-f/g|<|f/g| implies Re(f/g)>1/2. Hence exp(-f/g) has modulus at most exp(-1/2) there but equals 1 at m, contradicting maximum modulus. This proves existence of a zero of g (not a multiplicity count).
+
+Apply this with P(z)=(z-a)(z-b), f=P', g=P'+P H'/H for the exact factorization of the admissible map as P H. On |z|=R>max(|a|,|b|), Re(z/(z-a)) and Re(z/(z-b)) each exceed 1/2, by the Cayley kernel. Therefore |P|<=R|P'|. The Fourier derivative estimate R|H'/H|<1 makes |g-f|<|f| on the boundary. Since P' vanishes at (a+b)/2 in the disk, g vanishes at an interior point d and the original map has derivative zero there. This only uses the Fourier bound on the boundary circle, and does not assume any global count of critical points. For a G1 configuration each mark is simple, so d cannot be a mark. That local-order consequence is to be linked separately.
+
+Observed R40A run 49745789849: all four R36 Fourier-alias statements, both R38 variation statements and all four R38 interval statements printed only standard axioms. The two remaining errors were in R36StationaryInterior's last scalar step and R37MuScalar's square comparison. R43A repairs these; R43B introduces the proof above. New files are pending actual CI. No assertion of unconditional A2=mu, no claim of novelty or independent review, and no weakening of the release gate.

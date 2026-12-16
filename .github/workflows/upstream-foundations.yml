@@ -40,6 +40,7 @@ jobs:
           git -C /tmp/nwd checkout --detach FETCH_HEAD
           test "$(git -C /tmp/nwd rev-parse HEAD)" = 0a6497b0cc9ed39a6a705bf013449635894b56d0
           cp research/upstream/FoundationsAudit.lean /tmp/nwd/FoundationsAudit.lean
+          cp research/upstream/SmoothStraightening.lean /tmp/nwd/SmoothStraightening.lean
           cp research/upstream/AnnulusLift.lean /tmp/nwd/AnnulusLift.lean
           cp research/upstream/StripWidth.lean /tmp/nwd/StripWidth.lean
           cp research/upstream/PeriodicLog.lean /tmp/nwd/PeriodicLog.lean
@@ -82,6 +83,7 @@ jobs:
         run: |
           set -o pipefail
           lake env lean FoundationsAudit.lean | tee /tmp/foundations-audit.txt
+          lake env lean SmoothStraightening.lean | tee -a /tmp/foundations-audit.txt
           lake env lean -o AnnulusLift.olean AnnulusLift.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o StripWidth.olean StripWidth.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o PeriodicLog.olean PeriodicLog.lean | tee -a /tmp/foundations-audit.txt
@@ -107,8 +109,8 @@ jobs:
           import re
           s=open('/tmp/foundations-audit.txt').read()
           rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
-          assert len(rows)==79,rows
+          assert len(rows)==83,rows
           for row in rows:
               assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
-          print('PASS: eight upstream statements and seventy-one Goldberg analytic bridge statements checked')
+          print('PASS: eight upstream statements and seventy-five additional analytic statements checked')
           PY

@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'research/numerics/R65Actual*.lean'
+      - 'research/numerics/DFT65_*.lean'
       - 'research/numerics/WideThetaSample.lean'
       - 'research/upstream/ThetaPairing.lean'
       - 'research/upstream/ActualSampleTail.lean'
@@ -52,7 +53,7 @@ jobs:
           sed '1s/import Goldberg.R35JensenLower/import Mathlib/' Goldberg/R35ThetaTail.lean > /tmp/nwd-r65/Goldberg/R35ThetaTail.lean
           cp Goldberg/R49ThetaEnvelope.lean Goldberg/R55SampleTail.lean /tmp/nwd-r65/Goldberg/
           cp research/upstream/ThetaPairing.lean research/upstream/ActualSampleTail.lean /tmp/nwd-r65/
-          cp research/numerics/WideThetaSample.lean research/numerics/R65Actual${{ matrix.profile }}.lean /tmp/nwd-r65/
+          cp research/numerics/WideThetaSample.lean research/numerics/R65Actual${{ matrix.profile }}.lean research/numerics/DFT65_${{ matrix.profile }}.lean /tmp/nwd-r65/
       - name: Install pinned Lean
         run: |
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/r65-elan.sh
@@ -113,4 +114,24 @@ jobs:
               for i in range(17):
                   assert re.search(r"'Goldberg\.Numerics"+p+rf"\.actual_{side}_{i}' (?:depends on axioms|does not depend)",s),(side,i)
           print("PASS: 34 actual modular point inequalities, profile",p)
+          PY
+      - name: Check signed DFT recovery and coefficient boxes
+        working-directory: /tmp/nwd-r65
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
+          lake env lean -o "DFT65_$PROFILE.olean" "DFT65_$PROFILE.lean" | tee /tmp/r74-dft.txt
+          python3 - <<'PY'
+          import re,os
+          p=os.environ['PROFILE']
+          s=open('/tmp/r74-dft.txt').read()
+          rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
+          assert len(rows)+len(re.findall(r"does not depend on any axioms",s))==8,rows
+          for row in rows:
+              assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
+          for name in ['sample_error','cos_error','dft_error','alias_lt','center_error','inv_boxes','inverse_mono','recover']:
+              assert re.search(r"'NoWanderingDomains\.DFT65_"+p+r"\."+name+r"' (?:depends on axioms|does not depend)",s),name
+          print("PASS: signed conditional coefficient recovery and audit",p)
           PY

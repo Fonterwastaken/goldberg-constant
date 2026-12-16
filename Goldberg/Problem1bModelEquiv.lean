@@ -17,7 +17,10 @@ theorem multiplicity_iff (f : ℂ → ℂ) (v a : ℂ) (n : ℕ) :
   · rintro ⟨g,hg,hg0,he⟩
     have hprod : AnalyticAt ℂ (fun z : ℂ => (z-a)^n*g z) a :=
       ((analyticAt_id.sub analyticAt_const).pow n).mul hg
-    have hA : AnalyticAt ℂ (fun z => f z-v) a := hprod.congr he.symm
+    have he' : (fun z : ℂ => (z-a)^n*g z) =ᶠ[𝓝 a] (fun z => f z-v) := by
+      filter_upwards [he] with z hz
+      exact hz.symm
+    have hA : AnalyticAt ℂ (fun z => f z-v) a := hprod.congr he'
     refine ⟨hA,hA.order_eq_nat_iff.mpr ⟨g,hg,hg0,?_⟩⟩
     simpa only [smul_eq_mul] using he
 

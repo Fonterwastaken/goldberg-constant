@@ -1,3 +1,7 @@
+# R22 update
+
+Added a direct kernel reduction attempt for the finite five-word classification (R22Words), with a coverage proof and multiplicity bridge. The analytic existence of the word witness remains to be proved. Check actual CI. No final unconditional theorem or independent review.
+
 # R21B update
 
 The new round-annulus candidate removes the finite-core and Dubinin proof dependencies: three additional profiles (3,1),(4,1),(4,3) are excluded by exact modular/Jensen checks, and the five-word classification is BE Corollary 5.1. See research/round/PROOF.md. All new Python checks passed locally. R21Round conditionally assembles this route and does not prove its analytic inputs. The first R21Foundations build found one rewrite issue, corrected here. Check actual CI. No independent review or unconditional final Lean theorem.

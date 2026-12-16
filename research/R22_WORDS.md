@@ -1,0 +1,3 @@
+# R22 — finite monodromy certificate
+
+R21B replaces the finite-core/Dubinin route with the five-word round-annulus classification. This module attempts to verify the finite part directly in Lean: all four-letter words of length at most seven, cyclic reduction, exact integer matrices, ordered positive abelianization and cyclic rotation. The recursive coverage proof is separate from the finite Boolean reduction. It uses ordinary decide (not native_decide), and the workflow audits dependencies. The final result is conditional on existence of a bounded monodromy word for a given holomorphic map; this analytic step is not discharged. Actual compilation status must be read from CI. No independent review or final theorem is claimed.

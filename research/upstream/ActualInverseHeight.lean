@@ -37,6 +37,7 @@ theorem r77_even_real_coeff (U : ℝ → ℝ)
     rw [← intervalIntegral.intervalIntegral_conj]
     apply intervalIntegral.integral_congr
     intro x hx
+    change conj ((U x:ℂ)*r55_phase (-n) x)=(U x:ℂ)*r55_phase n x
     rw [map_mul,Complex.conj_ofReal,r55_phase_conj]
   rw [h1] at h2
   have h3 := congrArg Complex.im h2
@@ -120,7 +121,7 @@ theorem r77_actual_zero_mode {h : ℝ} (hh : 0<h) (g : ℂ → ℂ)
       a.re=(r55_coeff (fun x => (U x z:ℂ)) 0).re+k*z := by
     let f : ℝ → ℂ := fun x => g ((x:ℂ)+(z:ℂ)*Complex.I)
     have hfc : Continuous f := r62_line_continuous g hd z hz0 hz1
-    have hf := hfc.intervalIntegrable (0:ℝ) 1
+    have hf : IntervalIntegrable f volume (0:ℝ) 1 := hfc.intervalIntegrable _ _
     have hre := Complex.reCLM.intervalIntegral_comp_comm hf
     simp only [Complex.reCLM_apply] at hre
     have he : (∫ x in (0:ℝ)..1,(f x).re)=a.re := by

@@ -93,6 +93,7 @@ jobs:
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R55SampleTail.olean Goldberg/R55SampleTail.lean
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ActualSampleTail.olean ActualSampleTail.lean
       - name: Check 22 actual modular lambda values
+        id: actual31
         working-directory: /tmp/nwd-r55
         run: |
           set -euo pipefail
@@ -119,4 +120,51 @@ jobs:
           for row in rows:
               assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
           print("PASS: actual 22 sample DFT and inverse boxes conditional on alias and analytic inversion")
+          PY
+
+      - name: Verify the shared six-term actual theta enclosure
+        id: wide65
+        if: ${{ always() && steps.actual31.outcome == 'success' }}
+        working-directory: /tmp/nwd-r55
+        run: |
+          set -euo pipefail
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o WideThetaSample.olean WideThetaSample.lean | tee /tmp/r65-wide.txt
+          python3 - <<'PY'
+          import re
+          s=open('/tmp/r65-wide.txt').read()
+          rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
+          assert len(rows)+len(re.findall(r"does not depend on any axioms",s))==8,rows
+          for row in rows:
+              assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
+          print("PASS: common actual theta truncation and log-box soundness")
+          PY
+      - name: Verify 34 actual G1 modular values
+        if: ${{ always() && steps.wide65.outcome == 'success' }}
+        working-directory: /tmp/nwd-r55
+        run: |
+          set -euo pipefail
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean R65Actual21.lean | tee /tmp/r65-21.txt
+          python3 - <<'PY'
+          import re
+          s=open('/tmp/r65-21.txt').read()
+          rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
+          assert len(rows)+len(re.findall(r"does not depend on any axioms",s))==37,rows
+          for row in rows:
+              assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
+          print("PASS: 34 actual G1 modular sample inequalities")
+          PY
+      - name: Verify 34 actual G8 modular values
+        if: ${{ always() && steps.wide65.outcome == 'success' }}
+        working-directory: /tmp/nwd-r55
+        run: |
+          set -euo pipefail
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean R65Actual32.lean | tee /tmp/r65-32.txt
+          python3 - <<'PY'
+          import re
+          s=open('/tmp/r65-32.txt').read()
+          rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
+          assert len(rows)+len(re.findall(r"does not depend on any axioms",s))==37,rows
+          for row in rows:
+              assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
+          print("PASS: 34 actual G8 modular sample inequalities")
           PY

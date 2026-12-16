@@ -44,6 +44,7 @@ theorem W_re (s : ℝ) (z : ℂ) (hz : ‖z‖ < 1) :
     Complex.one_re,Complex.one_im,Complex.sub_re,Complex.sub_im,zero_mul,zero_sub,sub_zero,
     Complex.add_re,Complex.add_im,zero_add,add_zero]
   rw [← Complex.normSq_eq_norm_sq,Complex.normSq_apply]
+  simp only [Complex.normSq_apply]
   ring
 
 theorem W_positive (s : ℝ) (hs : 0 < s) (z : ℂ) (hz : ‖z‖ < 1) : 0 < (W s z).re := by

@@ -1,0 +1,11 @@
+# R55P/Q — actual Fourier reconstruction and verified active baseline
+
+Evidence: main run 49779270141 at 56079f85 passed arithmetic, proof-placeholder scan, complete library build and 226 dependency declarations in 60 active modules. All four R60UniformG1 theorems now pass standard-axiom audit. Only the mandatory unconditional publication gate fails; Goldberg.goldberg_final is absent. Upstream run 49778668971 confirmed r61_convex_log with standard axioms. The periodic-log theorem reached its final real-part identity and leaves the exact propositional goal True or z.im=0; finish by simp after ring. Its failed old version still has sorryAx and is not accepted. The ongoing actual sample run 49778399611 has not yet finished. Do not mark the 22 genuine modular values as verified based on the scalar boxes alone.
+
+## R55Q
+
+Use Mathlib's has_pointwise_sum_fourier_series_of_summable rather than build Fourier completeness. FourierReconstruction.lean identifies r55_coeff with fourierCoeff on AddCircle 1 by the interval integral formula and liftIco equality on the interior. Construct the actual continuous map from the function on [0,1] and equality at endpoints, then apply the library theorem after proving summability of the norm of the coefficients. Signed geometric decay implies summability on Z by splitting positive and negative tails and adjoining the single zero mode. The pointwise reconstruction is therefore a consequence of the actual coefficient integrals, not a separate assumed representation. The same series and unit phase norm give a bound for the actual function by the sum of coefficient norms. Four new source declarations await CI.
+
+Still needed: instantiate geometric envelope for the actual modular logarithm and the actual normalized source map, use the proved reconstruction on each actual grid point, carry the root filter and alias bound through the exact coefficient tables, then link the projection and Jensen contradiction. This is not a full R55Q gate. No core mathematical obligation or unconditional theorem closed in this checkpoint.
+
+No changes to model, conjecture or acceptance criteria. R55O's collect-all-independent-diagnostics job retains hard failure for any nonzero Lean exit or bad axiom dependency.

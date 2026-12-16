@@ -130,7 +130,7 @@ theorem r61_periodic_log {h : ℝ} (hh : 0<h) (f : ℂ → ℂ)
     change ‖Complex.exp (K z)‖=‖f z‖ at hn
     rw [Complex.norm_exp] at hn
     have hre : (K z).re=Real.log ‖f z‖ := by rw [← hn,Real.log_exp]
-    simp [g,a,Complex.sub_re,Complex.mul_re,Complex.mul_im,hre] <;> ring
+    simp [g,a,Complex.sub_re,Complex.mul_re,Complex.mul_im,hre] <;> ring <;> simp
 
 end
 end NoWanderingDomains

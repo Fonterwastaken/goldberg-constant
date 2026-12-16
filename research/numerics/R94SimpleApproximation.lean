@@ -123,7 +123,12 @@ theorem r94_actual_approximation
       (6/1000)*(233/10)+36/10000 := by
     refine (norm_sum_le _ _).trans ?_
     have h := Finset.sum_le_sum hfinite
-    rw [Finset.sum_add_distrib,← Finset.mul_sum] at h
+    rw [Finset.sum_add_distrib] at h
+    have he : (∑ n∈T,(6/1000:ℝ)*(n.natAbs:ℝ)*W n)=
+        (6/1000:ℝ)*(∑ n∈T,(n.natAbs:ℝ)*W n) := by
+      simp_rw [mul_assoc]
+      rw [Finset.mul_sum]
+    rw [he] at h
     exact h.trans (add_le_add (mul_le_mul_of_nonneg_left hweighted (by norm_num)) hTaylor)
   have he : (C+2*u+S)-(C+2*v+∑ n∈T,B n*r94_taylor8 ((n:ℂ)*v)) =
       (2:ℂ)*(u-v)+(S-∑ n∈T,B n*Complex.exp ((n:ℂ)*u))+

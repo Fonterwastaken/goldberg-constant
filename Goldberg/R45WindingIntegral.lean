@@ -34,7 +34,7 @@ theorem r45_polynomial_log_deriv (s : Finset ℂ) (k : ℂ → ℕ) (z : ℂ)
         | zero => simp
         | succ n => simp [Nat.succ_sub_one,pow_succ,mul_assoc]
       field_simp [hp,hq,pow_ne_zero _ hp]
-      linear_combination hpow * zeroPolynomial s k z
+      linear_combination hpow * (zeroPolynomial s k z)^2
 
 /-- The nonvanishing analytic factor contributes no logarithmic
 contour integral. This is Cauchy's theorem applied to H'/H. -/
@@ -84,7 +84,8 @@ theorem r45_marked_sum_contour (s : Finset ℂ) (k : ℂ → ℕ) (R : ℝ)
       have hS : ∀ x∈s,‖x‖<R := fun x hx => hs x (Finset.mem_insert_of_mem hx)
       have hcont (p : ℂ) (hp : ‖p‖<R) :
           ContinuousOn (fun z : ℂ => (k p:ℂ)/(z-p)) (sphere (0:ℂ) R) := by
-        have h := continuousOn_const.mul (r45_reciprocal_continuous p R hp)
+        have h : ContinuousOn (fun z : ℂ => (k p:ℂ)*(1/(z-p))) (sphere (0:ℂ) R) :=
+          continuousOn_const.mul (r45_reciprocal_continuous p R hp)
         simpa [div_eq_mul_inv] using
           (h : ContinuousOn (fun z : ℂ => (k p:ℂ)*(1/(z-p))) (sphere (0:ℂ) R))
       have hsum : ContinuousOn (fun z : ℂ => ∑ x ∈ s, (k x:ℂ)/(z-x))

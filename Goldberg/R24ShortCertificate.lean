@@ -37,7 +37,7 @@ def getV (v : List ℕ) (j : ℤ) : ℕ :=
 def initial : List ℕ := (List.range 49).map (fun i => if i=24 then S else 0)
 
 def next (u v : List ℕ) (k : ℕ) : List ℕ :=
-  (List.range 49).map fun j =>
+  (List.range 49).map fun (j : ℕ) =>
     ceilDiv (((List.range 7).map fun n =>
       u.getD n 0 * getV v ((j:ℤ)-24-((n:ℤ)-3))).sum) (S*k)
 

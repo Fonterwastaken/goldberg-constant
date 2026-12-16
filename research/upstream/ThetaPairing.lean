@@ -65,8 +65,7 @@ theorem goldberg_lambda_paired (τ : ℂ) (hτ : 0<τ.im) :
     congr 1
     norm_num
   rw [mul_pow,mul_pow,hp]
-  norm_num
-  ring
+  norm_num <;> ring
 
 end
 end NoWanderingDomains

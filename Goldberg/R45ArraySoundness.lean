@@ -41,7 +41,7 @@ theorem next_entry (u v : List ℕ) (k : ℕ) (j : ℤ)
   rw [if_neg hn]
   unfold next
   have hl : (j+24).toNat <
-      ((List.range 49).map (fun n => ceilDiv
+      ((List.range 49).map (fun (n : ℕ) => ceilDiv
         (((List.range 7).map fun i => u.getD i 0 *
           getV v ((n:ℤ)-24-((i:ℤ)-3))).sum) (S*k))).length := by
     simpa using hidx
@@ -54,12 +54,8 @@ theorem next_entry (u v : List ℕ) (k : ℕ) (j : ℤ)
     apply Finset.sum_congr rfl
     intro n _
     have hi : ((n:ℤ)-3)+3=(n:ℤ) := by ring
-    have hflat (l : List ℕ) : l.flatMap (fun x => [(x:ℤ)]) = l.map (fun x => (x:ℤ)) := by
-      induction l with
-      | nil => rfl
-      | cons x l ih => simp [ih]
     have hnon : ¬ (n:ℤ)<0 := by omega
-    simp [getU,hi,hflat,hcast,hnon]
+    simp [getU,hi,hcast,hnon]
   · intro x _ y _ h
     omega
 

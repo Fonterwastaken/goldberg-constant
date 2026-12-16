@@ -13,7 +13,10 @@ theorem zeroPolynomial_diff (s : Finset ℂ) (k : ℂ → ℕ) :
   classical
   induction s using Finset.induction_on with
   | empty =>
-      simp only [zeroPolynomial,Finset.prod_empty]
+      have he : zeroPolynomial ∅ k = (fun _ : ℂ => (1:ℂ)) := by
+        funext z
+        simp [zeroPolynomial]
+      rw [he]
       exact differentiable_const (1:ℂ)
   | insert a s ha ih =>
       have he : zeroPolynomial (insert a s) k =
@@ -83,7 +86,7 @@ theorem finite_zero_factorization (f : ℂ → ℂ) (s : Finset ℂ)
   refine ⟨H,?_,?_,?_⟩
   · intro z hz
     by_cases hs : z∈s
-    · have hzball := Metric.mem_ball_self (he z hs)
+    · have hzball : z ∈ Metric.ball z (e z hs) := Metric.mem_ball_self (he z hs)
       have hgd' := (hgd z hs).differentiableAt (Metric.isOpen_ball.mem_nhds hzball)
       have hd := hgd'.div (zeroPolynomial_diff (s.erase z) k z)
         (zeroPolynomial_ne (s.erase z) k z (by simp))

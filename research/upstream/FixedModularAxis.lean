@@ -167,6 +167,86 @@ theorem r64_axis_deck (c a L k m : ℝ) (w : ℂ)
   exact r64_axis_mobius (c:ℂ) (a:ℂ) (k:ℂ) (m:ℂ) (r64_axisT L w)
     hc h1 h2 h3
 
+
+/-- The concrete matrix of the (3,1) positive monodromy. -/
+def r64_W31 : SL(2,ℤ) := ⟨!![11,-6;2,-1],by norm_num [Matrix.det_fin_two]⟩
+
+theorem r64_W31_mem : r64_W31∈CongruenceSubgroup.Gamma 2 := by
+  rw [CongruenceSubgroup.Gamma_mem]
+  decide
+
+def r64_L31 : ℝ := 2*Real.log (5+Real.sqrt 24)
+def r64_H31 : ℝ := Real.pi/(2*r64_L31)
+def r64_T31 : ℂ → ℂ := r64_axis 3 (Real.sqrt 6) r64_L31
+
+theorem r64_L31_pos : 0<r64_L31 := by
+  unfold r64_L31
+  have hh : (1:ℝ)<5+Real.sqrt 24 := by positivity
+  exact mul_pos (by norm_num) (Real.log_pos hh)
+
+theorem r64_T31_deck (w : ℂ) (hw : |w.im|<r64_H31) :
+    r64_T31 (w+1)=(11*r64_T31 w-6)/(2*r64_T31 w-1) := by
+  have ha : 0<Real.sqrt (6:ℝ) := Real.sqrt_pos.2 (by norm_num)
+  have hs : (Real.sqrt (6:ℝ))^2=6 := Real.sq_sqrt (by norm_num)
+  have hs24 : Real.sqrt (24:ℝ)=2*Real.sqrt 6 := by
+    have hh := Real.sq_sqrt (show (0:ℝ)≤24 by norm_num)
+    nlinarith [Real.sqrt_nonneg (24:ℝ)]
+  have he : Real.exp r64_L31=(5+2*Real.sqrt 6)^2 := by
+    unfold r64_L31
+    rw [two_mul,Real.exp_add,Real.exp_log (by positivity),hs24]
+    ring
+  have h := r64_axis_deck 3 (Real.sqrt 6) r64_L31 5 2 w
+    ha r64_L31_pos (by norm_num) (by nlinarith only [hs]) he hw
+  change r64_T31 (w+1) = _ at h
+  have hsc : ((Real.sqrt (6:ℝ):ℝ):ℂ)^2=6 := by exact_mod_cast hs
+  norm_num at h
+  simpa [r64_T31,hsc] using h
+
+/-- Apply the checked modular periodic-log theorem to the concrete
+axis used by the 22 actual samples. The deck relation is derived here
+rather than assumed as an input. -/
+theorem r64_T31_log :
+    ∃ k : ℤ, ∃ g : ℂ → ℂ,
+      DifferentiableOn ℂ g (goldberg_horizStrip r64_H31) ∧
+      (∀ z∈goldberg_horizStrip r64_H31,g (z+1)=g z) ∧
+      (∀ z∈goldberg_horizStrip r64_H31,
+        Complex.exp (g z+(k:ℂ)*(2*(Real.pi:ℂ)*Complex.I)*z)=modularLambdaH (r64_T31 z)) ∧
+      (∀ z∈goldberg_horizStrip r64_H31,
+        (g z).re=Real.log ‖modularLambdaH (r64_T31 z)‖+2*Real.pi*(k:ℝ)*z.im) := by
+  have hH : 0<r64_H31 := div_pos Real.pi_pos (by positivity [r64_L31_pos])
+  have ha : 0<Real.sqrt (6:ℝ) := Real.sqrt_pos.2 (by norm_num)
+  have hstrip (z : ℂ) (hz : z∈goldberg_horizStrip r64_H31) : |z.im|<r64_H31 :=
+    abs_lt.mpr hz
+  have hu (z : ℂ) (hz : z∈goldberg_horizStrip r64_H31) : 0<(r64_T31 z).im :=
+    r64_axis_positive 3 (Real.sqrt 6) r64_L31 z ha r64_L31_pos (hstrip z hz)
+  have hd : DifferentiableOn ℂ r64_T31 (goldberg_horizStrip r64_H31) := by
+    intro z hz
+    exact (r64_axis_differentiable 3 (Real.sqrt 6) r64_L31 z r64_L31_pos
+      (hstrip z hz)).differentiableWithinAt
+  apply r61_modular_periodic_log hH r64_T31 hd hu r64_W31 r64_W31_mem
+  intro z hz hz'
+  apply UpperHalfPlane.ext
+  rw [UpperHalfPlane.coe_specialLinearGroup_apply]
+  simp only [algebraMap_int_eq,eq_intCast]
+  change (11*r64_T31 z-6)/(2*r64_T31 z-1)=r64_T31 (z+1)
+  exact (r64_T31_deck z (hstrip z hz)).symm
+
+/-- Reflection of the actual real log-lambda sample function, at any
+height in the strip, follows from the axis reflection and actual
+modular-lambda reflection. -/
+theorem r64_T31_log_even (w : ℂ) (hw : |w.im|<r64_H31) :
+    Real.log ‖modularLambdaH (r64_T31 (-conj w))‖ =
+      Real.log ‖modularLambdaH (r64_T31 w)‖ := by
+  have hp := r64_axis_positive 3 (Real.sqrt 6) r64_L31 w
+    (Real.sqrt_pos.2 (by norm_num)) r64_L31_pos hw
+  have hr := r64_axis_reflect 3 (Real.sqrt 6) r64_L31 w
+    (r64_axisT_den r64_L31 w r64_L31_pos hw)
+  change r64_T31 (-conj w)=2*(3:ℂ)-conj (r64_T31 w) at hr
+  rw [hr]
+  have h := r61_lambda_reflection 3 (r64_T31 w) hp
+  norm_num at h
+  rw [h,Complex.norm_conj]
+
 end
 end NoWanderingDomains
 
@@ -179,3 +259,8 @@ end NoWanderingDomains
 #print axioms NoWanderingDomains.r64_axis_differentiable
 #print axioms NoWanderingDomains.r64_axisT_shift
 #print axioms NoWanderingDomains.r64_axis_deck
+#print axioms NoWanderingDomains.r64_W31_mem
+#print axioms NoWanderingDomains.r64_L31_pos
+#print axioms NoWanderingDomains.r64_T31_deck
+#print axioms NoWanderingDomains.r64_T31_log
+#print axioms NoWanderingDomains.r64_T31_log_even

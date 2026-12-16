@@ -50,7 +50,7 @@ jobs:
           from pathlib import Path
           s = Path("problem-1b-axioms.txt").read_text()
           allowed = {"propext", "Classical.choice", "Quot.sound"}
-          for name in ("historical_1b_unbounded", "no_finite_upper_bound"):
+          for name in ("historical_1b_unbounded", "no_finite_upper_bound", "full_class_unbounded", "full_class_no_finite_upper_bound", "full_class_no_maximizer"):
               match = re.search(r"'Goldberg1b\." + name + r"' depends on axioms: \[([^\]]*)\]", s)
               if not match:
                   raise SystemExit("Missing axiom report for " + name)

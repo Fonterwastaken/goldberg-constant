@@ -152,7 +152,10 @@ theorem unique_bulk_profile (H : ℂ → ℂ)
         filter_upwards [ball_mem_nhds (0:ℂ) one_pos] with w hw
         simpa [hF0,G,smul_eq_mul] using hlin hw
       have hder := ((hasDerivAt_id (0:ℂ)).mul_const (G z)).congr_of_eventuallyEq hlocal
-      have hG0 : G 0=G z := by rw [G,dslope_same,hder.deriv]; simp
+      have hG0 : G 0=G z := by
+        change dslope F 0 0 = G z
+        rw [dslope_same,hder.deriv]
+        simp
       change ‖G 0‖<1 at hplt
       rw [hG0] at hplt
       exact (not_lt_of_ge hbad) hplt
@@ -162,7 +165,7 @@ theorem unique_bulk_profile (H : ℂ → ℂ)
     have hxU : (x:ℂ)∈ball (0:ℂ) 1 := by simpa [mem_ball_zero_iff,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hx] using hx1
     have hmap : MapsTo G (ball (0:ℂ) 1) (ball (0:ℂ) 1) := fun z hz => mem_ball_zero_iff.mpr (hGstrict z hz)
     have hsp := pseudoDist_schwarzPick hGd hmap hxU (mem_ball_self one_pos)
-    simp only [map_zero,zero_mul,mul_zero,sub_zero,norm_one,one_mul,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hx] at hsp
+    simp only [map_zero,zero_mul,mul_zero,sub_zero,norm_one,one_mul,mul_one,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hx] at hsp
     have hb := pseudo_norm_bound (G (x:ℂ)) (G 0) x (hGm _ hxU) hp1 hx.le hx1 hsp
     have hFx : ‖F (x:ℂ)‖≤x*(p+x)/(1+p*x) := by
       rw [← hGmul,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hx]

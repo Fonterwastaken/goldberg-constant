@@ -36,6 +36,7 @@ theorem two_simple_zero_factorization (f : ℂ → ℂ) (a b : ℂ)
       simp only [sub_zero,pow_one] at heq
       simp only [H,if_neg hza,if_neg hzb,heq]
       field_simp [sub_ne_zero.mpr hza,sub_ne_zero.mpr hzb]
+      <;> ring
   have hbLocal : H =ᶠ[𝓝 b] fun z => gb z/(z-a) := by
     have hn : ∀ᶠ z : ℂ in 𝓝 b, z≠a :=
       IsOpen.mem_nhds isOpen_compl_singleton (show b∈({a}:Set ℂ)ᶜ by simpa using hab.symm)

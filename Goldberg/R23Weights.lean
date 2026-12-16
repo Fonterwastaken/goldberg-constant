@@ -59,12 +59,15 @@ theorem stationary_dual_weights {ι : Type*} [Fintype ι] [DecidableEq ι]
     let x := minusOne-t • e i
     have hx : x ∈ N := by
       intro j
-      change -1-t*(Pi.single i (1:ℝ) j)<0
+      change -1-t*e i j<0
       by_cases hij : j=i
       · subst j
-        simp
+        have he : e i i = 1 := by simp [e]
+        rw [he, mul_one]
         linarith
-      · simp [Pi.single_apply, hij, Ne.symm hij]
+      · have he : e i j = 0 := by simp [e, Pi.single_apply, hij, Ne.symm hij]
+        rw [he, mul_zero, sub_zero]
+        norm_num
     have hxl := hL x hx
     have hcalc : t*(-w i)=u-L minusOne+1 := by
       dsimp [t]

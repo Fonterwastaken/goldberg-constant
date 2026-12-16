@@ -184,7 +184,7 @@ theorem r82_limit_configuration (f : ℂ → ℂ) (c : Configuration)
     (henc : ∀ z∈disk,(f z=0 ∨ f z=1) → ‖z‖≤r)
     (hc : c.Encloses r)
     (hclose : ∀ z∈sphere (0:ℂ) R,
-      ‖c.f z-f z‖ < min (‖f z‖) (‖f z-1‖)) :
+      norm (c.f z - f z) < min (norm (f z)) (norm (f z - 1))) :
     ∃ d : Configuration,d.f=f ∧ d.Encloses r ∧
       d.zeroMass=c.zeroMass ∧ d.oneMass=c.oneMass := by
   classical

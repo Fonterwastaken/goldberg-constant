@@ -18,6 +18,7 @@ on:
       - 'research/check_structure.py'
       - 'research/check_clark_boxes.py'
       - 'research/g8-jensen-certificate.zip'
+      - 'research/g1-certificate.tar.gz'
   workflow_dispatch:
 permissions:
   contents: read
@@ -57,6 +58,12 @@ jobs:
           python3 -m zipfile -e research/g8-jensen-certificate.zip /tmp/g8-jensen
           python3 /tmp/g8-jensen/cert_modular_exact.py
           python3 /tmp/g8-jensen/check_jensen.py
+          mkdir -p /tmp/g1-cert
+          echo '674e73a7745a963bfe9fe3374eb1a665b5a5dfbd99e4f053bb9cb7cf00805e6b  research/g1-certificate.tar.gz' | sha256sum -c -
+          tar xzf research/g1-certificate.tar.gz -C /tmp/g1-cert
+          python3 /tmp/g1-cert/check_geometry.py
+          python3 /tmp/g1-cert/cert_modular_g1.py
+          python3 /tmp/g1-cert/check_derivative.py
       - name: Check proof placeholders
         run: |
           if grep -En '(^|[[:space:]])(sorry|admit|axiom)([[:space:]]|$)' Goldberg.lean Goldberg/*.lean; then exit 1; fi
@@ -79,7 +86,7 @@ jobs:
       - name: Audit active theorem dependencies
         run: |
           set -o pipefail
-          for m in Reduction Bounds Arithmetic Witness R8 R9 R11 R12 R13 R14 R14ABC R14D; do
+          for m in Reduction Bounds Arithmetic Witness R8 R9 R11 R12 R13 R14 R14ABC R14D R17Collision R17; do
             lake env lean "Goldberg/$m.lean" | tee "$m-axioms.txt"
           done
           if grep -q 'sorryAx' *-axioms.txt; then exit 1; fi

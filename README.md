@@ -1,3 +1,14 @@
+# Goldberg constant A₂ — research candidate
+
+The R17 manuscript is a **candidate** proof of A₂ = μ. It has not been independently reviewed or fully formalized in Lean. Do not claim a solved problem or scientific priority based on conditional CI.
+
+- [Combined candidate proof](research/R17_PROOF.md)
+- [Remaining formalization obligations](research/FORMALIZATION_GAPS.md)
+- R14D CI passed. R17 CI includes exact coefficient regeneration and derivative certificate. See actual Actions results.
+- Publication gate: `bash research/lean_release_gate.sh` requires the exact unconditional theorem and only standard Lean dependencies. It cannot pass until that theorem exists.
+
+## Historical notes
+
 # Goldberg constant A₂ — research in progress
 
 This repository studies the conjecture A₂ = μ. **It is not solved here.** G1 and G8 remain unresolved.

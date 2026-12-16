@@ -1,0 +1,116 @@
+name: Residual G1 and G8 actual modular certificates
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/numerics/R65Actual*.lean'
+      - 'research/numerics/WideThetaSample.lean'
+      - 'research/upstream/ThetaPairing.lean'
+      - 'research/upstream/ActualSampleTail.lean'
+      - 'Goldberg/R35ThetaTail.lean'
+      - 'Goldberg/R49ThetaEnvelope.lean'
+      - 'Goldberg/R55SampleTail.lean'
+      - '.github/workflows/residual-point-certificates.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  point-bounds:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [21, 32]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout exact revision and prepare pinned environment
+        run: |
+          set -euo pipefail
+          case "${#GITHUB_SHA}" in
+            64) fmt=sha256 ;;
+            40) fmt=sha1 ;;
+            *) exit 1 ;;
+          esac
+          git init --object-format="$fmt" .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git init --object-format=sha1 /tmp/nwd-r65
+          git -C /tmp/nwd-r65 remote add origin https://github.com/will1491/no-wandering-domains.git
+          git -C /tmp/nwd-r65 fetch --no-tags --depth=1 origin 0a6497b0cc9ed39a6a705bf013449635894b56d0
+          git -C /tmp/nwd-r65 checkout --detach FETCH_HEAD
+          test "$(git -C /tmp/nwd-r65 rev-parse HEAD)" = 0a6497b0cc9ed39a6a705bf013449635894b56d0
+          cat >> /tmp/nwd-r65/lakefile.toml <<'TOML'
+
+          [[require]]
+          name = "leancert"
+          git = "https://github.com/alerad/leancert.git"
+          rev = "7486c107f7c2ce814d0914a5f82f7f157ff8bb57"
+          TOML
+          mkdir -p /tmp/nwd-r65/Goldberg
+          sed '1s/import Goldberg.R35JensenLower/import Mathlib/' Goldberg/R35ThetaTail.lean > /tmp/nwd-r65/Goldberg/R35ThetaTail.lean
+          cp Goldberg/R49ThetaEnvelope.lean Goldberg/R55SampleTail.lean /tmp/nwd-r65/Goldberg/
+          cp research/upstream/ThetaPairing.lean research/upstream/ActualSampleTail.lean /tmp/nwd-r65/
+          cp research/numerics/WideThetaSample.lean research/numerics/R65Actual${{ matrix.profile }}.lean /tmp/nwd-r65/
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/r65-elan.sh
+          sh /tmp/r65-elan.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve exact Mathlib and LeanCert revisions
+        working-directory: /tmp/nwd-r65
+        run: |
+          set -euo pipefail
+          lean --version
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = db584cd6d46c92f209a44c0f1c829460d327499d
+          test "$(git -C .lake/packages/leancert rev-parse HEAD)" = 7486c107f7c2ce814d0914a5f82f7f157ff8bb57
+          lake exe cache get
+      - name: Build exact analytic dependencies
+        working-directory: /tmp/nwd-r65
+        run: |
+          set -euo pipefail
+          lake build LeanCert.API.Bounds NoWanderingDomains.Hyperbolic.ModularFunction.JacobiIdentity
+          export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
+          lake env lean -o ThetaPairing.olean ThetaPairing.lean
+          lake env lean -o Goldberg/R35ThetaTail.olean Goldberg/R35ThetaTail.lean
+          lake env lean -o Goldberg/R49ThetaEnvelope.olean Goldberg/R49ThetaEnvelope.lean
+          lake env lean -o Goldberg/R55SampleTail.olean Goldberg/R55SampleTail.lean
+          lake env lean -o ActualSampleTail.olean ActualSampleTail.lean
+      - name: Check shared actual theta enclosure
+        working-directory: /tmp/nwd-r65
+        run: |
+          set -euo pipefail
+          export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
+          lake env lean -o WideThetaSample.olean WideThetaSample.lean | tee /tmp/r65-wide.txt
+          python3 - <<'PY'
+          import re
+          s=open('/tmp/r65-wide.txt').read()
+          rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
+          assert len(rows)+len(re.findall(r"does not depend on any axioms",s))==8,rows
+          for row in rows:
+              assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
+          print("PASS: common actual theta truncation and log-box soundness")
+          PY
+      - name: Check all 34 actual points for this profile
+        working-directory: /tmp/nwd-r65
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
+          lake env lean -o "R65Actual$PROFILE.olean" "R65Actual$PROFILE.lean" | tee /tmp/r65-profile.txt
+          python3 - <<'PY'
+          import re,os
+          p=os.environ['PROFILE']
+          s=open('/tmp/r65-profile.txt').read()
+          rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
+          assert len(rows)+len(re.findall(r"does not depend on any axioms",s))==37,rows
+          for row in rows:
+              assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
+          for side in range(2):
+              for i in range(17):
+                  assert re.search(r"'Goldberg\.Numerics"+p+rf"\.actual_{side}_{i}' (?:depends on axioms|does not depend)",s),(side,i)
+          print("PASS: 34 actual modular point inequalities, profile",p)
+          PY

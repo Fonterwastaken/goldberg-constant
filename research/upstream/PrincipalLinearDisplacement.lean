@@ -75,9 +75,7 @@ theorem r81_principal_linear_displacement {k R : ℝ}
           eLpNorm_indicator_eq_eLpNorm_restrict hBmeas
       _ ≤ (volume.restrict B) Set.univ ^ p₀.toReal⁻¹ * ENNReal.ofReal δ :=
           eLpNorm_le_of_ae_bound (ae_restrict_of_ae hae_k)
-      _ = M := by
-        rw [Measure.restrict_apply_univ]
-        rfl
+      _ = M := by simp only [Measure.restrict_apply_univ, M]
   -- Contraction at `b`'s essential bound.
   have ht : (eLpNormEssSup b.μ volume).toReal ≤ k :=
     ENNReal.toReal_le_of_le_ofReal hk0 hkb

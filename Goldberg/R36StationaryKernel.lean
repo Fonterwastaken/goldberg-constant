@@ -40,9 +40,23 @@ theorem r36_three_kernel (u v w l m n t : ℂ)
           (star v*v)*star u*star w+(star u*u)*star v*star w := by
             rw [hu,hv,hw]; ring
       _ = _ := by ring
-  field_simp [h1,h2,h3]
-  rw [hpair] at hn
-  linear_combination hn
+  apply (eq_div_iff (mul_ne_zero (mul_ne_zero h1 h2) h3)).2
+  rw [add_mul,add_mul]
+  have hcancel (a b c d : ℂ) (hb : b≠0) :
+      a/b*(b*c*d)=a*c*d := by
+    rw [← mul_assoc,← mul_assoc,div_mul_cancel₀ _ hb]
+  calc
+    _ = l*(star u)^2*(1-t*star v)*(1-t*star w)+
+        m*(star v)^2*(1-t*star u)*(1-t*star w)+
+        n*(star w)^2*(1-t*star u)*(1-t*star v) := by
+      rw [hcancel _ _ _ _ h1]
+      rw [show (1-t*star u)*(1-t*star v)*(1-t*star w) =
+        (1-t*star v)*(1-t*star u)*(1-t*star w) by ring]
+      rw [hcancel _ _ _ _ h2]
+      rw [show (1-t*star v)*(1-t*star u)*(1-t*star w) =
+        (1-t*star w)*(1-t*star u)*(1-t*star v) by ring]
+      rw [hcancel _ _ _ _ h3]
+    _ = _ := by rw [hpair] at hn; linear_combination hn
 
 /-- The full stationary cancellation at three supported points,
 with t=0 included. The output is the input of r20_blaschke_inverse_gap

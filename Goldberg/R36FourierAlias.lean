@@ -28,7 +28,9 @@ theorem r36_sum_tsum_comm {ι κ : Type*} (s : Finset ι) (f : ι → κ → ℂ
     (∑ i ∈ s, ∑' k, f i k) = ∑' k, ∑ i ∈ s, f i k := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp
+  | empty =>
+      simp only [Finset.sum_empty,tsum_zero]
+      exact ⟨summable_zero,rfl⟩
   | insert i s hi ih =>
       have hfi := hf i (Finset.mem_insert_self _ _)
       obtain ⟨hs,he⟩ := ih (fun j hj => hf j (Finset.mem_insert_of_mem hj))

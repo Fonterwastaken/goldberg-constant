@@ -57,7 +57,7 @@ jobs:
           cp research/upstream/ActualThetaEnvelope.lean /tmp/nwd/ActualThetaEnvelope.lean
           cp research/upstream/ActualSampleTail.lean /tmp/nwd/ActualSampleTail.lean
           cp research/upstream/ConfigurationMontel.lean /tmp/nwd/ConfigurationMontel.lean
-          cp research/upstream/ConfigurationLogLift.lean /tmp/nwd/ConfigurationLogLift.lean
+          cp research/upstream/ConfigurationLogLift.lean research/upstream/ActualSourceWinding.lean /tmp/nwd/
           mkdir -p /tmp/nwd/Goldberg
           cp Goldberg/Model.lean /tmp/nwd/Goldberg/Model.lean
           sed '1s/import Goldberg.R35JensenLower/import Mathlib/' Goldberg/R35ThetaTail.lean > /tmp/nwd/Goldberg/R35ThetaTail.lean
@@ -131,7 +131,8 @@ jobs:
           check_module "NormalizedPoisson.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean NormalizedPoisson.lean
           check_module "GlobalDeck.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean GlobalDeck.lean
           check_module "ConfigurationMontel.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ConfigurationMontel.lean
-          check_module "ConfigurationLogLift.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ConfigurationLogLift.lean
+          check_module "ConfigurationLogLift.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ConfigurationLogLift.olean ConfigurationLogLift.lean
+          check_module "ActualSourceWinding.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ActualSourceWinding.lean
           if ((${#failures[@]})); then
             printf "FAILED module: %s\n" "${failures[@]}"
             exit 1
@@ -140,8 +141,8 @@ jobs:
           import re
           s=open('/tmp/foundations-audit.txt').read()
           rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
-          assert len(rows)+len(re.findall(r'does not depend on any axioms',s))==147,rows
+          assert len(rows)+len(re.findall(r'does not depend on any axioms',s))==152,rows
           for row in rows:
               assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
-          print('PASS: eight upstream statements and one hundred thirty-nine additional analytic statements checked')
+          print('PASS: eight upstream statements and one hundred forty-four additional analytic statements checked')
           PY

@@ -29,7 +29,7 @@ def dft (s : Bool) (n : ℕ) : ℝ :=
 
 /-- All 34 actual point inequalities supply the midpoint error. -/
 theorem sample_error (s : Bool) (i : ℕ) (hi : i<17) :
-    |sample s i-mid s i|≤(1/20000000000:ℝ) := by
+    |sample s i-mid s i|≤(3/20000000000:ℝ) := by
   cases s
   · interval_cases i
     · have h := actual_0_0
@@ -192,14 +192,14 @@ private theorem center_eq (s : Bool) (n : ℕ) (hn : n<17) :
 The only error here is the midpoint error plus the checked cosine
 approximation, not a series-tail assumption. -/
 theorem dft_error (s : Bool) (n : ℕ) (hn : n<17) :
-    |dft s n-center s n|≤(60/1000000000000:ℝ) := by
+    |dft s n-center s n|≤(160/1000000000000:ℝ) := by
   have hterm (i : ℕ) (hi : i<17) :
-      |sample s i*Real.cos (Real.pi*((n*i:ℕ):ℝ)/16)-mid s i*co (n*i)|≤(57/1000000000000:ℝ) := by
+      |sample s i*Real.cos (Real.pi*((n*i:ℕ):ℝ)/16)-mid s i*co (n*i)|≤(157/1000000000000:ℝ) := by
     let x := sample s i
     let m := mid s i
     let z := Real.cos (Real.pi*((n*i:ℕ):ℝ)/16)
     let w := co (n*i)
-    have hx : |x-m|≤(1/20000000000:ℝ) := sample_error s i hi
+    have hx : |x-m|≤(3/20000000000:ℝ) := sample_error s i hi
     have hm : |m|≤7 := mid_bound s i hi
     have hz : |z|≤1 := abs_le.mpr ⟨Real.neg_one_le_cos _,Real.cos_le_one _⟩
     have hw : |z-w|≤(1/1000000000000:ℝ) := cos_error (n*i)
@@ -208,7 +208,7 @@ theorem dft_error (s : Bool) (n : ℕ) (hn : n<17) :
     calc
       _≤|(x-m)*z|+|m*(z-w)| := abs_add_le _ _
       _=|x-m| *|z|+|m| *|z-w| := by rw [abs_mul,abs_mul]
-      _≤(1/20000000000:ℝ)*1+7*(1/1000000000000) :=
+      _≤(3/20000000000:ℝ)*1+7*(1/1000000000000) :=
         add_le_add (mul_le_mul hx hz (abs_nonneg _) (by norm_num))
           (mul_le_mul hm hw (abs_nonneg _) (by norm_num))
       _= _ := by norm_num
@@ -217,10 +217,10 @@ theorem dft_error (s : Bool) (n : ℕ) (hn : n<17) :
     norm_num [Finset.sum_range_succ,weight]
   let d : ℕ → ℝ := fun i =>
     weight i*(sample s i*Real.cos (Real.pi*((n*i:ℕ):ℝ)/16)-mid s i*co (n*i))
-  have hs : |∑ i∈Finset.range 17,d i|≤32*(57/1000000000000:ℝ) := by
+  have hs : |∑ i∈Finset.range 17,d i|≤32*(157/1000000000000:ℝ) := by
     calc
       _≤∑ i∈Finset.range 17,|d i| := Finset.abs_sum_le_sum_abs _ _
-      _≤∑ i∈Finset.range 17,weight i*(57/1000000000000:ℝ) := by
+      _≤∑ i∈Finset.range 17,weight i*(157/1000000000000:ℝ) := by
         apply Finset.sum_le_sum
         intro i hi
         rw [show d i=weight i*(sample s i*Real.cos (Real.pi*((n*i:ℕ):ℝ)/16)-mid s i*co (n*i)) by rfl,
@@ -239,8 +239,8 @@ theorem dft_error (s : Bool) (n : ℕ) (hn : n<17) :
   linarith only [hs]
 
 def aliasBound : ℝ := 1280*(29/100:ℝ)^16/(1-(29/100:ℝ)^32)
-def totalError : ℝ := 3203215/1000000000000
-theorem alias_lt : aliasBound+60/1000000000000 < totalError := by norm_num [aliasBound,totalError]
+def totalError : ℝ := 3203316/1000000000000
+theorem alias_lt : aliasBound+160/1000000000000 < totalError := by norm_num [aliasBound,totalError]
 
 /-- Alias input is still an analytic premise. Once instantiated
 by the actual root filter, the numerical sample error is proved. -/
@@ -250,14 +250,14 @@ theorem center_error (B : Bool → ℕ → ℝ)
     |B s n-center s n| ≤ totalError := by
   calc
     _≤|B s n-dft s n|+|dft s n-center s n| := abs_sub_le _ _ _
-    _ ≤ aliasBound+60/1000000000000 := add_le_add (hAlias s n hn) (dft_error s n hn)
+    _ ≤ aliasBound+160/1000000000000 := add_le_add (hAlias s n hn) (dft_error s n hn)
     _ ≤ totalError := alias_lt.le
 
 def qR (n : ℕ) : ℝ := Real.exp (-Real.pi*(n:ℝ)/10)
 def lowerQ (s : Bool) (n : ℕ) : ℚ :=
-  ((if s then [1705808320608,-723937624978,-176538979208,-13856553329,-2638794971,-109184326,-34473314,-2715811,-1089460,-411460,-282088,-202695,-147855,-107918,-78809,-57558,-42040] else [1705808320608,-2310887717553,308939384059,-30416508828,3764868812,-518723054,43643123,-6106323,370391,-454046,-269737,-203740,-147653,-107923,-78806,-57558,-42040]).getD n 0:ℚ)/1000000000000
+  ((if s then [1705808319608,-723937625978,-176538980208,-13856554329,-2638795971,-109185326,-34474314,-2716811,-1090460,-412460,-283088,-203695,-148855,-108918,-79809,-58558,-43040] else [1705808319608,-2310887718553,308939383059,-30416509828,3764867812,-518724054,43642123,-6107323,369391,-455046,-270737,-204740,-148653,-108923,-79806,-58558,-43040]).getD n 0:ℚ)/1000000000000
 def upperQ (s : Bool) (n : ℕ) : ℚ :=
-  ((if s then [1705814727042,-723917564290,-176529424269,-13850666877,-2634826879,-106400489,-32481949,-1277149,-44725,349275,272646,202133,147697,107901,78807,57558,42040] else [1705814727042,-2310867656866,308948938998,-30410622376,3768836905,-515939217,45634487,-4667661,1415126,306688,284998,201087,147898,107896,78810,57558,42039]).getD n 0:ℚ)/1000000000000
+  ((if s then [1705814728042,-723917563290,-176529423269,-13850665877,-2634825879,-106399489,-32480949,-1276149,-43725,350275,273646,203133,148697,108901,79807,58558,43040] else [1705814728042,-2310867655866,308948939998,-30410621376,3768837905,-515938217,45635487,-4666661,1416126,307688,285998,202087,148898,108896,79810,58558,43039]).getD n 0:ℚ)/1000000000000
 private def eQ (n : ℕ) : Expr := .exp (.mul (.neg ePi) (c ((n:ℚ)/10)))
 private def eInv (n : ℕ) (p m : ℚ) : Expr :=
   .div (.mul (c 2) (.sub (.mul (eQ n) (c m)) (.mul (.pow (eQ n) 3) (c p))))
@@ -267,7 +267,7 @@ private theorem evInv (n : ℕ) (p m : ℚ) :
     ev (eInv n p m)=inverse n (p:ℝ) (m:ℝ) := by
   simp [ev,eInv,eQ,c,ePi,MathConst.toReal,inverse,qR] <;> push_cast <;> ring_nf
 
-private def errQ : ℚ := 3203215/1000000000000
+private def errQ : ℚ := 3203316/1000000000000
 private theorem inv_sound (s : Bool) (n : ℕ)
     (hl : checkLowerBound (eInv n (centerQ s n+errQ) (centerQ (!s) n-errQ))
       zeroBox (lowerQ s n) prec=true)

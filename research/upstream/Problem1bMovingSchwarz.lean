@@ -132,7 +132,9 @@ theorem factor_deficit_ratio (ω : ℂ → ℂ)
     (norm_nonneg _) (mem_ball_zero_iff.mp hz) (factor_schwarz_pick ω hd hm h0 z hz)
   have hh := schwarz_deficit_ratio ‖z‖ ‖G 0‖ ‖G z‖ (norm_nonneg _)
     (mem_ball_zero_iff.mp hz) (norm_nonneg _) (hGbound 0 (mem_ball_self one_pos)) h
-  rw [hG0,← norm_mul,hfac] at hh
+  have hn := congrArg norm hfac
+  rw [norm_mul] at hn
+  rw [hG0,hn] at hh
   exact hh
 
 end Goldberg1bBoundary

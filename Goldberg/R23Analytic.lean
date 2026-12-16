@@ -65,7 +65,7 @@ theorem neumann_first_order {E : Type*} [NormedAddCommGroup E]
     ‖h-v‖ = ‖(h-m)+(m-v)‖ := by rw [sub_add_sub_cancel]
     _ ≤ ‖h-m‖+‖m-v‖ := norm_add_le _ _
     _ ≤ q*‖h‖+e := add_le_add hfix herr
-    _ ≤ _ := add_le_add_right (mul_le_mul_of_nonneg_left hb hq) _
+    _ ≤ _ := add_le_add (mul_le_mul_of_nonneg_left hb hq) (le_refl e)
 
 /-- The nonnegative harmonic deficit bounds each Fourier coefficient.
 The unit-modulus factor may be any measurable phase: no smoothness

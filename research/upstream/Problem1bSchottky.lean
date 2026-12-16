@@ -44,7 +44,7 @@ theorem goldberg_lift_half_bound (k : ℝ) (hk : 0 ≤ k) (hk1 : k < 1)
   have hsq : ‖F z‖^2 ≤ 1-(3/4:ℝ)*(1-k)^2 := by nlinarith only [hID,hDsq,hAsq,hprod]
   have hR : 0 ≤ 1-(3/4:ℝ)*(1-k)^2 := (sq_nonneg _).trans hsq
   have hs := Real.sq_sqrt hR
-  nlinarith [Real.sqrt_nonneg (1-(3/4:ℝ)*(1-k)^2),norm_nonneg (F z)]
+  exact (Real.le_sqrt (norm_nonneg (F z)) hR).mpr hsq
 
 /-- A compact set of center values avoiding 0 and 1 yields a uniform
     Euclidean bound on the half disk. -/
@@ -68,7 +68,7 @@ theorem goldberg_compact_center_bound (L : Set ℂ)
   let t := Real.sqrt (1-(3/4:ℝ)*(1-k)^2)
   have ht0 : 0 ≤ t := Real.sqrt_nonneg _
   have hR : 0 ≤ 1-(3/4:ℝ)*(1-k)^2 := by
-    nlinarith [mul_nonneg hk (show 0≤1-k by linarith)]
+    nlinarith [mul_nonneg hk (show 0≤1-k by linarith),mul_nonneg hk (show 0≤2-k by linarith)]
   have ht1 : t < 1 := by
     have ht := Real.sq_sqrt hR
     change t^2 = _ at ht
@@ -145,8 +145,6 @@ theorem goldberg_schottky_half (M : ℝ) (hM : 0 ≤ M) :
       dsimp [m]
       rw [norm_div]
       norm_num
-      have hh := norm_sub_norm_le (s 0+1) (s 0)
-      rw [show s 0+1-s 0=(1:ℂ) by ring,norm_one] at hh
       have hh' := norm_sub_norm_le (1:ℂ) (-s 0)
       rw [norm_one,norm_neg,sub_neg_eq_add,add_comm (1:ℂ)] at hh'
       linarith

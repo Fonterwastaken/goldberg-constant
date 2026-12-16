@@ -136,9 +136,169 @@ theorem r82_contour_stable (f g : ℂ → ℂ) (R : ℝ)
     (hb.circleIntegrable hR.le),sub_eq_zero] at hzero
   exact hzero
 
+/-- Every fibre of a nonconstant holomorphic map contained in a
+strictly interior closed disk is finite. The proof uses a finite
+subcover of actual neighborhoods isolating the fibre, not a
+priori bounds on the number of marked points. -/
+theorem r82_finite_fibre (f : ℂ → ℂ) (v : ℂ) (r : ℝ)
+    (hr : r<1) (hf : DifferentiableOn ℂ f disk)
+    (hne : ∃ q∈disk,f q≠v)
+    (henc : ∀ z∈disk,f z=v → ‖z‖≤r) :
+    {z : ℂ | z∈disk ∧ f z=v}.Finite := by
+  classical
+  let F : ℂ → ℂ := fun z => f z-v
+  let U : ℂ → Set ℂ := fun x => {z | f z=v → z=x}
+  have hA : AnalyticOnNhd ℂ F disk := fun z hz =>
+    (hf.sub_const v).analyticAt (isOpen_ball.mem_nhds hz)
+  have hn (x : ℂ) (hx : x∈closedBall (0:ℂ) r) : U x∈𝓝 x := by
+    have hxd : x∈disk := closedBall_subset_ball hr hx
+    rcases (hA x hxd).eventually_eq_zero_or_eventually_ne_zero with he|he
+    · exfalso
+      have hh := hA.eqOn_zero_of_preconnected_of_eventuallyEq_zero
+        (convex_ball (0:ℂ) 1).isPreconnected hxd he
+      obtain ⟨q,hq,hqv⟩ := hne
+      exact hqv (sub_eq_zero.mp (hh hq))
+    · rw [eventually_nhdsWithin_iff] at he
+      filter_upwards [he] with z hz
+      change f z=v → z=x
+      intro hv
+      by_contra hne'
+      exact (hz (by simpa using hne')) (by simp [F,hv])
+  obtain ⟨t,ht,hcov⟩ := (isCompact_closedBall (0:ℂ) r).elim_nhds_subcover U hn
+  apply t.finite_toSet.subset
+  intro z hz
+  have hz' : z∈closedBall (0:ℂ) r := by
+    rw [mem_closedBall,dist_zero_right]
+    exact henc z hz.1 hz.2
+  obtain ⟨x,hxt,hzx⟩ := mem_iUnion₂.mp (hcov hz')
+  have he : z=x := hzx hz.2
+  simpa [he] using hxt
+
+/-- Admissibility of the actual nonconstant holomorphic limit is
+recovered from its exterior fibre enclosure and one sufficiently
+close member of the sequence. In particular neither nonemptiness
+nor inequality of multiplicities of the limit is assumed. -/
+theorem r82_limit_configuration (f : ℂ → ℂ) (c : Configuration)
+    (r R : ℝ) (hrR : r<R) (hR : 0<R) (hR1 : R<1)
+    (hf : DifferentiableOn ℂ f disk)
+    (hne : ∀ v : ℂ,∃ q∈disk,f q≠v)
+    (henc : ∀ z∈disk,(f z=0 ∨ f z=1) → ‖z‖≤r)
+    (hc : c.Encloses r)
+    (hclose : ∀ z∈sphere (0:ℂ) R,
+      ‖c.f z-f z‖<min ‖f z‖ ‖f z-1‖) :
+    ∃ d : Configuration,d.f=f ∧ d.Encloses r ∧
+      d.zeroMass=c.zeroMass ∧ d.oneMass=c.oneMass := by
+  classical
+  have hr : r<1 := hrR.trans hR1
+  let s0 := (r82_finite_fibre f 0 r hr hf (hne 0)
+    (fun z hz h => henc z hz (Or.inl h))).toFinset
+  let s1 := (r82_finite_fibre f 1 r hr hf (hne 1)
+    (fun z hz h => henc z hz (Or.inr h))).toFinset
+  have hs0 (z : ℂ) : z∈s0 ↔ z∈disk ∧ f z=0 := by simp [s0]
+  have hs1 (z : ℂ) : z∈s1 ↔ z∈disk ∧ f z=1 := by simp [s1]
+  choose k0 hk0 using fun z (hz : z∈s0) =>
+    r82_local_order f 0 z hf ((hs0 z).1 hz).1 ((hs0 z).1 hz).2 (hne 0)
+  choose k1 hk1 using fun z (hz : z∈s1) =>
+    r82_local_order f 1 z hf ((hs1 z).1 hz).1 ((hs1 z).1 hz).2 (hne 1)
+  let m0 : ℂ → ℕ := fun z => if h : z∈s0 then k0 z h else 0
+  let m1 : ℂ → ℕ := fun z => if h : z∈s1 then k1 z h else 0
+  have hm0 (z : ℂ) (hz : z∈s0) : HasOrder f 0 z (m0 z) := by
+    simpa [m0,hz] using hk0 z hz
+  have hm1 (z : ℂ) (hz : z∈s1) : HasOrder f 1 z (m1 z) := by
+    simpa [m1,hz] using hk1 z hz
+  have hmarks0 (z : ℂ) (hz : z∈s0) : ‖z‖≤r :=
+    henc z ((hs0 z).1 hz).1 (Or.inl ((hs0 z).1 hz).2)
+  have hmarks1 (z : ℂ) (hz : z∈s1) : ‖z‖≤r :=
+    henc z ((hs1 z).1 hz).1 (Or.inr ((hs1 z).1 hz).2)
+  have hsub : sphere (0:ℂ) R ⊆ disk :=
+    sphere_subset_closedBall.trans (closedBall_subset_ball hR1)
+  have hf0 (z : ℂ) (hz : z∈sphere (0:ℂ) R) : f z≠0 := by
+    intro he
+    have hn : ‖z‖=R := by simpa [mem_sphere,dist_zero_right] using hz
+    have hh := henc z (hsub hz) (Or.inl he)
+    rw [hn] at hh
+    exact (not_le_of_gt hrR) hh
+  have hf1 (z : ℂ) (hz : z∈sphere (0:ℂ) R) : f z-1≠0 := by
+    intro he
+    have hn : ‖z‖=R := by simpa [mem_sphere,dist_zero_right] using hz
+    have hh := henc z (hsub hz) (Or.inr (sub_eq_zero.mp he))
+    rw [hn] at hh
+    exact (not_le_of_gt hrR) hh
+  have he0 := r82_fibre_contour f s0 m0 hf
+    (fun z hz => ⟨fun h => (hs0 z).2 ⟨hz,h⟩,fun h => ((hs0 z).1 h).2⟩)
+    hm0 R hR hR1 (fun z hz => (hmarks0 z hz).trans_lt hrR)
+  have horder1 (z : ℂ) (hz : z∈s1) :
+      HasOrder (fun w => f w-1) 0 z (m1 z) := by
+    simpa only [HasOrder,sub_zero] using hm1 z hz
+  have he1 := r82_fibre_contour (fun w => f w-1) s1 m1 (hf.sub_const 1)
+    (fun z hz => ⟨fun h => (hs1 z).2 ⟨hz,sub_eq_zero.mp h⟩,
+      fun h => sub_eq_zero.mpr ((hs1 z).1 h).2⟩)
+    horder1 R hR hR1 (fun z hz => (hmarks1 z hz).trans_lt hrR)
+  have hstable0 := r82_contour_stable f c.f R hR hR1 hf c.holomorphic hf0
+    (fun z hz => (hclose z hz).trans_le (min_le_left _ _))
+  have hstable1 := r82_contour_stable (fun w => f w-1) (fun w => c.f w-1)
+    R hR hR1 (hf.sub_const 1) (c.holomorphic.sub_const 1) hf1 (by
+      intro z hz
+      have hh := (hclose z hz).trans_le (min_le_right _ _)
+      convert hh using 2 <;> ring)
+  have hc0 := r45_configuration_zero_contour c r R hc hrR hR hR1
+  have hc1 := r46_configuration_one_contour c r R hc hrR hR hR1
+  have hder_sub (g : ℂ → ℂ) (hg : DifferentiableOn ℂ g disk) :
+      ∀ z∈sphere (0:ℂ) R,deriv (fun w => g w-1) z=deriv g z :=
+    fun z hz => ((hg.differentiableAt (isOpen_ball.mem_nhds (hsub hz))).hasDerivAt.sub_const 1).deriv
+  have hc1' : (∮ z in C(0,R),deriv (fun w => c.f w-1) z/(c.f z-1))=
+      (2*(Real.pi:ℂ)*Complex.I)*(c.oneMass:ℂ) := by
+    rw [← hc1]
+    apply circleIntegral.integral_congr hR.le
+    intro z hz
+    rw [hder_sub c.f c.holomorphic z hz]
+  rw [hc0,he0] at hstable0
+  rw [hc1',he1] at hstable1
+  have hpi : (2*(Real.pi:ℂ)*Complex.I)≠0 :=
+    mul_ne_zero (mul_ne_zero (by norm_num) (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)) Complex.I_ne_zero
+  have hmass0 : (∑ z∈s0,m0 z)=c.zeroMass := by
+    have h := mul_left_cancel₀ hpi hstable0
+    exact_mod_cast h.symm
+  have hmass1 : (∑ z∈s1,m1 z)=c.oneMass := by
+    have h := mul_left_cancel₀ hpi hstable1
+    exact_mod_cast h.symm
+  have hne0 : s0.Nonempty := by
+    by_contra h
+    have he := Finset.not_nonempty_iff_eq_empty.mp h
+    rw [he,Finset.sum_empty] at hmass0
+    have hcpos := Finset.card_pos.mpr c.zeros_nonempty
+    have hc_le := c.zero_card_le_mass
+    omega
+  have hne1 : s1.Nonempty := by
+    by_contra h
+    have he := Finset.not_nonempty_iff_eq_empty.mp h
+    rw [he,Finset.sum_empty] at hmass1
+    have hcpos := Finset.card_pos.mpr c.ones_nonempty
+    have hc_le := c.one_card_le_mass
+    omega
+  let d : Configuration :=
+    { f := f
+      holomorphic := hf
+      zeros := s0
+      ones := s1
+      zeros_nonempty := hne0
+      ones_nonempty := hne1
+      zeros_spec := hs0
+      ones_spec := hs1
+      zeroOrder := m0
+      oneOrder := m1
+      zero_order := hm0
+      one_order := hm1
+      unequal := by rw [hmass0,hmass1]; exact c.unequal }
+  exact ⟨d,rfl,⟨hmarks0,hmarks1⟩,hmass0,hmass1⟩
+
+
 end
 end Goldberg
 
 #print axioms Goldberg.r82_fibre_contour
 #print axioms Goldberg.r82_local_order
 #print axioms Goldberg.r82_contour_stable
+
+#print axioms Goldberg.r82_finite_fibre
+#print axioms Goldberg.r82_limit_configuration

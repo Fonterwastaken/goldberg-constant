@@ -6,7 +6,7 @@ noncomputable section
 open scoped BigOperators
 
 /-- Exact finite polynomials actually evaluated at the 68 R65 samples. -/
-def r65P2 (q : ℂ) : ℂ := 1+q^2+q^6+q^12+q^20+q^30+q^42+q^20+q^30+q^42
+def r65P2 (q : ℂ) : ℂ := 1+q^2+q^6+q^12+q^20+q^30+q^42
 def r65P3 (q : ℂ) : ℂ := 1+2*q^1+2*q^4+2*q^9+2*q^16+2*q^25+2*q^36
 
 /-- The normalized theta2 polynomial enclosure at every |q| <= .5.
@@ -175,15 +175,16 @@ theorem r65_poly_norms (q : ℂ) (hq : ‖q‖≤1/2) :
   simp only [norm_pow,norm_mul,norm_one] at p2_0 p2_1 p2_2 p2_3 p2_4 p2_5 p3_0 p3_1 p3_2 p3_3 p3_4 p3_5
   norm_num at p2_0 p2_1 p2_2 p2_3 p2_4 p2_5 p3_0 p3_1 p3_2 p3_3 p3_4 p3_5
   unfold r65P2 r65P3
+  simp only [pow_one] at h1 ⊢
   exact ⟨by linarith,by linarith⟩
 
 /-- All analytic tails and squared-norm errors are derived from the
 actual theta quotient; the remaining inputs are exact scalar boxes. -/
 theorem r65_actual_log_box (τ : ℂ) (lo hi : ℝ)
     (ht : 0<τ.im) (hq : ‖goldbergQ τ‖≤1/2)
-    (hP2 : err<p2sq τ.re τ.im) (hP3 : err<p3sq τ.re τ.im)
-    (hlo : lo<lower τ.re τ.im) (hhi : upper τ.re τ.im<hi) :
-    lo<Real.log ‖modularLambdaH τ‖ ∧ Real.log ‖modularLambdaH τ‖<hi := by
+    (hP2 : err < p2sq τ.re τ.im) (hP3 : err < p3sq τ.re τ.im)
+    (hlo : lo < lower τ.re τ.im) (hhi : upper τ.re τ.im < hi) :
+    lo < Real.log ‖modularLambdaH τ‖ ∧ Real.log ‖modularLambdaH τ‖ < hi := by
   obtain ⟨hs2,hs3⟩ := r65_actual_sample_tails τ hq
   obtain ⟨hp2,hp3⟩ := r65_poly_norms (goldbergQ τ) hq
   have ht2 : ‖goldbergS2 τ-r65P2 (goldbergQ τ)‖≤(1/100000000000000:ℝ) :=
@@ -200,15 +201,15 @@ theorem r65_actual_log_box (τ : ℂ) (lo hi : ℝ)
     exact e3.trans (by norm_num [Goldberg.Numerics65.err])
   obtain ⟨e2l,e2u⟩ := abs_le.mp he2
   obtain ⟨e3l,e3u⟩ := abs_le.mp he3
-  have hp2pos : 0<Goldberg.Numerics65.p2sq τ.re τ.im-Goldberg.Numerics65.err := by linarith
-  have hp3pos : 0<Goldberg.Numerics65.p3sq τ.re τ.im-Goldberg.Numerics65.err := by linarith
+  have hp2pos : 0 < Goldberg.Numerics65.p2sq τ.re τ.im-Goldberg.Numerics65.err := by linarith
+  have hp3pos : 0 < Goldberg.Numerics65.p3sq τ.re τ.im-Goldberg.Numerics65.err := by linarith
   have hs2pos : 0<‖goldbergS2 τ‖^2 := by linarith
   have hs3pos : 0<‖goldbergS3 τ‖^2 := by linarith
   have hl2 := Real.log_le_log hp2pos (show Goldberg.Numerics65.p2sq τ.re τ.im-Goldberg.Numerics65.err≤‖goldbergS2 τ‖^2 by linarith)
-  have hu2 := Real.log_le_log hs2pos (show ‖goldbergS2 τ‖^2≤Goldberg.Numerics65.p2sq τ.re τ.im+Goldberg.Numerics65.err by linarith)
+  have hu2 := Real.log_le_log hs2pos (show ‖goldbergS2 τ‖^2 ≤ Goldberg.Numerics65.p2sq τ.re τ.im+Goldberg.Numerics65.err by linarith)
   have hl3 := Real.log_le_log hp3pos (show Goldberg.Numerics65.p3sq τ.re τ.im-Goldberg.Numerics65.err≤‖goldbergS3 τ‖^2 by linarith)
-  have hu3 := Real.log_le_log hs3pos (show ‖goldbergS3 τ‖^2≤Goldberg.Numerics65.p3sq τ.re τ.im+Goldberg.Numerics65.err by linarith)
-  change lo<Real.log ‖modularLambdaH τ‖ ∧ Real.log ‖modularLambdaH τ‖<hi
+  have hu3 := Real.log_le_log hs3pos (show ‖goldbergS3 τ‖^2 ≤ Goldberg.Numerics65.p3sq τ.re τ.im+Goldberg.Numerics65.err by linarith)
+  change lo < Real.log ‖modularLambdaH τ‖ ∧ Real.log ‖modularLambdaH τ‖ < hi
   rw [r55_actual_log τ ht]
   unfold Goldberg.Numerics65.lower at hlo
   unfold Goldberg.Numerics65.upper at hhi

@@ -223,6 +223,89 @@ theorem goldberg_cayley_cusp_height (T : ℂ) (hT : 0 < T.re)
   constructor <;> linarith [Real.pi_pos]
 
 
+/-- Shifting by one negates the nome of period two. -/
+theorem goldberg_nome_shift (τ : ℂ) :
+    Function.Periodic.qParam 2 (τ+1) = -Function.Periodic.qParam 2 τ := by
+  unfold Function.Periodic.qParam
+  push_cast
+  have he : 2*(Real.pi:ℂ)*Complex.I*(τ+1)/2 =
+      2*(Real.pi:ℂ)*Complex.I*τ/2+(Real.pi:ℂ)*Complex.I := by ring
+  rw [he,Complex.exp_add,Complex.exp_pi_mul_I,mul_neg_one]
+
+/-- Concrete uniform lower and upper cusp bounds, valid throughout a right
+    half-plane, not only along radial paths. The bounded error suffices for
+    the exact global 1-point count of the lower witness family. -/
+theorem goldberg_uniform_cayley_log_growth :
+    ∃ R C : ℝ, 0 < R ∧ 0 < C ∧ ∀ T : ℂ, R ≤ T.re →
+      |Real.log ‖goldbergCyclicB ((1-T)/(1+T))‖ -
+        Real.pi^2/2*T.re| ≤ C := by
+  let Y : ℝ := max 1 (Real.log 512/Real.pi)
+  let R : ℝ := 8+2*(Y+3*Real.pi)/Real.pi
+  let C : ℝ := 3*Real.pi^2+Real.log 24+1
+  have hY : 0 < Y := lt_of_lt_of_le one_pos (le_max_left _ _)
+  have hR : 0 < R := by dsimp [R]; positivity
+  have h24 : 0 ≤ Real.log 24 := Real.log_nonneg (by norm_num)
+  have h8 : 0 ≤ Real.log 8 := Real.log_nonneg (by norm_num)
+  have hC : 0 < C := by dsimp [C]; nlinarith [sq_nonneg Real.pi]
+  refine ⟨R,C,hR,hC,?_⟩
+  intro T hT
+  have hpos : 0 < T.re := hR.trans_le hT
+  have hR8 : 8 ≤ R := by
+    dsimp [R]
+    have hh : 0 ≤ 2*(Y+3*Real.pi)/Real.pi := by positivity
+    linarith
+  have hsize : 8 ≤ ‖T+1‖ := by
+    have hh := Complex.abs_re_le_norm (T+1)
+    rw [Complex.add_re,Complex.one_re,abs_of_nonneg (by linarith : 0≤T.re+1)] at hh
+    linarith
+  let q := (T-1)/(T+1)
+  have hq : q ≠ 0 := by
+    dsimp [q]
+    apply div_ne_zero
+    · intro he
+      have hh := congrArg Complex.re (sub_eq_zero.mp he)
+      simp at hh
+      linarith
+    · intro he
+      have hh := congrArg Complex.re he
+      simp at hh
+      linarith
+  let τ := Function.Periodic.invQParam 2 q
+  obtain ⟨hτ,hE⟩ := goldberg_cayley_cusp_height T hpos hsize
+  change 0<τ.im at hτ
+  change |(-1/τ).im-Real.pi/2*T.re|≤3*Real.pi at hE
+  have hY' : Y ≤ (-1/τ).im := by
+    have hh := (abs_le.mp hE).1
+    have hRexpr : Real.pi/2*R=4*Real.pi+Y+3*Real.pi := by
+      dsimp [R]; field_simp [Real.pi_ne_zero] <;> ring
+    have ht := mul_le_mul_of_nonneg_left hT (by positivity : 0≤Real.pi/2)
+    rw [hRexpr] at ht
+    linarith [Real.pi_pos]
+  have hY1 : 1 ≤ (-1/τ).im := (le_max_left _ _).trans hY'
+  have hlog : Real.log 512 ≤ Real.pi*(-1/τ).im := by
+    have hh : Real.log 512/Real.pi ≤ (-1/τ).im := (le_max_right _ _).trans hY'
+    have hh' := (div_le_iff₀ Real.pi_pos).mp hh
+    linarith
+  have hs : Real.exp (-Real.pi*(-1/τ).im) ≤ 1/512 := by
+    calc
+      Real.exp (-Real.pi*(-1/τ).im) ≤ Real.exp (-Real.log 512) :=
+        Real.exp_le_exp.mpr (by linarith)
+      _ = 1/512 := by rw [Real.exp_neg,Real.exp_log (by norm_num : (0:ℝ)<512),one_div]
+  obtain ⟨hl,hu⟩ := goldberg_cusp_log_bounds hτ hY1 hs
+  have hnome : Function.Periodic.qParam 2 (τ+1) = (1-T)/(1+T) := by
+    rw [goldberg_nome_shift]
+    change -Function.Periodic.qParam 2 (Function.Periodic.invQParam 2 q) = _
+    rw [Function.Periodic.qParam_right_inv (by norm_num : (2:ℝ)≠0) hq]
+    dsimp [q]
+    rw [← neg_div,show -(T-1)=1-T by ring,add_comm T 1]
+  rw [hnome] at hl hu
+  have hErr := abs_le.mp hE
+  have hErrL := mul_le_mul_of_nonneg_left hErr.1 Real.pi_pos.le
+  have hErrU := mul_le_mul_of_nonneg_left hErr.2 Real.pi_pos.le
+  dsimp [C]
+  apply abs_le.mpr
+  constructor <;> nlinarith
+
 end NoWanderingDomains
 
 #print axioms NoWanderingDomains.goldberg_cusp_log_bounds
@@ -232,3 +315,6 @@ end NoWanderingDomains
 #print axioms NoWanderingDomains.goldberg_log_reciprocal_error
 #print axioms NoWanderingDomains.goldberg_cayley_norm_lt
 #print axioms NoWanderingDomains.goldberg_cayley_cusp_height
+
+#print axioms NoWanderingDomains.goldberg_nome_shift
+#print axioms NoWanderingDomains.goldberg_uniform_cayley_log_growth

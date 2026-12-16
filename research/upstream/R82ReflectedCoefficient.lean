@@ -19,7 +19,11 @@ theorem r82_reflection_factor_cancel (z : ℂ) (hz : z≠0) :
     (z/conj z)^2*conj ((r81_J z/conj (r81_J z))^2)=1 := by
   have hc : conj z≠0 := by simpa using hz
   have hj : r81_J z=(conj z)⁻¹ := by simp [r81_J,map_inv₀]
-  rw [hj,map_inv₀,Complex.conj_conj,map_div₀,map_pow,map_inv₀,map_inv₀,Complex.conj_conj]
+  have h1 : conj (r81_J z)=z⁻¹ := by simp [r81_J]
+  have h2 : conj (r81_J z/conj (r81_J z))=conj z/z := by
+    rw [map_div₀,Complex.conj_conj,hj,h1]
+    field_simp [hz,hc] <;> ring
+  rw [map_pow,h2]
   field_simp [hz,hc] <;> ring
 
 /-- Symmetry of the extension follows pointwise, including at the

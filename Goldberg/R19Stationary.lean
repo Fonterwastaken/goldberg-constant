@@ -68,7 +68,8 @@ theorem stationary_root_shift (r A k : ℝ)
   have hleft := mul_le_mul_of_nonneg_left hden he
   have hright : stationaryP r A 1 ≤ r^4*(1-A) := by
     rw [stationaryP_one]
-    have hn : 0 ≤ r^4*(1-A) := by positivity
+    have hn : 0 ≤ r^4*(1-A) :=
+      mul_nonneg (pow_nonneg hr.le 4) (sub_nonneg.mpr hA'.le)
     exact (div_le_iff₀ (by positivity : 0 < 1+r^2)).2
       (by nlinarith only [mul_nonneg hn (sq_nonneg r)])
   have hratio : r^4 ≤ (1/1000000 : ℝ)*(1-2*r^2) := by

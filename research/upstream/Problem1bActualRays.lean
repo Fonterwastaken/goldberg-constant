@@ -109,12 +109,17 @@ theorem extreme_ray_data (S : ExtremeSequence) (H : ℕ → ℂ → ℂ)
   · have hh : Tendsto (fun n => (2*(1-s n)*(x-c))/D n) atTop (𝓝 0) := by
       have hh := (((tendsto_const_nhds (x:=(2:ℝ))).mul hδ).mul
         (tendsto_const_nhds (x:=x-c))).div hD hd.ne'
+      change Tendsto (fun n => (2*S.delta n*(x-c))/D n) atTop (𝓝 ((2*0*(x-c))/d)) at hh
       simpa [s,ExtremeSequence.delta] using hh
     have hh' : Tendsto (fun n => rayQ c (s n) x) atTop (𝓝 (-1)) := by
-      apply (hh.sub (tendsto_const_nhds (x:=(1:ℝ)))).congr'
+      have hsub : Tendsto (fun n => 2*(1-s n)*(x-c)/D n-1) atTop (𝓝 (-1)) := by
+        simpa only [zero_sub] using hh.sub (tendsto_const_nhds (x:=(1:ℝ)))
+      apply hsub.congr'
       filter_upwards [hgeom] with n hn
       linarith only [hn.2.2.2]
-    have hC := Complex.continuous_ofReal.continuousAt.tendsto.comp hh'
+    have hC : Tendsto (fun n => (rayQ c (s n) x:ℂ)) atTop (𝓝 (-1:ℂ)) := by
+      simpa only [Function.comp_def,Complex.ofReal_neg,Complex.ofReal_one] using
+        Complex.continuous_ofReal.continuousAt.tendsto.comp hh'
     apply hC.congr'
     filter_upwards [hgeom] with n hn
     exact hn.2.2.1.symm
@@ -144,8 +149,7 @@ theorem extreme_ray_data (S : ExtremeSequence) (H : ℕ → ℂ → ℂ)
     have hconst : 2*(x-c)/d*(Real.pi^2*((1-x)/(1+x)))=
         Real.pi^2*(2*(x-c)/((1-c)*(1+x))) := by
       dsimp [d]
-      field_simp [show 1-c≠0 by linarith,show 1-x≠0 by linarith,show 1+x≠0 by linarith]
-      ring
+      field_simp [show 1-c≠0 by linarith,show 1-x≠0 by linarith,show 1+x≠0 by linarith] <;> ring
     rw [hconst] at htarget
     apply htarget.congr'
     filter_upwards [hgeom,hqU,hA,hxs] with n hn hq hA' hxs'

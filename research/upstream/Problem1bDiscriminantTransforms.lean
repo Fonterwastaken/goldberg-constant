@@ -21,7 +21,8 @@ theorem deltaComplex_T (z : ℂ) (hz : 0<z.im) :
     deltaComplex (z+1)=deltaComplex z := by
   let τ : UpperHalfPlane := ⟨z,hz⟩
   have hh := congrFun ModularForm.discriminant_T_invariant τ
-  rw [ModularForm.SL_slash_apply,ModularGroup.denom_T,one_zpow,mul_one] at hh
+  rw [ModularForm.SL_slash_apply,ModularGroup.denom_apply] at hh
+  simp [ModularGroup.coe_T] at hh
   have h : ((ModularGroup.T • τ : UpperHalfPlane):ℂ)=z+1 := by
     rw [sl2z_smul_coe]
     simp [ModularGroup.coe_T,τ]
@@ -39,7 +40,7 @@ theorem deltaComplex_S (z : ℂ) (hz : 0<z.im) :
   rw [← deltaComplex_eq,← deltaComplex_eq,h] at hh
   change deltaComplex (-1/z)*z^(-(12:ℤ))=deltaComplex z at hh
   have hn : z≠0 := τ.ne_zero
-  rw [zpow_neg,zpow_natCast] at hh
+  change deltaComplex (-1/z)*(z^12)⁻¹=deltaComplex z at hh
   calc
     deltaComplex (-1/z) = (deltaComplex (-1/z)*(z^12)⁻¹)*z^12 := by
       rw [mul_assoc,inv_mul_cancel₀ (pow_ne_zero _ hn),mul_one]
@@ -84,7 +85,7 @@ theorem deltaComplex_middle (u : ℂ) (hu : 0<u.im) :
     simp [Complex.mul_im] at hh
     linarith
   have he : -1/w=(u-1)/(2*u-1) := by
-    apply (div_eq_iff hden).mpr
+    apply (eq_div_iff hden).mpr
     apply mul_right_cancel₀ hwn
     rw [show (-1/w)*(2*u-1)*w=(-1/w*w)*(2*u-1) by ring,
       div_mul_cancel₀ _ hwn]
@@ -96,7 +97,7 @@ theorem deltaComplex_middle (u : ℂ) (hu : 0<u.im) :
   rw [deltaComplex_sub_two _ hS,deltaComplex_S v hv]
   change w^12*(v^12*deltaComplex (u-1))=_
   rw [deltaComplex_sub_one _ hu,← mul_assoc,← mul_pow,hwv]
-  simp
+  rw [Even.neg_pow (by decide : Even (12:ℕ))]
 
 noncomputable def deltaA (z : ℂ) : ℂ := deltaComplex (z/2)
 noncomputable def deltaB (z : ℂ) : ℂ := -deltaComplex ((z+1)/2)

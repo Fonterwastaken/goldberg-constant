@@ -24,7 +24,7 @@ theorem extreme_critical_derivative (S : ExtremeSequence) (H : ℕ → ℂ → �
   have he : (fun w : ℂ => w*Complex.exp (H n w)) =ᶠ[𝓝 z] S.f n := by
     filter_upwards [disk_open.mem_nhds hz] with w hw
     exact (hH.2.1 n w hw).symm
-  have hh := h.congr_of_eventuallyEq he
+  have hh := h.congr_of_eventuallyEq he.symm
   rw [hh.deriv]
   simp only [id_eq,one_mul]
   ring

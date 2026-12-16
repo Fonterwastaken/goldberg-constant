@@ -1,0 +1,21 @@
+# Closure roadmap — evidence-driven checkpoint after R57A/R60A
+
+Do not count draft sources or new lemma counts as solved mathematical gates. R54 is the only closed roadmap stage (active compilation/axiom audit on eb5b1578); the mandatory publication gate remains red. Existing scripts can be used as checks but cannot establish analytic hypotheses.
+
+| ID | Next deliverable | Acceptance criterion | Depends on |
+|---|---|---|---|
+| R55B | Fix point checker | 22 actual (3,1) modular inequalities compile with only standard axioms, no native trust | R55I |
+| R55C | Genuine Fourier recovery | Actual periodic log, real symmetry, two-height formula, summability, exact alias and recovered coefficient intervals | R55B, modular identities |
+| R55D | Actual source/Poisson projection | Lift normalization, strip deficits, negative moments, uniform error and actual Jensen inequality all linked | R55C |
+| R56 | Exclude (3,1) | No Configuration of this profile below cutoff; actual word classification or finite-core lemma, not assumed | R55D or fully checked finite-core route |
+| R57B | Short G8 verification | Actual 34 samples, 33 coefficients, eight finite boxes, true cancellation and tail bound, exclusion of (3,2) | shared R55 bridge, slit/monodromy |
+| R57C | Remaining trace 14 profiles | Actual slit annulus theorem instantiation or classical proof independently accepted | modular classification |
+| R58 | Minimizer | Actual existence, unequal winding prevents constant limit, local multiplicity preservation; classical published extremal theorem can be cited | original model |
+| R59 | Realized disk variation | Compactly supported surgery, nonvanishing marked fibres, reflected MRMT normalization, velocity at each mark, no-descent and stationary equations; verify on actual minimizer | R58 |
+| R60B | Actual G1 derivative | 34 samples, analytic coefficient bounds, finite projection and uniform tail imply <.82; critical existence requires <1; adapt short interface only after real bound | shared R55 bridge |
+| R60C | Exclude G1 | Apply R60B and realized R59 at actual minimizer; obtain contradictory <.82 and >.99 | R59,R60B |
+| R61 | Unconditional equality | Exact original model, witness cutoff, classification, all exclusions, single pinned toolchain; Goldberg.goldberg_final with standard axioms and green publication gate | all prior mathematical gates |
+| R62 | Independent review | Expert feedback on manuscript, numerical certificates and surgery, address objections; no self-review substituted | verified candidate |
+| R63 | Priority and publication | Literature search and attribution completed, manuscript ready and explicit approval for submission | R62 |
+
+Critical path: shared actual modular/Fourier bridge plus realized extremal variation. For classical review one may cite the published existence theorem and the finite-core alternative if accepted; formal proof still needs the actual dependencies. No reliable time or percentage estimate of the research tasks. Track core 0/8, analytic 0/8, integrated theorem 0/1, publication 0/2 separately. Do not treat this finer decomposition as a new denominator for overall mathematical progress.

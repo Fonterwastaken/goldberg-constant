@@ -83,30 +83,45 @@ jobs:
         working-directory: /tmp/nwd
         run: |
           set -o pipefail
-          lake env lean FoundationsAudit.lean | tee /tmp/foundations-audit.txt
-          lake env lean SmoothStraightening.lean | tee -a /tmp/foundations-audit.txt
-          lake env lean -o AnnulusLift.olean AnnulusLift.lean | tee -a /tmp/foundations-audit.txt
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o StripWidth.olean StripWidth.lean | tee -a /tmp/foundations-audit.txt
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o PeriodicLog.olean PeriodicLog.lean | tee -a /tmp/foundations-audit.txt
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o FourierHeight.olean FourierHeight.lean | tee -a /tmp/foundations-audit.txt
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o RealFourierHeight.olean RealFourierHeight.lean | tee -a /tmp/foundations-audit.txt
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean SourceDeficit.lean | tee -a /tmp/foundations-audit.txt
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ThetaPairing.olean ThetaPairing.lean | tee -a /tmp/foundations-audit.txt
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ModularPeriodicLog.lean | tee -a /tmp/foundations-audit.txt
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ModularOrbit.olean ModularOrbit.lean | tee -a /tmp/foundations-audit.txt
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R35ThetaTail.olean Goldberg/R35ThetaTail.lean | tee -a /tmp/foundations-audit.txt
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R49ThetaEnvelope.olean Goldberg/R49ThetaEnvelope.lean | tee -a /tmp/foundations-audit.txt
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R55SampleTail.olean Goldberg/R55SampleTail.lean | tee -a /tmp/foundations-audit.txt
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ActualSampleTail.lean | tee -a /tmp/foundations-audit.txt
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ActualThetaEnvelope.lean | tee -a /tmp/foundations-audit.txt
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/Model.olean Goldberg/Model.lean
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ConfigurationLift.olean ConfigurationLift.lean | tee -a /tmp/foundations-audit.txt
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o PoissonBridge.olean PoissonBridge.lean | tee -a /tmp/foundations-audit.txt
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R34FiniteFactorization.olean Goldberg/R34FiniteFactorization.lean | tee -a /tmp/foundations-audit.txt
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean NormalizedPoisson.lean | tee -a /tmp/foundations-audit.txt
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean GlobalDeck.lean | tee -a /tmp/foundations-audit.txt
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ConfigurationMontel.lean | tee -a /tmp/foundations-audit.txt
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ConfigurationLogLift.lean | tee -a /tmp/foundations-audit.txt
+          : > /tmp/foundations-audit.txt
+          failures=()
+          check_module() {
+            local label="$1"; shift
+            echo "=== Audit: $label ==="
+            if ! "$@" 2>&1 | tee -a /tmp/foundations-audit.txt; then
+              failures+=("$label")
+            fi
+          }
+          # Continue independent modules for useful diagnostics, but fail
+          # the entire job on any nonzero Lean exit or bad axiom audit.
+          check_module "FoundationsAudit.lean" lake env lean FoundationsAudit.lean
+          check_module "SmoothStraightening.lean" lake env lean SmoothStraightening.lean
+          check_module "AnnulusLift.lean" lake env lean -o AnnulusLift.olean AnnulusLift.lean
+          check_module "StripWidth.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o StripWidth.olean StripWidth.lean
+          check_module "PeriodicLog.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o PeriodicLog.olean PeriodicLog.lean
+          check_module "FourierHeight.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o FourierHeight.olean FourierHeight.lean
+          check_module "RealFourierHeight.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o RealFourierHeight.olean RealFourierHeight.lean
+          check_module "SourceDeficit.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean SourceDeficit.lean
+          check_module "ThetaPairing.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ThetaPairing.olean ThetaPairing.lean
+          check_module "ModularPeriodicLog.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ModularPeriodicLog.lean
+          check_module "ModularOrbit.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ModularOrbit.olean ModularOrbit.lean
+          check_module "Goldberg/R35ThetaTail.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R35ThetaTail.olean Goldberg/R35ThetaTail.lean
+          check_module "Goldberg/R49ThetaEnvelope.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R49ThetaEnvelope.olean Goldberg/R49ThetaEnvelope.lean
+          check_module "Goldberg/R55SampleTail.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R55SampleTail.olean Goldberg/R55SampleTail.lean
+          check_module "ActualSampleTail.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ActualSampleTail.lean
+          check_module "ActualThetaEnvelope.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ActualThetaEnvelope.lean
+          check_module "Goldberg/Model.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/Model.olean Goldberg/Model.lean
+          check_module "ConfigurationLift.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ConfigurationLift.olean ConfigurationLift.lean
+          check_module "PoissonBridge.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o PoissonBridge.olean PoissonBridge.lean
+          check_module "Goldberg/R34FiniteFactorization.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R34FiniteFactorization.olean Goldberg/R34FiniteFactorization.lean
+          check_module "NormalizedPoisson.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean NormalizedPoisson.lean
+          check_module "GlobalDeck.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean GlobalDeck.lean
+          check_module "ConfigurationMontel.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ConfigurationMontel.lean
+          check_module "ConfigurationLogLift.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ConfigurationLogLift.lean
+          if ((${#failures[@]})); then
+            printf "FAILED module: %s\n" "${failures[@]}"
+            exit 1
+          fi
           python3 - <<'PY'
           import re
           s=open('/tmp/foundations-audit.txt').read()

@@ -84,7 +84,7 @@ theorem goldberg_lambda_T (τ : ℂ) (hτ : 0<τ.im) :
     exact he
   rw [hsub]
   apply (eq_div_iff (div_ne_zero (neg_ne_zero.mpr h4) h3)).2
-  rw [neg_div,neg_mul_neg,mul_div_assoc,div_mul_cancel₀ _ h4]
+  rw [neg_div,neg_mul_neg,← mul_div_assoc,div_mul_cancel₀ _ h4]
 
 /-- The actual lambda values along every SL(2,Z) orbit have the same
 six cross-ratio values. Uses the pinned upstream S/T generator theorem. -/

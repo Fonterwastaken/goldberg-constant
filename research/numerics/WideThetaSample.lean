@@ -1,4 +1,3 @@
-import ActualSample31
 import ActualSampleTail
 
 namespace Goldberg
@@ -75,8 +74,12 @@ end
 end Goldberg
 
 namespace Goldberg.Numerics65
-open Goldberg.Numerics31
 noncomputable section
+
+def qr (u v : ℝ) (n : ℕ) : ℝ :=
+  (Real.exp (-Real.pi*v))^n*Real.cos ((n:ℝ)*Real.pi*u)
+def qi (u v : ℝ) (n : ℕ) : ℝ :=
+  (Real.exp (-Real.pi*v))^n*Real.sin ((n:ℝ)*Real.pi*u)
 
 def p2sq (u v : ℝ) : ℝ :=
   (1+qr u v 2+qr u v 6+qr u v 12+qr u v 20+qr u v 30+qr u v 42)^2+(qi u v 2+qi u v 6+qi u v 12+qi u v 20+qi u v 30+qi u v 42)^2
@@ -94,6 +97,17 @@ end Goldberg.Numerics65
 namespace NoWanderingDomains
 open Complex Goldberg Goldberg.Numerics65
 noncomputable section
+
+private theorem r70_qpow_coords (τ : ℂ) (n : ℕ) :
+    ((goldbergQ τ)^n).re=qr τ.re τ.im n ∧
+    ((goldbergQ τ)^n).im=qi τ.re τ.im n := by
+  unfold goldbergQ qr qi
+  rw [← Complex.exp_nat_mul,← Real.exp_nat_mul]
+  constructor
+  · rw [Complex.exp_re]
+    congr 1 <;> simp [Complex.mul_re,Complex.mul_im] <;> ring
+  · rw [Complex.exp_im]
+    congr 1 <;> simp [Complex.mul_re,Complex.mul_im] <;> ring
 
 theorem r65_actual_S2 (τ : ℂ) (hq : ‖goldbergQ τ‖ ≤ 1/2) :
     goldbergS2 τ=r49S2 (goldbergQ τ) := by
@@ -119,13 +133,13 @@ theorem r65_poly_squares (τ : ℂ) :
     ‖r65P3 (goldbergQ τ)‖^2=p3sq τ.re τ.im := by
   constructor <;> rw [← Complex.normSq_eq_norm_sq,Complex.normSq_apply]
   · simp only [r65P2,p2sq,Complex.add_re,Complex.add_im,
-      Complex.one_re,Complex.one_im,(r55_qpow_coords τ _).1,
-      (r55_qpow_coords τ _).2]
+      Complex.one_re,Complex.one_im,(r70_qpow_coords τ _).1,
+      (r70_qpow_coords τ _).2]
     ring
   · simp only [r65P3,p3sq,Complex.add_re,Complex.add_im,
       Complex.mul_re,Complex.mul_im,Complex.one_re,Complex.one_im,
-      Complex.natCast_re,Complex.natCast_im,(r55_qpow_coords τ _).1,
-      (r55_qpow_coords τ _).2]
+      Complex.natCast_re,Complex.natCast_im,(r70_qpow_coords τ _).1,
+      (r70_qpow_coords τ _).2]
     norm_num <;> ring
 
 /-- Squared-norm error is controlled uniformly, rather than evaluating

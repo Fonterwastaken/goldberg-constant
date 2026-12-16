@@ -60,7 +60,7 @@ jobs:
           lake env lean Problem1bCuspGrowth.lean | tee /tmp/cusp-growth.log
           python3 - <<'PY'
           import re
-          for path,count in [('/tmp/cusp-growth.log',3)]:
+          for path,count in [('/tmp/cusp-growth.log',8)]:
               rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",open(path).read())
               assert len(rows)==count,rows
               for row in rows:

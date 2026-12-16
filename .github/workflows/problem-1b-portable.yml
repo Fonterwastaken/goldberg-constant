@@ -1,0 +1,109 @@
+name: Goldberg 1b portable model verification
+on:
+  push:
+    branches: [problem-1b]
+    paths:
+      - 'Goldberg/Problem1bPortable.lean'
+      - 'Goldberg/Problem1bModelEquiv.lean'
+      - '.github/workflows/problem-1b-portable.yml'
+  workflow_dispatch:
+concurrency:
+  group: goldberg-1b-portable-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${#GITHUB_SHA}" in
+            64) object_format=sha256 ;;
+            40) object_format=sha1 ;;
+            *) exit 1 ;;
+          esac
+          git init --object-format="$object_format" .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib
+        run: |
+          lean --version
+          lake update
+          lake exe cache get
+      - name: Verify old model equivalence
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/Goldberg
+          for f in Problem1b Problem1bSharp Problem1bRadius Problem1bPortable Problem1bModelEquiv; do
+            lake env lean -o ".lake/build/lib/lean/Goldberg/$f.olean" "Goldberg/$f.lean" | tee "/tmp/$f.log"
+          done
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          for mod,count in [('Problem1bPortable',2),('Problem1bModelEquiv',5)]:
+              rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",Path('/tmp/'+mod+'.log').read_text())
+              assert len(rows)==count, (mod,rows)
+              for row in rows:
+                  assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
+          PY
+  portable_new:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout exact revision
+        run: |
+          set -euo pipefail
+          case "${#GITHUB_SHA}" in
+            64) object_format=sha256 ;;
+            40) object_format=sha1 ;;
+            *) exit 1 ;;
+          esac
+          git init --object-format="$object_format" .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Fetch pinned upstream library
+        run: |
+          git init --object-format=sha1 /tmp/nwd
+          git -C /tmp/nwd remote add origin https://github.com/will1491/no-wandering-domains.git
+          git -C /tmp/nwd fetch --no-tags --depth=1 origin 0a6497b0cc9ed39a6a705bf013449635894b56d0
+          git -C /tmp/nwd checkout --detach FETCH_HEAD
+          test "$(git -C /tmp/nwd rev-parse HEAD)" = 0a6497b0cc9ed39a6a705bf013449635894b56d0
+          cp Goldberg/Problem1bPortable.lean /tmp/nwd/Problem1bPortable.lean
+      - name: Install upstream toolchain separately
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/upstream-elan.sh
+          sh /tmp/upstream-elan.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile pinned upstream dependencies
+        working-directory: /tmp/nwd
+        run: |
+          lean --version
+          lake update
+          lake exe cache get
+      - name: Verify same portable source with new toolchain
+        working-directory: /tmp/nwd
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env lean Problem1bPortable.lean | tee /tmp/portable-new.log
+          python3 - <<'PY'
+          import re
+          rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",open('/tmp/portable-new.log').read())
+          assert len(rows)==2,rows
+          for row in rows:
+              assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
+          PY

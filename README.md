@@ -35,3 +35,7 @@ See research/R14_SURGERY.md for the same-label cuff length >0.3 result (conditio
 ## R14ABC update
 
 See research/R14ABC_STRUCTURE.md for cyclic-strip Fourier rigidity, core critical counts, variational support restriction, a six-real-coordinate minimizer search reduction, improved Clark bounds and critical-distance exclusions. R14 CI passed. The new exact box checker needs independently certified geometric input; its examples are synthetic. G8 and G1 remain open.
+
+## R14D update
+
+Candidate global G8 exclusion (all (3,2) multiplicities) by modular Fourier and Poisson–Jensen: see research/R14D_G8_JENSEN.md. Exact standard-library source archive: research/g8-jensen-certificate.zip. Reproduce by extracting and running cert_modular_exact.py then check_jensen.py. This bypasses the unfinished Clark/moduli search. G1 and the full conjecture remain unresolved; no independent review or full analytic Lean formalization.

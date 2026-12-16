@@ -11,7 +11,7 @@ def upper : Set ℂ := {z | 0 < z.im}
 theorem upper_open : IsOpen upper := isOpen_lt continuous_const Complex.continuous_im
 
 theorem upper_connected : IsPreconnected upper := by
-  exact (Complex.convex_halfSpace_im_gt 0).isPreconnected
+  exact (convex_halfSpace_im_gt 0).isPreconnected
 
 theorem nome_period (z : ℂ) :
     Function.Periodic.qParam 2 (z+2) = Function.Periodic.qParam 2 z := by

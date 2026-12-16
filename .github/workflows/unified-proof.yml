@@ -4,22 +4,11 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/unified-proof.yml'
-      - 'research/upstream/R83Attainment.lean'
-      - 'research/upstream/R83MontelDichotomy.lean'
-      - 'research/numerics/R84FourierEnvelope.lean'
-      - 'research/numerics/R84AxisEnvelope.lean'
-      - 'research/upstream/R84ExtremalBridge.lean'
-      - 'research/check_r84_envelope.py'
-      - 'research/upstream/R85SourceBridge.lean'
-      - 'research/upstream/R85MinimumAssembly.lean'
-      - 'research/numerics/R85FullTarget.lean'
-      - 'research/numerics/R85Trace14Axis.lean'
-      - 'research/numerics/R85Trace14Envelope.lean'
-      - 'research/numerics/R85ActualComposition.lean'
-      - 'research/check_r85_budgets.py'
-      - 'Goldberg/R86GammaGeneration.lean'
-      - 'research/upstream/R86DeckWinding.lean'
-      - 'research/check_r86_gamma.py'
+      - 'Goldberg.lean'
+      - 'Goldberg/**/*.lean'
+      - 'research/upstream/*.lean'
+      - 'research/numerics/*.lean'
+      - 'research/check_r8*.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -56,6 +45,7 @@ jobs:
           python3 research/check_r84_envelope.py
           python3 research/check_r85_budgets.py
           python3 research/check_r86_gamma.py
+          python3 research/check_r87_trace14.py
           # Original sources, not rewritten imports or replacement interfaces.
           cp -r Goldberg Goldberg.lean /tmp/goldberg-unified/
           cp research/upstream/*.lean research/numerics/*.lean /tmp/goldberg-unified/
@@ -78,6 +68,29 @@ jobs:
           test "$(git -C .lake/packages/leancert rev-parse HEAD)" = 7486c107f7c2ce814d0914a5f82f7f157ff8bb57
           lake exe cache get
           lake build NoWanderingDomains.QC.MRMT.SmoothCase.Stability LeanCert.API.Bounds NoWanderingDomains.QC.MRMT.AnalyticDependence NoWanderingDomains.QC.MRMT.Existence NoWanderingDomains.QC.MRMT.Uniqueness NoWanderingDomains.NormalFamilies.StrongMontel.SphereMontel NoWanderingDomains.NormalFamilies.StrongMontel.ModularLift NoWanderingDomains.Hyperbolic.ModularLambda.TriplyPunctured
+      - name: R87 root regression checks (diagnostic)
+        continue-on-error: true
+        working-directory: /tmp/goldberg-unified
+        run: |
+          set -uo pipefail
+          export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
+          status=0
+          while IFS= read -r m; do
+            if ! lake env lean -o "Goldberg/$m.olean" "Goldberg/$m.lean"; then
+              status=1
+              break
+            fi
+            if [ "$m" = R17 ]; then
+              echo 'PASS R17 root regression'
+              break
+            fi
+          done < <(sed -n 's/^import Goldberg\.\([A-Za-z0-9_]*\)$/\1/p' Goldberg.lean)
+          if lake env lean -o PrincipalLinearDisplacement.olean PrincipalLinearDisplacement.lean; then
+            echo 'PASS PrincipalLinearDisplacement root regression'
+          else
+            status=1
+          fi
+          exit "$status"
       - name: Compile unchanged active, analytic and numerical proof sources
         working-directory: /tmp/goldberg-unified
         run: |
@@ -97,6 +110,7 @@ jobs:
           done < <(sed -n 's/^import Goldberg\.\([A-Za-z0-9_]*\)$/\1/p' Goldberg.lean)
           check Goldberg
           check Goldberg/R86GammaGeneration
+          check Goldberg/R87CompactSurgery
           for m in FoundationsAudit SmoothStraightening PrincipalLinearDisplacement ActualSmoothStraighten DiskReflectionCorrection R82ReflectedCoefficient UniformPrincipalCorrection AnnulusLift StripWidth PeriodicLog FourierHeight RealFourierHeight FourierReconstruction FourierProjection SourceDeficit ActualTargetHeight ThetaPairing ModularPeriodicLog FixedModularAxis AxisInverse ModularOrbit ActualFourierAlias ActualAliasError ActualInverseHeight ActualHalfGrid ActualSampleTail ActualThetaEnvelope ConfigurationLift PoissonBridge NormalizedPoisson ActualJensenLower GlobalDeck ConfigurationMontel R83MontelDichotomy R83Attainment R84ExtremalBridge R85MinimumAssembly ConfigurationLogLift ActualSourceWinding R85SourceBridge R86DeckWinding WideThetaSample R65Actual21 R65Actual32 DFT65_21 DFT65_32 ResidualFourier R84FourierEnvelope R84AxisEnvelope R85FullTarget R85Trace14Axis R85Trace14Envelope R85ActualComposition R55PointBounds ActualSample31 DFT31; do
             check "$m"
           done

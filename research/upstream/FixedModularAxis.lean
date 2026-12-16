@@ -92,17 +92,9 @@ theorem r64_axis_mobius (c a k m t : ℂ)
       ((k+m*c)*(c+a*(t-1)/(1+t))-m*(c^2-a^2))/
       (m*(c+a*(t-1)/(1+t))+k-m*c) := by
   have hp : (k+m*a)*(k-m*a)=1 := by linear_combination hdet
-  have hp0 : k+m*a≠0 := by
-    intro he
-    rw [he,zero_mul] at hp
-    norm_num at hp
-  have hden : (k+m*a)*t+(k-m*a)≠0 := by
-    intro he
-    apply h2
-    linear_combination (k+m*a)*he-hp
   apply (eq_div_iff h3).2
-  field_simp [h1,h2] <;> ring_nf at * <;>
-    first | ring | linear_combination (a*m*t^2+a*m*t+a*k*t-a^2*m*t)*hdet
+  field_simp [h1,h2]
+  linear_combination (2*a*t*(a*m+k))*hdet
 
 end
 end NoWanderingDomains

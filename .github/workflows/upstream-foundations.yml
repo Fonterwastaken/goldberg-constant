@@ -136,8 +136,8 @@ jobs:
           import re
           s=open('/tmp/foundations-audit.txt').read()
           rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
-          assert len(rows)+len(re.findall(r'does not depend on any axioms',s))==120,rows
+          assert len(rows)+len(re.findall(r'does not depend on any axioms',s))==129,rows
           for row in rows:
               assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
-          print('PASS: eight upstream statements and one hundred twelve additional analytic statements checked')
+          print('PASS: eight upstream statements and one hundred twenty-one additional analytic statements checked')
           PY

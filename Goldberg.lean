@@ -63,3 +63,4 @@ import Goldberg.R71Transport
 import Goldberg.R77Compactness
 import Goldberg.R77WordConjugacy
 import Goldberg.R77DirectPoisson
+import Goldberg.R80SecondOrder

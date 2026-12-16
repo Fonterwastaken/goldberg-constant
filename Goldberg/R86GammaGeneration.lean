@@ -30,14 +30,18 @@ theorem r86_balanced_remainder (x y : ℤ) (hy : y≠0) :
     have hEq : x+2*(-m)*y=e-d := by rw [← hdy]; linear_combination -hdiv
     rw [hEq]
     have h1 : |e-d|≤|y| := abs_le.mpr hbound
-    exact_mod_cast h1
+    have hh : ((e-d).natAbs:ℤ) ≤ (y.natAbs:ℤ) := by
+      simpa only [Int.natCast_natAbs] using h1
+    exact_mod_cast hh
   · have hn : y≤0 := by omega
     have hdy : d= -y := abs_of_nonpos hn
     refine ⟨m,?_⟩
     have hEq : x+2*m*y=e-d := by rw [show y= -d by omega]; linear_combination -hdiv
     rw [hEq]
     have h1 : |e-d|≤|y| := abs_le.mpr hbound
-    exact_mod_cast h1
+    have hh : ((e-d).natAbs:ℤ) ≤ (y.natAbs:ℤ) := by
+      simpa only [Int.natCast_natAbs] using h1
+    exact_mod_cast hh
 
 theorem r86_upper_preserves (X : Mat) (k : ℤ) (h : GammaTwo X) :
     GammaTwo (mul (upperStep k) X) := by
@@ -88,7 +92,7 @@ theorem r86_upper_word (k : ℤ) : ∃ w,wordMatrix w=upperStep k := by
       congr 1 <;> omega
   cases k with
   | ofNat n => exact hp n
-  | negSucc n => simpa only [Int.negSucc_eq] using hn (n+1)
+  | negSucc n => simpa only [Int.negSucc_eq, Nat.cast_add, Nat.cast_one] using hn (n+1)
 
 theorem r86_lower_word (k : ℤ) : ∃ w,wordMatrix w=lowerStep k := by
   have hp (n : ℕ) : ∃ w,wordMatrix w=lowerStep (n:ℤ) := by
@@ -111,7 +115,7 @@ theorem r86_lower_word (k : ℤ) : ∃ w,wordMatrix w=lowerStep k := by
       congr 1 <;> omega
   cases k with
   | ofNat n => exact hp n
-  | negSucc n => simpa only [Int.negSucc_eq] using hn (n+1)
+  | negSucc n => simpa only [Int.negSucc_eq, Nat.cast_add, Nat.cast_one] using hn (n+1)
 
 def ProjectiveWord (X : Mat) : Prop :=
   ∃ w : List Letter, X=wordMatrix w ∨ X=neg (wordMatrix w)

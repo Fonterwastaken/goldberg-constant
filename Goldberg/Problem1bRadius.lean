@@ -87,7 +87,6 @@ theorem quadratic_radius_lower (r : ℝ) (hr : 1/2 < r) (hr1 : r < 1) :
       dsimp [a]
       linarith
     · rw [h, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hb]
-      exact le_rfl
   · rw [hval, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hpos, hs]
     dsimp [a,b]
     rw [mul_comm r (1-r)]

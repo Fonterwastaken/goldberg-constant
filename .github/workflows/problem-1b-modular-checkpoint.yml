@@ -1,0 +1,90 @@
+name: Goldberg 1b modular integration checkpoint
+on:
+  push:
+    branches: [problem-1b]
+    paths:
+      - '.github/workflows/problem-1b-modular-checkpoint.yml'
+  workflow_dispatch:
+concurrency:
+  group: goldberg-1b-modular-checkpoint-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  periodic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout exact revision
+        run: |
+          set -euo pipefail
+          case "${#GITHUB_SHA}" in
+            64) object_format=sha256 ;;
+            40) object_format=sha1 ;;
+            *) exit 1 ;;
+          esac
+          git init --object-format="$object_format" .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Fetch pinned upstream library
+        run: |
+          git init --object-format=sha1 /tmp/nwd
+          git -C /tmp/nwd remote add origin https://github.com/will1491/no-wandering-domains.git
+          git -C /tmp/nwd fetch --no-tags --depth=1 origin 0a6497b0cc9ed39a6a705bf013449635894b56d0
+          git -C /tmp/nwd checkout --detach FETCH_HEAD
+          test "$(git -C /tmp/nwd rev-parse HEAD)" = 0a6497b0cc9ed39a6a705bf013449635894b56d0
+          for f in Problem1bModular Problem1bNomeDescent Problem1bPeriodicLift AnnulusLift Problem1bSubordination Problem1bCuspGrowth Problem1bGlobalGrowth; do cp "research/upstream/$f.lean" /tmp/nwd/; done
+      - name: Install upstream toolchain separately
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/upstream-elan.sh
+          sh /tmp/upstream-elan.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile pinned upstream dependencies
+        working-directory: /tmp/nwd
+        run: |
+          lean --version
+          lake update
+          lake exe cache get
+      - name: Verify the full modular dependency chain, reporting all independent errors
+        working-directory: /tmp/nwd
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build NoWanderingDomains.NormalFamilies.StrongMontel.SphereMontel NoWanderingDomains.NormalFamilies.StrongMontel.ModularLift NoWanderingDomains.Hyperbolic.ModularLambda.TriplyPunctured
+          export LEAN_PATH="/tmp/nwd:${LEAN_PATH:-}"
+          failed=0
+          for f in Problem1bModular Problem1bNomeDescent Problem1bPeriodicLift AnnulusLift Problem1bSubordination Problem1bCuspGrowth Problem1bGlobalGrowth; do
+            echo "=== compiling $f ==="
+            if lake env lean -o "$f.olean" "$f.lean" | tee "/tmp/$f.log"; then
+              echo "$f: compiler succeeded"
+            else
+              failed=1
+              echo "$f: compiler failed"
+            fi
+          done
+          python3 - <<'PY' || failed=1
+          import re
+          from pathlib import Path
+          checks = {
+              'Problem1bModular': ['goldberg_cyclicB_holomorphic','goldberg_cyclicB_deriv_zero','goldberg_cyclicB_nonzero','goldberg_cyclicB_one_iff','goldberg_cusp_inversion','goldberg_lambda_cusp_norm_bounds'],
+              'Problem1bNomeDescent': ['periodic_nome_descent'],
+              'Problem1bPeriodicLift': ['periodic_of_high','periodic_of_local_nome'],
+              'Problem1bSubordination': ['goldberg_local_chart_match','goldberg_centered_subordination'],
+              'Problem1bCuspGrowth': ['goldberg_cusp_log_bounds','goldberg_radial_log_bounds','goldberg_radial_log_limit','goldberg_log_reciprocal_error','goldberg_cayley_norm_lt','goldberg_cayley_cusp_height','goldberg_nome_shift','goldberg_uniform_cayley_log_growth'],
+              'Problem1bGlobalGrowth': ['lambdaHeight_S','lambdaHeight_T','upperHeight_invariant','upperHeight_fd_bound','goldberg_height_distortion','goldberg_global_height','goldberg_global_q_bound'],
+          }
+          errors=[]
+          for mod,names in checks.items():
+              s=Path('/tmp/'+mod+'.log').read_text()
+              for name in names:
+                  m=re.search(r"'[^']*\."+name+r"' depends on axioms:\s*\[([^\]]*)\]",s)
+                  if not m or ({x.strip() for x in m.group(1).split(',') if x.strip()} - {'propext','Classical.choice','Quot.sound'}):
+                      errors.append(mod+'.'+name)
+                  else:
+                      print('STANDARD AXIOMS:',mod+'.'+name)
+          if errors:
+              raise SystemExit('MISSING OR NONSTANDARD: '+', '.join(errors))
+          PY
+          exit "$failed"

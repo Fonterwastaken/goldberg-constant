@@ -37,7 +37,8 @@ theorem r85_eventual_radial_descent (p v : ℂ) (r C : ℝ)
     have hc : Continuous P := by unfold P; fun_prop
     have hP0 : P 0<0 := by
       have hh := hv he
-      simp only [P,mul_zero,zero_add,zero_pow (by decide : 3≠0),add_zero]
+      dsimp [P]
+      norm_num
       linarith
     have hP : ∀ᶠ t : ℝ in 𝓝[>] 0,P t<0 :=
       (hc.continuousAt.tendsto (Iio_mem_nhds hP0)).filter_mono nhdsWithin_le_nhds
@@ -91,10 +92,10 @@ stationarity condition to a nonminimizing counterexample. -/
 theorem r85_assembly_at_minimum
     (hcut : μ<(51/2000:ℝ))
     (hclass : ∀ c : Configuration,c.Encloses A₂ → A₂<μ → FiveProfiles c)
-    (hex31 : ∀ c : Configuration,c.Encloses A₂ → c.m=3 → c.n=1 → False)
-    (hex32 : ∀ c : Configuration,c.Encloses A₂ → c.m=3 → c.n=2 → False)
-    (hex41 : ∀ c : Configuration,c.Encloses A₂ → c.m=4 → c.n=1 → False)
-    (hex43 : ∀ c : Configuration,c.Encloses A₂ → c.m=4 → c.n=3 → False)
+    (hex31 : ∀ c : Configuration,c.Encloses A₂ → A₂<μ → c.m=3 → c.n=1 → False)
+    (hex32 : ∀ c : Configuration,c.Encloses A₂ → A₂<μ → c.m=3 → c.n=2 → False)
+    (hex41 : ∀ c : Configuration,c.Encloses A₂ → A₂<μ → c.m=4 → c.n=1 → False)
+    (hex43 : ∀ c : Configuration,c.Encloses A₂ → A₂<μ → c.m=4 → c.n=3 → False)
     (hstat : ∀ c : Configuration,c.Encloses A₂ → G1 c → A₂<μ →
       ∃ w : G1StationaryData,w.r=A₂)
     (hFourier : ∀ w : G1StationaryData,w.r≤(51/2000:ℝ) →
@@ -109,10 +110,10 @@ theorem r85_assembly_at_minimum
     rcases hprofile with h21|h31|h32|h41|h43
     · unfold G1
       omega
-    · exact False.elim (hex31 c hc h31.1 h31.2)
-    · exact False.elim (hex32 c hc h32.1 h32.2)
-    · exact False.elim (hex41 c hc h41.1 h41.2)
-    · exact False.elim (hex43 c hc h43.1 h43.2)
+    · exact False.elim (hex31 c hc hbad h31.1 h31.2)
+    · exact False.elim (hex32 c hc hbad h32.1 h32.2)
+    · exact False.elim (hex41 c hc hbad h41.1 h41.2)
+    · exact False.elim (hex43 c hc hbad h43.1 h43.2)
   obtain ⟨w,hw⟩ := hstat c hc hg1 hbad
   have hR : w.r≤(51/2000:ℝ) := by rw [hw]; exact (hbad.trans hcut).le
   have hp := r16_critical_product w.H w.a w.b w.d w.H_diff w.critical

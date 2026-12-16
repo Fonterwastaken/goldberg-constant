@@ -142,3 +142,25 @@ New actual-class integration:
 - PROBLEM_1B_LOWER_EXACT.md gives the exact analytic global two-root argument and numerical sanity checks with fixed v=.98, η=.01. Numerical residuals are not root-count certificates.
 
 CI now saves the pinned upstream dependency artifacts before running project proof checks and includes the new modules. The release gate is still CLOSED. The lower-family membership assembly, final two-sided limit on the actual class, and all final rigidity statements are not yet kernel-verified; the file Goldberg/Problem1bFinal.lean is still absent. Independent review and priority checking remain deferred as requested. No external message or submission was sent.
+
+
+## G13: leading-constant assembly, actual compiler reports
+
+Verified new results:
+- 49775432115 (966dc1c0116d6ada4c2abf57c1fafe074af7fc49345ba170ed5e0f49cb1ec1c1) passed global modular growth, including the actual B bound.
+- 49775837482 (17773336201a2f4fcdc2ef0d40445fe5adbc55dee2980d162e2e528eaeeda2bb) compiled Schottky, compact propagation and the three-circle global reciprocal-smallness theorem. Overall failure was caused by downstream compiler errors, not those results.
+- 49782669331 (cdd1a7ecca1710cd8d50eea36c6e21ca1ad461f56af909788b7f32a36545bd28) recompiled the portable model, contraction and Harnack lemmas on v4.33, along with all global modular/Schottky modules. The actual class, diameter and lower profile modules still failed. The same logs confirm standard dependencies for the centered log bound, simple-root membership, J_nonzero, J_uniform_growth and unique_simple_zero_of_estimates. Do not treat the whole run as a success.
+- Compiler-reported errors in those four modules were patched, including pointwise function arithmetic, the sign of a linear combination in the diameter coordinate, the exact fractional-linear denominators, principal-log coercion, and a positive-product inequality in zero stability. These patches are not yet certified.
+
+New files:
+- research/upstream/Problem1bLowerActual.lean: attempts the complete inner and outer root counting, uniform compact convergence and exact counted membership for the concrete modular lower family.
+- research/upstream/Problem1bSharpFinal.lean: contains lower_actual and sharp_final on Goldberg1bPortable.SharpLimit, with no UpperInput/LowerInput assumptions. This is a proof script awaiting successful compilation, not a certificate. The v4.19 equivalence of the portable supremum with the original supremum has previously been checked.
+- research/check_problem1b_lower_numeric.py: executed locally at 55 decimal digits before committing, reproducing the six numerical values and the fixed-parameter coefficient 9.575490189936895731993223. All six computed outer roots were within the specified radius. These are numerical sanity checks, not interval certificates or proof of root exhaustion.
+
+Full modular audit exact revision 3e1cb83d752ca9b28daafb0b4c659b9488e57252891a5b378aa6a5e652c592f5, run 49783675756, was pending at the last observation. The preceding run 49783054023 was in progress on an older revision. Neither is counted as a pass.
+
+The final release gate remains unchanged and CLOSED. In particular:
+1. The entire unconditional leading-constant script has not yet been accepted by Lean.
+2. The exact original release statements Goldberg1bRelease.rigidity_final and critical_final remain unproved in Lean.
+3. Boundary rigidity requires a strict off-cusp growth gap and the equality of the series-defined B with the concrete modular B, or a formally equivalent reformulation of the release target.
+4. Independent review and priority verification remain deferred at the author's request. No announcement or correspondence sent.

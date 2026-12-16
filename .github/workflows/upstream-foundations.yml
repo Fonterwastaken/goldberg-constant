@@ -51,7 +51,7 @@ jobs:
           cp research/upstream/RealFourierHeight.lean /tmp/nwd/RealFourierHeight.lean
           cp research/upstream/FourierReconstruction.lean /tmp/nwd/FourierReconstruction.lean
           cp research/upstream/FourierProjection.lean research/upstream/ActualFourierAlias.lean research/upstream/ActualAliasError.lean /tmp/nwd/
-          cp research/upstream/SourceDeficit.lean research/upstream/ActualTargetHeight.lean /tmp/nwd/
+          cp research/upstream/SourceDeficit.lean research/upstream/ActualTargetHeight.lean research/upstream/ActualInverseHeight.lean /tmp/nwd/
           cp research/upstream/ThetaPairing.lean /tmp/nwd/ThetaPairing.lean
           cp research/upstream/ModularOrbit.lean /tmp/nwd/ModularOrbit.lean
           cp research/upstream/ActualThetaEnvelope.lean /tmp/nwd/ActualThetaEnvelope.lean
@@ -119,7 +119,8 @@ jobs:
           check_module "Goldberg/R36FourierAlias.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R36FourierAlias.olean Goldberg/R36FourierAlias.lean
           check_module "ActualFourierAlias.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ActualFourierAlias.olean ActualFourierAlias.lean
           check_module "Goldberg/R42AliasTail.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R42AliasTail.olean Goldberg/R42AliasTail.lean
-          check_module "ActualAliasError.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ActualAliasError.lean
+          check_module "ActualAliasError.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ActualAliasError.olean ActualAliasError.lean
+          check_module "ActualInverseHeight.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ActualInverseHeight.olean ActualInverseHeight.lean
           check_module "Goldberg/R49ThetaEnvelope.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R49ThetaEnvelope.olean Goldberg/R49ThetaEnvelope.lean
           check_module "Goldberg/R55SampleTail.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R55SampleTail.olean Goldberg/R55SampleTail.lean
           check_module "ActualSampleTail.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ActualSampleTail.lean
@@ -141,8 +142,8 @@ jobs:
           import re
           s=open('/tmp/foundations-audit.txt').read()
           rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
-          assert len(rows)+len(re.findall(r'does not depend on any axioms',s))==152,rows
+          assert len(rows)+len(re.findall(r'does not depend on any axioms',s))==157,rows
           for row in rows:
               assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
-          print('PASS: eight upstream statements and one hundred forty-four additional analytic statements checked')
+          print('PASS: eight upstream statements and one hundred forty-nine additional analytic statements checked')
           PY

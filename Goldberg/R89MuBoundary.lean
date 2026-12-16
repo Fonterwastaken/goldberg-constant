@@ -11,8 +11,10 @@ theorem r89_dual_re (u : ℂ) (hu : u.re=1) :
     (r89_dual u).re=1/(2*(1+u.im^2)) := by
   rw [r89_dual,one_div,Complex.inv_re,Complex.normSq_apply]
   simp only [Complex.mul_re,Complex.mul_im,Complex.ofNat_re,Complex.ofNat_im,
-    zero_mul,sub_zero,add_zero,hu]
-  ring
+    zero_mul,mul_zero,sub_zero,add_zero,hu]
+  have h : (0:ℝ)<1+u.im^2 := by positivity
+  field_simp [ne_of_gt h, show (2:ℝ)*1*(2*1)+(2*u.im)^2≠0 by positivity]
+  <;> ring
 
 /-- On the line Re u=1, convert the reflected rational summand
 to the exact two positive-denominator terms in the old certificate. -/

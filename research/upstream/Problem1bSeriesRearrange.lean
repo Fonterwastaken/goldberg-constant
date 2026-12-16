@@ -6,6 +6,7 @@ import Mathlib
 namespace Goldberg1bSeries
 open Filter Set Complex
 open scoped Topology BigOperators
+set_option maxHeartbeats 1500000
 
 noncomputable def term (q : ℂ) (j k : ℕ) : ℂ :=
   q^((2*j+1)*(2*k+1))/((2*k+1:ℕ):ℂ)
@@ -50,6 +51,8 @@ theorem term_column_sum (q : ℂ) (hq : ‖q‖ < 1) (k : ℕ) :
     ring
   simp_rw [he]
   rw [tsum_mul_left,tsum_geometric_of_norm_lt_one hpow]
+  change q^m/(m:ℂ)*(1-q^(2*m))⁻¹=q^m/((m:ℂ)*(1-q^(2*m)))
+  simp only [div_eq_mul_inv,mul_inv_rev]
   ring
 
 /-- The order exchange is justified by absolute convergence, not a

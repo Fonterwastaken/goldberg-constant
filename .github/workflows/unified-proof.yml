@@ -8,6 +8,8 @@ on:
       - 'research/upstream/R83MontelDichotomy.lean'
       - 'research/numerics/R84FourierEnvelope.lean'
       - 'research/numerics/R84AxisEnvelope.lean'
+      - 'research/upstream/R84ExtremalBridge.lean'
+      - 'research/check_r84_envelope.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -41,6 +43,7 @@ jobs:
           git = "https://github.com/alerad/leancert.git"
           rev = "7486c107f7c2ce814d0914a5f82f7f157ff8bb57"
           TOML
+          python3 research/check_r84_envelope.py
           # Original sources, not rewritten imports or replacement interfaces.
           cp -r Goldberg Goldberg.lean /tmp/goldberg-unified/
           cp research/upstream/*.lean research/numerics/*.lean /tmp/goldberg-unified/
@@ -81,7 +84,7 @@ jobs:
             check "Goldberg/$m"
           done < <(sed -n 's/^import Goldberg\.\([A-Za-z0-9_]*\)$/\1/p' Goldberg.lean)
           check Goldberg
-          for m in FoundationsAudit SmoothStraightening PrincipalLinearDisplacement ActualSmoothStraighten DiskReflectionCorrection R82ReflectedCoefficient UniformPrincipalCorrection AnnulusLift StripWidth PeriodicLog FourierHeight RealFourierHeight FourierReconstruction FourierProjection SourceDeficit ActualTargetHeight ThetaPairing ModularPeriodicLog FixedModularAxis AxisInverse ModularOrbit ActualFourierAlias ActualAliasError ActualInverseHeight ActualHalfGrid ActualSampleTail ActualThetaEnvelope ConfigurationLift PoissonBridge NormalizedPoisson ActualJensenLower GlobalDeck ConfigurationMontel R83MontelDichotomy R83Attainment ConfigurationLogLift ActualSourceWinding WideThetaSample R65Actual21 R65Actual32 DFT65_21 DFT65_32 ResidualFourier R84FourierEnvelope R84AxisEnvelope R55PointBounds ActualSample31 DFT31; do
+          for m in FoundationsAudit SmoothStraightening PrincipalLinearDisplacement ActualSmoothStraighten DiskReflectionCorrection R82ReflectedCoefficient UniformPrincipalCorrection AnnulusLift StripWidth PeriodicLog FourierHeight RealFourierHeight FourierReconstruction FourierProjection SourceDeficit ActualTargetHeight ThetaPairing ModularPeriodicLog FixedModularAxis AxisInverse ModularOrbit ActualFourierAlias ActualAliasError ActualInverseHeight ActualHalfGrid ActualSampleTail ActualThetaEnvelope ConfigurationLift PoissonBridge NormalizedPoisson ActualJensenLower GlobalDeck ConfigurationMontel R83MontelDichotomy R83Attainment R84ExtremalBridge ConfigurationLogLift ActualSourceWinding WideThetaSample R65Actual21 R65Actual32 DFT65_21 DFT65_32 ResidualFourier R84FourierEnvelope R84AxisEnvelope R55PointBounds ActualSample31 DFT31; do
             check "$m"
           done
           if ((${#failures[@]})); then

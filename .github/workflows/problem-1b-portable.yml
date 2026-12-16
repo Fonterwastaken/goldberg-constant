@@ -4,6 +4,7 @@ on:
     branches: [problem-1b]
     paths:
       - 'Goldberg/Problem1bPortable.lean'
+      - 'research/upstream/Problem1bNomeDescent.lean'
       - 'Goldberg/Problem1bModelEquiv.lean'
       - '.github/workflows/problem-1b-portable.yml'
   workflow_dispatch:
@@ -83,6 +84,7 @@ jobs:
           git -C /tmp/nwd checkout --detach FETCH_HEAD
           test "$(git -C /tmp/nwd rev-parse HEAD)" = 0a6497b0cc9ed39a6a705bf013449635894b56d0
           cp Goldberg/Problem1bPortable.lean /tmp/nwd/Problem1bPortable.lean
+          cp research/upstream/Problem1bNomeDescent.lean /tmp/nwd/Problem1bNomeDescent.lean
       - name: Install upstream toolchain separately
         run: |
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/upstream-elan.sh
@@ -100,10 +102,12 @@ jobs:
         run: |
           set -euo pipefail
           lake env lean Problem1bPortable.lean | tee /tmp/portable-new.log
+          lake env lean Problem1bNomeDescent.lean | tee /tmp/nome-descent.log
           python3 - <<'PY'
           import re
-          rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",open('/tmp/portable-new.log').read())
-          assert len(rows)==2,rows
-          for row in rows:
-              assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
+          for path,count in [('/tmp/portable-new.log',2),('/tmp/nome-descent.log',3)]:
+              rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",open(path).read())
+              assert len(rows)==count,rows
+              for row in rows:
+                  assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
           PY

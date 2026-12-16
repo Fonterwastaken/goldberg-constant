@@ -52,7 +52,7 @@ jobs:
           import re
           from pathlib import Path
           s=Path('/tmp/Problem1bDegeneration.log').read_text()
-          for name in ('reciprocal_factor_properties','exact_local_escape','radius_witness_of_simple'):
+          for name in ('reciprocal_factor_properties','exact_local_escape','radius_witness_of_simple','circle_smallness_escape'):
               m=re.search(r"'Goldberg1bDegeneration\."+name+r"' depends on axioms: \[([^\]]*)\]",s)
               assert m, name
               assert {x.strip() for x in m.group(1).split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},name

@@ -113,7 +113,7 @@ private def zeroBox : IntervalRat := ⟨0,0,by norm_num⟩
 private theorem zero_mem : (0:ℝ)∈zeroBox := by norm_num [zeroBox,IntervalRat.mem_def]
 private def ev (e : Expr) : ℝ := e.eval (fun _ => 0)
 private theorem lowerChecked (e : Expr) (q : ℚ)
-    (h : checkLowerBound e zeroBox q prec=true) : (q:ℝ)≤ev e :=
+    (h : checkLowerBound e zeroBox q prec=true) : (q:ℝ) ≤ ev e :=
   verifyLowerBound h 0 zero_mem
 private theorem upperChecked (e : Expr) (q : ℚ)
     (h : checkUpperBound e zeroBox q prec=true) : ev e≤(q:ℝ) :=
@@ -174,12 +174,12 @@ theorem dft_error (s : Bool) (n : ℕ) (hn : n<9) :
     rw [show x*z-m*w=(x-m)*z+m*(z-w) by ring]
     calc
       _≤|(x-m)*z|+|m*(z-w)| := abs_add_le _ _
-      _=|x-m|*|z|+|m|*|z-w| := by rw [abs_mul,abs_mul]
+      _=|x-m| *|z|+|m| *|z-w| := by rw [abs_mul,abs_mul]
       _≤(1/20000:ℝ)*1+7*(1/1000000) :=
         add_le_add (mul_le_mul hx hz (abs_nonneg _) (by norm_num))
           (mul_le_mul hm hw (abs_nonneg _) (by norm_num))
       _= _ := by norm_num
-  have hw (i : ℕ) : 0≤weight i := by unfold weight; split_ifs <;> norm_num
+  have hw (i : ℕ) : 0 ≤ weight i := by unfold weight; split_ifs <;> norm_num
   have hsum : (∑ i∈Finset.range 11,weight i)=20 := by
     norm_num [Finset.sum_range_succ,weight]
   let d : ℕ → ℝ := fun i =>
@@ -205,20 +205,20 @@ theorem dft_error (s : Bool) (n : ℕ) (hn : n<9) :
   rw [he,abs_div,abs_of_pos (by norm_num : (0:ℝ)<20)]
   linarith only [hs]
 
-def alias : ℝ := 1280*(29/100:ℝ)^12/(1-(29/100:ℝ)^20)
+def aliasBound : ℝ := 1280*(29/100:ℝ)^12/(1-(29/100:ℝ)^20)
 def totalError : ℝ := 513/1000000
-theorem alias_lt : alias < (453/1000000:ℝ) := by norm_num [alias]
+theorem alias_lt : aliasBound < (453/1000000:ℝ) := by norm_num [aliasBound]
 
 /-- Alias input is still an analytic premise. Once instantiated
 by the actual root filter, the numerical sample error is proved. -/
 theorem center_error (B : Bool → ℕ → ℝ)
-    (hAlias : ∀ s n, n<9 → |B s n-dft s n|≤alias)
+    (hAlias : ∀ s n, n<9 → |B s n-dft s n| ≤ aliasBound)
     (s : Bool) (n : ℕ) (hn : n<9) :
-    |B s n-center s n|≤totalError := by
+    |B s n-center s n| ≤ totalError := by
   calc
     _≤|B s n-dft s n|+|dft s n-center s n| := abs_sub_le _ _ _
-    _≤alias+60/1000000 := add_le_add (hAlias s n hn) (dft_error s n hn)
-    _≤totalError := by unfold totalError; linarith only [alias_lt]
+    _ ≤ aliasBound+60/1000000 := add_le_add (hAlias s n hn) (dft_error s n hn)
+    _ ≤ totalError := by unfold totalError; linarith only [alias_lt]
 
 def qR (n : ℕ) : ℝ := Real.exp (-Real.pi*(n:ℝ)/10)
 def capQ (s : Bool) (n : ℕ) : ℚ :=
@@ -238,7 +238,7 @@ private theorem inv_sound (s : Bool) (n : ℕ)
       zeroBox (-capQ s n) prec=true)
     (hu : checkUpperBound (eInv n (centerQ s n-errQ) (centerQ (!s) n+errQ))
       zeroBox (capQ s n) prec=true) :
-    -(capQ s n:ℝ)≤inverse n (center s n+totalError) (center (!s) n-totalError) ∧
+    -(capQ s n:ℝ)≤ inverse n (center s n+totalError) (center (!s) n-totalError) ∧
       inverse n (center s n-totalError) (center (!s) n+totalError)≤(capQ s n:ℝ) := by
   have hL := lowerChecked _ _ hl
   have hU := upperChecked _ _ hu
@@ -246,16 +246,16 @@ private theorem inv_sound (s : Bool) (n : ℕ)
   push_cast at hL hU
   simpa [center,totalError,errQ] using And.intro hL hU
 
-theorem inv_boxes (s : Bool) (n : ℕ) (hn : 0<n) (hn8 : n≤8) :
-    -(capQ s n:ℝ)≤inverse n (center s n+totalError) (center (!s) n-totalError) ∧
+theorem inv_boxes (s : Bool) (n : ℕ) (hn : 0 < n) (hn8 : n≤8) :
+    -(capQ s n:ℝ)≤ inverse n (center s n+totalError) (center (!s) n-totalError) ∧
       inverse n (center s n-totalError) (center (!s) n+totalError)≤(capQ s n:ℝ) := by
   cases s <;> interval_cases n <;> apply inv_sound <;> decide +kernel
 
 /-- Inverse two-height map is decreasing in p, increasing in m.
 All numerical boxes are checked on the actual endpoint expressions. -/
-theorem inverse_mono (n : ℕ) (hn : 0<n) (p p' m m' : ℝ)
-    (hp : p'≤p) (hm : m≤m') : inverse n p m≤inverse n p' m' := by
-  have hq : 0<qR n := Real.exp_pos _
+theorem inverse_mono (n : ℕ) (hn : 0 < n) (p p' m m' : ℝ)
+    (hp : p' ≤ p) (hm : m ≤ m') : inverse n p m≤ inverse n p' m' := by
+  have hq : 0 < qR n := Real.exp_pos _
   have hnR : (0:ℝ)<(n:ℝ) := by exact_mod_cast hn
   have hq1 : qR n<1 := by
     unfold qR
@@ -270,14 +270,14 @@ theorem inverse_mono (n : ℕ) (hn : 0<n) (p p' m m' : ℝ)
       (mul_le_mul_of_nonneg_left hp (pow_nonneg hq.le _))) (by norm_num)
 
 /-- The verified actual 22 samples imply the original R51 coefficient
-boxes, conditional ONLY on the actual alias bound and the real
+boxes, conditional ONLY on the actual aliasBound bound and the real
 two-height inversion identities. -/
 theorem recover (B : Bool → ℕ → ℝ) (A : Bool → ℕ → ℝ)
-    (hAlias : ∀ s n, n<9 → |B s n-dft s n|≤alias)
-    (hInv : ∀ s n, 0<n → n≤8 → A s n=inverse n (B s n) (B (!s) n))
+    (hAlias : ∀ s n, n<9 → |B s n-dft s n| ≤ aliasBound)
+    (hInv : ∀ s n, 0 < n → n≤8 → A s n=inverse n (B s n) (B (!s) n))
     (hZero : A false 0=(B false 0+B true 0)/2) :
     A false 0≤-(17/10:ℝ) ∧
-      ∀ s n, 0<n → n≤8 → |A s n|≤(capQ s n:ℝ) := by
+      ∀ s n, 0 < n → n≤8 → |A s n|≤(capQ s n:ℝ) := by
   have hp0 := (abs_le.mp (center_error B hAlias false 0 (by decide))).2
   have hm0 := (abs_le.mp (center_error B hAlias true 0 (by decide))).2
   constructor

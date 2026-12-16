@@ -77,7 +77,8 @@ theorem boundary_coordinate_limit (S : ExtremeSequence) :
   have hδ : 0<S.delta n := sub_pos.mpr (S.b_mem n)
   have he' : (1-w)/(1+w)-(1-w)/(1+(a:ℂ)*w) =
       (1-w)*((a:ℂ)-1)*w/((1+w)*(1+(a:ℂ)*w)) := by
-    field_simp [h1,h2] <;> ring
+    have h2' : 1+w*(a:ℂ)≠0 := by simpa only [mul_comm w (a:ℂ)] using h2
+    field_simp [h1,h2,h2'] <;> ring
   rw [dist_eq_norm,heq w hwU]
   change ‖(1-w)/(1+w)-(1-w)/(1+(a:ℂ)*w)‖<e
   rw [he',norm_div,norm_mul,norm_mul,norm_mul]
@@ -153,7 +154,10 @@ theorem boundary_physical_inverse (S : ExtremeSequence) :
       ((‖S.b n‖-1/2:ℝ):ℂ)*(1-boundaryPhysical S n w)≠0 := by
     rw [he]
     exact mul_ne_zero (mul_ne_zero hδC (by norm_num)) (hd w hw)
-  exact diameterQ_inverse (1/2) ‖S.b n‖ (by norm_num) hn.2 (S.b_mem n) _ hden hq
+  have hden' : ((1-‖S.b n‖:ℝ):ℂ)*(boundaryPhysical S n w-((1/2:ℝ):ℂ))+
+      ((‖S.b n‖-1/2:ℝ):ℂ)*(1-boundaryPhysical S n w)≠0 := by
+    simpa only [Complex.ofReal_div,Complex.ofReal_one,Complex.ofReal_ofNat] using hden
+  exact diameterQ_inverse (1/2) ‖S.b n‖ (by norm_num) hn.2 (S.b_mem n) _ hden' hq
 
 /-- The actual concrete modular boundary profile, before the exact
     original series identity is proved. -/
@@ -240,22 +244,27 @@ theorem extreme_outer_one_derivative (S : ExtremeSequence) (H : ℕ → ℂ → 
     have hb : HasDerivAt goldbergCyclicB (-16) (Goldberg1bLower.cayley 1) := by
       rw [hq0]
       exact goldberg_cyclicB_deriv_zero
-    convert hb.comp 1 hq using 1 <;> norm_num [boundaryLimit,Goldberg1bLower.cayley,Function.comp_def]
+    have hh := hb.comp 1 hq
+    change HasDerivAt boundaryLimit ((-16:ℂ)*(-2/(1+1)^2)) 1 at hh
+    norm_num at hh
+    exact hh
   rw [hB.deriv] at hder
   have hneg := hder.neg
   apply hneg.congr'
   filter_upwards [extreme_boundary_domain S _ hK hKU] with n hn
   have hp : boundaryPhysical S n 1=S.b n := by
-    unfold boundaryPhysical ExtremeSequence.delta
-    rw [S.rotated n]
-    push_cast
-    ring
+    calc
+      boundaryPhysical S n 1 = (‖S.b n‖:ℂ) := by
+        unfold boundaryPhysical ExtremeSequence.delta
+        push_cast
+        ring
+      _ = S.b n := (S.rotated n).symm
   have hdom := hn 1 (mem_closedBall_self (by norm_num))
   have h := ((S.admissible n).1.1.differentiableAt
     (disk_open.mem_nhds hdom)).hasDerivAt
   have hw : HasDerivAt (boundaryPhysical S n) (-(S.delta n:ℂ)) 1 := by
     unfold boundaryPhysical
-    exact ((hasDerivAt_id (1:ℂ)).const_mul (S.delta n:ℂ)).const_sub 1
+    simpa only [id_eq,mul_one] using ((hasDerivAt_id (1:ℂ)).const_mul (S.delta n:ℂ)).const_sub 1
   have hF := h.comp 1 hw
   change -deriv (F n) 1=(S.delta n:ℂ)*deriv (S.f n) (S.b n)
   rw [show deriv (F n) 1=_ from hF.deriv,hp]

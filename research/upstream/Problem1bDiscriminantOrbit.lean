@@ -11,6 +11,7 @@ noncomputable def deltaRatio (i : Fin 3) (z : ℂ) : ℂ :=
 theorem deltaRatio_hol (i : Fin 3) :
     DifferentiableOn ℂ (deltaRatio i) {z : ℂ | 0<z.im} := by
   intro z hz
+  change 0 < z.im at hz
   have hh : 0<(z/2).im := by
     rw [show (z/2:ℂ)=z/(2:ℝ) by norm_num,Complex.div_ofReal_im]; positivity
   have hu : 0<((z+1)/2).im := by
@@ -31,9 +32,18 @@ theorem deltaRatio_hol (i : Fin 3) :
   have htb : DifferentiableAt ℂ thetaB z := (((h2.pow 4).mul (h4.pow 4)).mul (h3.pow 16)).div_const _
   have htc : DifferentiableAt ℂ thetaC z := (((h2.pow 16).mul (h3.pow 4)).mul (h4.pow 4)).div_const _
   fin_cases i
-  · simpa [deltaRatio] using (ha.div hta hne.1).differentiableWithinAt
-  · simpa [deltaRatio] using (hb.div htb hne.2.1).differentiableWithinAt
-  · simpa [deltaRatio] using (hc.div htc hne.2.2).differentiableWithinAt
+  · have hd : DifferentiableAt ℂ (fun w : ℂ => deltaA w / thetaA w) z := ha.div hta hne.1
+    have he : deltaRatio 0 = (fun w : ℂ => deltaA w / thetaA w) := by funext w; simp [deltaRatio]
+    rw [he]
+    exact hd.differentiableWithinAt
+  · have hd : DifferentiableAt ℂ (fun w : ℂ => deltaB w / thetaB w) z := hb.div htb hne.2.1
+    have he : deltaRatio 1 = (fun w : ℂ => deltaB w / thetaB w) := by funext w; simp [deltaRatio]
+    rw [he]
+    exact hd.differentiableWithinAt
+  · have hd : DifferentiableAt ℂ (fun w : ℂ => deltaC w / thetaC w) z := hc.div htc hne.2.2
+    have he : deltaRatio 2 = (fun w : ℂ => deltaC w / thetaC w) := by funext w; simp [deltaRatio]
+    rw [he]
+    exact hd.differentiableWithinAt
 
 theorem deltaRatio_T (z : ℂ) (hz : 0<z.im) :
     deltaRatio 0 (z+1)=deltaRatio 1 z ∧ deltaRatio 1 (z+1)=deltaRatio 0 z ∧

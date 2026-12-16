@@ -1,4 +1,5 @@
 import Goldberg.R64G1Integration
+import Goldberg.R38Variation
 import Mathlib.Analysis.Complex.RemovableSingularity
 
 namespace Goldberg
@@ -160,9 +161,52 @@ theorem r71_transport_encloses (c : Configuration) (e : ℂ ≃ₜ ℂ)
       obtain ⟨p,hp,rfl⟩ := Finset.mem_map.mp ho'
       exact ho p hp
 
+
+/-- Actual minimization over configurations supplies the non-descent
+hypothesis for the finite derivative theorem. No abstract radial
+minimality premise is assumed. The family of admissible straightened
+functions remains the analytic input. -/
+theorem r71_realized_no_descent {ι : Type*} [Fintype ι]
+    (p : ℝ → ι → ℂ) (v : ι → ℝ) (r : ℝ) (hr : 0<r)
+    (hmin : ∀ c : Configuration, ∀ R : ℝ, c.Encloses R → r≤R)
+    (h0 : ∀ i, ‖p 0 i‖≤r)
+    (hd : ∀ i, HasDerivAt (fun t => ‖p t i‖^2) (v i) 0)
+    (hreal : ∀ᶠ t : ℝ in 𝓝[>] 0, ∃ c : Configuration,
+      ∀ z∈c.zeros ∪ c.ones, ∃ i, p t i=z) :
+    ¬ ∀ i, ‖p 0 i‖=r → v i<0 := by
+  have hno : ∀ᶠ t : ℝ in 𝓝[>] 0, ¬ ∀ i, ‖p t i‖^2<r^2 := by
+    filter_upwards [hreal] with t ht
+    intro hall
+    obtain ⟨c,hc⟩ := ht
+    let s := c.zeros ∪ c.ones
+    have hs : s.Nonempty := by
+      obtain ⟨z,hz⟩ := c.zeros_nonempty
+      exact ⟨z,Finset.mem_union.mpr (Or.inl hz)⟩
+    obtain ⟨z,hz,hmax⟩ := Finset.exists_max_image s (fun z : ℂ => ‖z‖) hs
+    have hR : c.Encloses ‖z‖ := by
+      exact ⟨fun a ha => hmax a (Finset.mem_union.mpr (Or.inl ha)),
+        fun a ha => hmax a (Finset.mem_union.mpr (Or.inr ha))⟩
+    have hm := hmin c ‖z‖ hR
+    obtain ⟨i,hi⟩ := hc z hz
+    have hh := hall i
+    rw [hi] at hh
+    have hh' := pow_le_pow_left₀ hr.le hm 2
+    exact (not_lt_of_ge hh') hh
+  have hs0 (i : ι) : ‖p 0 i‖^2≤r^2 :=
+    pow_le_pow_left₀ (norm_nonneg _) (h0 i) 2
+  have hn := r38_no_descent (fun t i => ‖p t i‖^2) v (r^2) hs0 hd hno
+  intro hv
+  apply hn
+  intro i hi
+  apply hv i
+  have hnn := norm_nonneg (p 0 i)
+  nlinarith only [hi,hnn,hr,h0 i]
+
 end
 end Goldberg
 
 #print axioms Goldberg.r71_transport_order
 #print axioms Goldberg.r71_transport_configuration
 #print axioms Goldberg.r71_transport_encloses
+
+#print axioms Goldberg.r71_realized_no_descent

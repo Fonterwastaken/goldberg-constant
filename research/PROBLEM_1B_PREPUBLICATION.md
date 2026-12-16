@@ -113,3 +113,14 @@ New formal sources:
 - .github/workflows/problem-1b-modular-checkpoint.yml, a single pinned build of the expensive upstream dependency tree, followed by separate compiler and axiom checks for all independent modules. Run 49757332349 was queued at the last observation.
 
 Release remains CLOSED: Problem1bFinal.lean and all three unconditional final targets are absent. Normal-family degeneration still requires the global subsequence argument; the lower construction still requires formal assembly and root exclusion; the exact equality of the series B in the old target with the concrete modular cusp must be proved or a transparently equivalent target adopted and audited. Independent expert review and priority checking are deferred at the user's request; no external messages were sent.
+
+
+## G12 continuation: uniform global degeneration by Schottky
+
+A shorter analytic proof is supplied in [PROBLEM_1B_GLOBAL_DEGENERATION.md](PROBLEM_1B_GLOBAL_DEGENERATION.md). It proves uniform smallness of the actual reciprocal factor on each fixed subdisk for sufficiently large derivative, avoiding classification of spherical limits with moving punctures. Its finite-circle argument uses only Schottky on connected neighborhoods, Cauchy's derivative bound, the maximum principle, and the fact that the entire 1-fibre contains at most two points.
+
+New source modules are Problem1bSchottky.lean, Problem1bSchottkyPropagation.lean and Problem1bGlobalDegeneration.lean under research/upstream/. The last contains goldberg_global_reciprocal_smallness, with explicit holomorphic inputs f,g, full 1-fibre exhaustion and f*g=z. This theorem has been implemented, not yet kernel-certified. It must be integrated with the verified factorization/contraction modules in a common toolchain. The paper proof yields the derivative-divergent degeneration needed for the sharp limit; attainment and the reverse direction of the earlier degeneration equivalence remain separate.
+
+The actual subordination run 49755868928 failed with implicit-argument errors in the local inverse, chart-match and q-parameter calls. These were patched in f76e210cdf4e6c23fb156f76dce694413f6380c43077956e41881748b81c2852. The consolidated workflow now compiles the new three-module degeneration chain and caches the pinned upstream build. Exact-revision run 49759035859 (787743d45d801a27d47b567b096ee87a0bc4008cb444e7e6a1f69f35041f66e0) was queued at the last observation. Do not report the new modular or degeneration statements as verified until logs confirm their successful compilation and standard axiom dependencies.
+
+The release gate remains closed: no unconditional sharp_final, rigidity_final or critical_final is established. Independent review, correspondence and priority checks remain deferred.

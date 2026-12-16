@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'research/upstream/**'
+      - 'Goldberg/Model.lean'
       - '.github/workflows/upstream-foundations.yml'
   workflow_dispatch:
 permissions:
@@ -37,6 +38,9 @@ jobs:
           cp research/upstream/FoundationsAudit.lean /tmp/nwd/FoundationsAudit.lean
           cp research/upstream/AnnulusLift.lean /tmp/nwd/AnnulusLift.lean
           cp research/upstream/StripWidth.lean /tmp/nwd/StripWidth.lean
+          mkdir -p /tmp/nwd/Goldberg
+          cp Goldberg/Model.lean /tmp/nwd/Goldberg/Model.lean
+          cp research/upstream/ConfigurationLift.lean /tmp/nwd/ConfigurationLift.lean
       - name: Install upstream toolchain separately
         run: |
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/upstream-elan.sh
@@ -59,12 +63,14 @@ jobs:
           lake env lean FoundationsAudit.lean | tee /tmp/foundations-audit.txt
           lake env lean -o AnnulusLift.olean AnnulusLift.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean StripWidth.lean | tee -a /tmp/foundations-audit.txt
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/Model.olean Goldberg/Model.lean
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ConfigurationLift.lean | tee -a /tmp/foundations-audit.txt
           python3 - <<'PY'
           import re
           s=open('/tmp/foundations-audit.txt').read()
           rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
-          assert len(rows)==12,rows
+          assert len(rows)==14,rows
           for row in rows:
               assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
-          print('PASS: eight upstream statements and four Goldberg analytic bridge statements checked')
+          print('PASS: eight upstream statements and six Goldberg analytic bridge statements checked')
           PY

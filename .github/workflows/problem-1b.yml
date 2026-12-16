@@ -5,10 +5,14 @@ on:
     paths:
       - 'Goldberg/Problem1b.lean'
       - 'Goldberg/Problem1bSharp.lean'
+      - 'Goldberg/Problem1bRadius.lean'
       - '.github/workflows/problem-1b.yml'
       - 'lean-toolchain'
       - 'lakefile.toml'
   workflow_dispatch:
+concurrency:
+  group: goldberg-1b-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -44,9 +48,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if grep -En '(^|[[:space:]])(sorry|admit|axiom)([[:space:]]|$)' Goldberg/Problem1b.lean Goldberg/Problem1bSharp.lean; then exit 1; fi
-          lake env lean Goldberg/Problem1b.lean | tee problem-1b-axioms.txt
-          lake env lean Goldberg/Problem1bSharp.lean | tee problem-1b-sharp-axioms.txt
+          if grep -En '(^|[[:space:]])(sorry|admit|axiom)([[:space:]]|$)' Goldberg/Problem1b.lean Goldberg/Problem1bSharp.lean Goldberg/Problem1bRadius.lean; then exit 1; fi
+          mkdir -p .lake/build/lib/lean/Goldberg
+          lake env lean -o .lake/build/lib/lean/Goldberg/Problem1b.olean Goldberg/Problem1b.lean | tee problem-1b-axioms.txt
+          lake env lean -o .lake/build/lib/lean/Goldberg/Problem1bSharp.olean Goldberg/Problem1bSharp.lean | tee problem-1b-sharp-axioms.txt
+          lake env lean Goldberg/Problem1bRadius.lean | tee problem-1b-radius-axioms.txt
           python3 - <<'PY'
           import re
           from pathlib import Path
@@ -67,4 +73,12 @@ jobs:
               deps = {x.strip() for x in match.group(1).split(",") if x.strip()}
               if deps - allowed:
                   raise SystemExit("Unexpected sharp dependencies: " + str(deps - allowed))
+          radius = Path("problem-1b-radius-axioms.txt").read_text()
+          for name in ("quadratic_radius_lower", "M_mono", "positive_M", "sharp_limit_of_analytic_estimates"):
+              match = re.search(r"'Goldberg1bRadius\." + name + r"' depends on axioms: \[([^\]]*)\]", radius)
+              if not match:
+                  raise SystemExit("Missing radius axiom report for " + name)
+              deps = {x.strip() for x in match.group(1).split(",") if x.strip()}
+              if deps - allowed:
+                  raise SystemExit("Unexpected radius dependencies: " + str(deps - allowed))
           PY

@@ -156,3 +156,5 @@ jobs:
 # Recheck remaining exact dependencies after CI 49812227824.
 
 # Fail closed on all three original final declarations; recheck corrected prerequisites.
+
+# Recheck complete exact series identity with explicit majorant and cube-root norm proof.

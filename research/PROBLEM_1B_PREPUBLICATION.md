@@ -245,3 +245,14 @@ New proof scripts for the exact series bridge:
 - Problem1bSeriesIdentity: even factor cancellation, discriminant q-product, equality of cubes, local uniform majorant for continuity and connectedness selection of the cube root normalized at zero.
 
 Problem1bFullRelease now contains all three original theorem declarations sharp_final, rigidity_final and critical_final, with the original series and no added assumptions. This is a source-level assembly, NOT a certification. The exact series bridge and remaining downstream rigidity modules have not passed the compiler. The original release gate is still closed; the unified-toolchain CI checks all three exact names and their standard axiom dependencies. Latest full trigger a01029b20f37d766989fc0c9e90941a3ff871c329e0cc0183858490b104bd235. No claim that all scripts compile, no independent review, no verified priority and no publication or external submission.
+
+
+## G19: fix observed root diagnostics; preserve exact release contract
+
+Independent re-audit of completed run 49841123894 (a01029b20f37d766989fc0c9e90941a3ff871c329e0cc0183858490b104bd235): 156 printed axiom reports, 145 restricted to the three standard axioms (11 included sorryAx because of failed elaboration); 129 explicit STANDARD AXIOMS gate checks passed. Fifteen modules failed, of which four were primary diagnostic sources and eleven were downstream import failures. In particular Goldberg1bOrderRelease.sharp_final, the exact analytic-order class equivalence, the inner profile and the bulk uniqueness lemma were certified in that completed run. The whole release gate was not green.
+
+Commit 1001dfe53ccaad10c3ff4f2cf724ab862416bf4db1f87d9d5737bb6c2d50c6bd addresses the five primary diagnostics in BulkConvergence (explicit x-c nonzero; directed Schwarz inequality calculation), SeriesProduct (direct HasSum addition), DiscriminantCore (explicit maximum inequality rather than unreduced set membership), and RaySelection (eliminate eventual False via eventually_atTop). No theorem statement or mathematical assumption was changed.
+
+The exact release definition block in Goldberg/Problem1bReleaseTargets.lean and research/upstream/Problem1bFullRelease.lean was compared after whitespace normalization and the single explicit disk namespace replacement; the blocks are identical. This is a source comparison, not a proof of cross-toolchain equivalence. The new analytic-order class equivalence has its own previously certified theorem.
+
+Commit f704afdb04aa09191c37f76d0bb8aafb40b1504e1ea7458b58fdc46d3a82b648 extends the integrated workflow push paths to all upstream proof sources and the portable source. Run 49878350790 was observed in progress. Certification of the changes and all three integrated final declarations remains pending a completed successful run. No novelty or publication claim is implied.

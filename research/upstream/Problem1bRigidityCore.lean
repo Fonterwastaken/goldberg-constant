@@ -43,7 +43,7 @@ theorem extreme_log_diverges (S : ExtremeSequence) : Tendsto S.L atTop atTop := 
   change k < (1-S.r n)*S.L n at hn
   have hδ : 0 < 1-S.r n := sub_pos.mpr (S.r_lt_one n)
   have hδd : 1-S.r n < d := by linarith
-  have hδM := (lt_div_iff₀ (show 0<max M 1+1 by linarith [le_max_right M 1])).mp hδd
+  have hδM := (lt_div_iff₀ (show 0 < max M 1+1 by linarith [le_max_right M 1])).mp hδd
   have hM : M ≤ max M 1+1 := by linarith [le_max_left M 1]
   by_contra! hbad
   have hh := mul_le_mul_of_nonneg_left (hbad.le.trans hM) hδ.le

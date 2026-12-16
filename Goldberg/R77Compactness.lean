@@ -18,7 +18,7 @@ theorem r77_closedBall_bound (f : ℂ → ℂ) (R C : ℝ)
     isBounded_ball ⟨0,mem_ball_self hR⟩ hd
   intro w hw
   have hw' : w∈closure (ball (0:ℂ) R) := by
-    rwa [closure_ball ℂ (ne_of_gt hR)]
+    rwa [closure_ball (0:ℂ) (ne_of_gt hR)]
   exact (hmax hw').trans (h z (frontier_ball_subset_sphere hz))
 
 /-- Uniform Cauchy control on one enclosing circle gives the same

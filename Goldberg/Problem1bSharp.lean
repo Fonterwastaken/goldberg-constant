@@ -6,6 +6,7 @@ The theorems below do not purport to certify those analytic inputs. -/
 namespace Goldberg1bSharp
 open scoped BigOperators
 
+set_option maxHeartbeats 2000000 in
 theorem odd_basel :
     HasSum (fun n : ℕ => (1 : ℝ) / ((2 * n + 1 : ℕ) : ℝ)^2) (Real.pi^2 / 8) := by
   have he : HasSum (fun n : ℕ => (1 : ℝ) / ((2 * n : ℕ) : ℝ)^2) (Real.pi^2 / 24) := by
@@ -20,10 +21,13 @@ theorem odd_basel :
   have ho : Summable (fun n : ℕ => (1 : ℝ) / ((2 * n + 1 : ℕ) : ℝ)^2) :=
     hasSum_zeta_two.summable.comp_injective (show Function.Injective (fun n : ℕ => 2*n+1) by
       intro a b h
+      change 2*a+1 = 2*b+1 at h
       omega)
   have ht := (he.even_add_odd ho.hasSum).unique hasSum_zeta_two
-  convert ho.hasSum using 1
-  linarith
+  have hsum : (∑' n : ℕ, (1 : ℝ) / ((2*n+1 : ℕ) : ℝ)^2) = Real.pi^2/8 := by
+    linarith
+  rw [← hsum]
+  exact ho.hasSum
 
 theorem sinh_term_bound (h k : ℝ) (hh : 0 < h) (hk : 0 < k) :
     8 / (k * Real.sinh (k*h)) ≤ (8/h) * (1/k^2) := by

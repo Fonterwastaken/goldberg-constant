@@ -60,7 +60,7 @@ theorem ray_deficit_bound (A : CenteredMaps) (q : ℕ → ℂ) (l D : ℝ)
   have hmul := mul_le_mul_of_nonneg_left hbound htpos.le
   have hmain : (1-‖q n‖)*(Real.pi^2/(1-‖A.ω n (q n)‖))≤Real.pi^2/D := by
     calc
-      _ = ((1-‖q n‖)*D/(1-‖A.ω n (q n)‖))*(Real.pi^2/D) := by field_simp [hD.ne']; ring
+      _ = ((1-‖q n‖)*D/(1-‖A.ω n (q n)‖))*(Real.pi^2/D) := by field_simp [hD.ne'] <;> ring
       _ ≤ 1*(Real.pi^2/D) := by
         apply mul_le_mul_of_nonneg_right _ (div_nonneg (sq_nonneg _) hD.le)
         exact (div_le_one hupos).mpr (by linarith)
@@ -162,7 +162,7 @@ theorem ray_pole_limit (A : CenteredMaps) (q : ℕ → ℂ) (l : ℝ)
   have hgap := goldberg_nonpole_eventual hnζ hzeta hlim hqU e he
   have hlarge := hφt.eventually ((tendsto_order.mp h.2.2).1 (l-e) (by linarith))
   have hbound := hφt.eventually h.1
-  have hh : ∀ᶠ n in atTop, False := by
+  have hh : ∀ᶠ n : ℕ in atTop, False := by
     filter_upwards [hgap,hlarge,hbound] with n hn hln hqn
     have hpos : 0<1-‖q (φ n)‖ := sub_pos.mpr (mem_ball_zero_iff.mp hqn)
     have hlog : 0≤Real.log ‖goldbergCyclicB (u (φ n))‖ := by

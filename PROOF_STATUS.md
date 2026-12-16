@@ -1,3 +1,7 @@
+# R21 update
+
+R19 and R20 compiled and passed dependency audit; publication gate failed because goldberg_final is missing. R21 adds polynomial/Fourier/interval/convolution formalization attempts and an isolated audit of a newer upstream analytic library. See research/R21_AUDIT.md. No full proof or independent review.
+
 # R20 update
 
 The full conjecture is not kernel-verified. R20 adds a Blaschke-to-stationary algebra module, corrects the R19 parser issue, and records the independent-review readiness audit. See research/R20_REVIEW_AUDIT.md. No priority or external review confirmation.

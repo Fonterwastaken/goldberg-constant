@@ -1,0 +1,17 @@
+import NoWanderingDomains.QC.MRMT.AnalyticDependence
+import NoWanderingDomains.QC.MRMT.Existence
+import NoWanderingDomains.QC.MRMT.Uniqueness
+import NoWanderingDomains.NormalFamilies.StrongMontel.SphereMontel
+import NoWanderingDomains.NormalFamilies.StrongMontel.ModularLift
+import NoWanderingDomains.Hyperbolic.ModularLambda.TriplyPunctured
+
+#print axioms NoWanderingDomains.mrmt_exists
+#print axioms NoWanderingDomains.mrmt_unique_normalized
+#print axioms NoWanderingDomains.mrmt_holomorphic_dependence_principal
+#print axioms NoWanderingDomains.montel_caratheodory_sphere
+#print axioms NoWanderingDomains.modularLambda_exists_holomorphic_lift_ball
+#print axioms NoWanderingDomains.exists_log_of_ball_of_ne_zero
+#print axioms NoWanderingDomains.modularLambda_deriv_ne_zero
+#print axioms NoWanderingDomains.hyperbolicDistDisk_schwarzPick
+#check NoWanderingDomains.mrmt_holomorphic_dependence_principal
+#check NoWanderingDomains.modularLambda_exists_holomorphic_lift_ball

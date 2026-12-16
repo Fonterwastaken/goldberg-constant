@@ -113,7 +113,11 @@ theorem goldberg_centered_subordination (f : ℂ → ℂ)
   have hQunit (z : ℂ) (hz : 0 < z.im) : Q z ∈ ball (0 : ℂ) 1 :=
     mem_ball_zero_iff.mpr (Function.Periodic.norm_qParam_lt_one (by norm_num : (0 : ℝ) < 2) hz)
   let A : ℝ := -Real.log r / Real.pi + 1
-  have hApos : 0 < A := by dsimp [A]; positivity
+  have hApos : 0 < A := by
+    dsimp [A]
+    have hl := Real.log_neg hr hr1
+    have hp : 0 < -Real.log r / Real.pi := div_pos (neg_pos.mpr hl) Real.pi_pos
+    linarith
   let U : Set ℂ := {z | 0 < z.im}
   let Uhi : Set ℂ := {z | A < z.im}
   have hUopen : IsOpen U := isOpen_lt continuous_const Complex.continuous_im
@@ -210,7 +214,7 @@ theorem goldberg_centered_subordination (f : ℂ → ℂ)
   have hW't : Tendsto W' Goldberg1bNome.Iinf (𝓝 0) := by
     refine hVt.congr' ?_
     filter_upwards [hev] with z hz
-    exact (hW'eq z (hApos.trans hz)).trans (hmatch z hz) |>.symm
+    exact ((hW'eq z (hApos.trans hz)).trans (hmatch z hz)).symm
   obtain ⟨ω,hω,hωm,hω0,hωeq⟩ := Goldberg1bNome.periodic_nome_descent W'
     hW'period hW'hol (fun z hz => by rw [hW'eq z hz]; exact hWunit z hz) hW't
   refine ⟨ω,hω,hωm,hω0,?_⟩

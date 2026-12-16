@@ -33,7 +33,7 @@ theorem r80_uniform_principal_lp (p : ℝ≥0∞) (hp : 2<p) (hp' : p≠⊤)
     memLp_of_eLpNormEssSup_ne_top_of_support hp' b.measurable hμfin hsupp
   -- The fixed point with datum `g = b.μ`.
   obtain ⟨h, hLp, haeeq, hbound⟩ :=
-    exists_lp_fixedPoint_beltrami hp hptop b.measurable hμfin hCb hcontr hμLp
+    exists_lp_fixedPoint_beltrami hp hp' b.measurable hμfin hCb hcontr hμLp
   -- The everywhere-defined representative, vanishing pointwise outside the ball.
   set h' : ℂ → ℂ := fun z => b.μ z * beurling h z + b.μ z with hh'_def
   have hh'ae : h' =ᵐ[volume] h := haeeq.symm
@@ -61,7 +61,7 @@ theorem r80_uniform_principal_lp (p : ℝ≥0∞) (hp : 2<p) (hp' : p≠⊤)
           simpa [hB_def, Metric.mem_closedBall, dist_zero_right, not_le] using hζ
         exact lt_of_le_of_lt (le_max_left R 0) hm
     rw [hind]
-    exact (memLp_indicator_iff_restrict hBmeas).2 ((hh'Lp.restrict B).mono_exponent hp2.le)
+    exact (memLp_indicator_iff_restrict hBmeas).2 ((hh'Lp.restrict B).mono_exponent hp.le)
   have hL2h : MemLp h 2 volume := hL2h'.ae_eq hh'ae
   -- The fixed-point equation transfers to `h'`.
   have hSeq : beurling h =ᵐ[volume] beurling h' := beurling_congr_ae hL2h hL2h' haeeq

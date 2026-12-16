@@ -131,8 +131,8 @@ theorem unbounded : ∀ M : ℝ, ∃ f : ℂ → ℂ, Witness f ∧ M < ‖deriv
         intro h
         apply habC
         linear_combination h
-  · rw [hval, Complex.norm_real]
-    simpa [Real.norm_eq_abs, abs_of_pos hpos] using hbound
+  · rw [hval, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hpos]
+    exact hbound
 
 theorem historical_1b_unbounded :
     ∀ M : ℝ, ∃ f : ℂ → ℂ, AdmissibleSimple f ∧ M < ‖deriv f 0‖ := by
@@ -146,7 +146,45 @@ theorem no_finite_upper_bound :
   obtain ⟨f, hf, hlt⟩ := historical_1b_unbounded B
   exact (not_lt_of_ge (hB f hf)) hlt
 
+/-- The remaining multiplicity pattern: one 1-point of order exactly two.
+    Holomorphicity makes the vanishing first and nonvanishing second
+    derivative equivalent to multiplicity two at this interior point. -/
+def AdmissibleDouble (f : ℂ → ℂ) : Prop :=
+  DifferentiableOn ℂ f disk ∧ f 0 = 0 ∧ deriv f 0 ≠ 0 ∧
+  (∀ z ∈ disk, f z = 0 → z = 0) ∧
+  ∃ a : ℂ, a ∈ disk ∧
+    (∀ z ∈ disk, f z = 1 ↔ z = a) ∧
+    deriv f a = 0 ∧ deriv (deriv f) a ≠ 0
+
+/-- Full historical problem 1b: the two multiplicity patterns exhaust
+    a total multiplicity of two. -/
+def Admissible (f : ℂ → ℂ) : Prop :=
+  AdmissibleSimple f ∨ AdmissibleDouble f
+
+theorem full_class_unbounded :
+    ∀ M : ℝ, ∃ f : ℂ → ℂ, Admissible f ∧ M < ‖deriv f 0‖ := by
+  intro M
+  obtain ⟨f, hf, hM⟩ := historical_1b_unbounded M
+  exact ⟨f, Or.inl hf, hM⟩
+
+theorem full_class_no_finite_upper_bound :
+    ¬ ∃ B : ℝ, ∀ f : ℂ → ℂ, Admissible f → ‖deriv f 0‖ ≤ B := by
+  rintro ⟨B, hB⟩
+  obtain ⟨f, hf, hlt⟩ := full_class_unbounded B
+  exact (not_lt_of_ge (hB f hf)) hlt
+
+theorem full_class_no_maximizer :
+    ¬ ∃ f : ℂ → ℂ, Admissible f ∧
+      ∀ g : ℂ → ℂ, Admissible g → ‖deriv g 0‖ ≤ ‖deriv f 0‖ := by
+  rintro ⟨f, _, hf⟩
+  obtain ⟨g, hg, hlt⟩ := full_class_unbounded ‖deriv f 0‖
+  exact (not_lt_of_ge (hf g hg)) hlt
+
 end Goldberg1b
 
 #print axioms Goldberg1b.historical_1b_unbounded
 #print axioms Goldberg1b.no_finite_upper_bound
+
+#print axioms Goldberg1b.full_class_unbounded
+#print axioms Goldberg1b.full_class_no_finite_upper_bound
+#print axioms Goldberg1b.full_class_no_maximizer

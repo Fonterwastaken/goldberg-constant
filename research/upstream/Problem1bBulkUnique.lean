@@ -33,6 +33,7 @@ theorem pseudo_norm_bound (u v : ℂ) (x : ℝ)
   have hh := mul_le_mul_of_nonneg_left htri hx2
   have hi : (a-b)^2≤x^2*(1-a*b)^2 := by
     have hm := congrArg (fun y : ℝ => x^2*y) hID
+    change x^2*D^2=x^2*(A^2+(1-a^2)*(1-b^2)) at hm
     nlinarith only [hh,hsq,hm]
   have hab : 0≤1-a*b := by
     have hmul := mul_le_mul hu hv hb zero_le_one
@@ -127,7 +128,7 @@ theorem unique_bulk_profile (H : ℂ → ℂ)
     have hlow : (1-x^2)/(1+2*b*x+x^2)≤(1-a)/(1+a) := by
       have hden : 0<1+b*x := by positivity
       have hden2 : 0<1+2*b*x+x^2 := by positivity
-      have h := (le_div_iff₀ hden).mp hFx
+      have h : a*(1+b*x)≤x*(b+x) := (le_div_iff₀ hden).mp hFx
       apply (div_le_div_iff₀ hden2 (show 0<1+a by positivity)).mpr
       nlinarith only [h]
     have hray := hlow.trans (hlo.trans (hRay x hx hx1))
@@ -192,6 +193,7 @@ theorem unique_bulk_profile (H : ℂ → ℂ)
       simp only [Complex.normSq_apply,Complex.add_re,Complex.add_im,Complex.one_re,Complex.one_im,
         Complex.mul_re,Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero,zero_add,add_zero]
       have hmul := congrArg (fun y : ℝ => x^2*y) hh
+      change x^2*(v.re^2+v.im^2)=x^2*1 at hmul
       nlinarith only [hmul]
     have h := hRe_identity _ hxU
     rw [hnorm,hnorm2] at h

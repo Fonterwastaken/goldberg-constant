@@ -54,7 +54,7 @@ theorem goldberg_radial_nome (y : ℝ) :
   have he : 2*(Real.pi:ℂ)*Complex.I*((y:ℂ)*Complex.I+1)/2 =
       (-(Real.pi:ℂ)*(y:ℂ))+(Real.pi:ℂ)*Complex.I := by
     ring_nf
-    simp [Complex.I_sq]
+    simp [Complex.I_sq] <;> ring
   have hc : (-(Real.pi:ℂ)*(y:ℂ)) = ((-Real.pi*y:ℝ):ℂ) := by push_cast; ring
   rw [he,hc,Complex.exp_add,Complex.exp_pi_mul_I,mul_neg_one,← Complex.ofReal_exp]
 
@@ -69,7 +69,7 @@ theorem goldberg_radial_log_bounds (y : ℝ) (hy : 0 < y)
   have hInv := goldberg_im_radial_inversion y hy
   have h := goldberg_cusp_log_bounds him (by rwa [hInv]) (by rwa [hInv])
   rw [hInv,goldberg_radial_nome] at h
-  simpa [mul_one_div] using h
+  simpa [div_eq_mul_inv] using h
 
 /-- Epsilon-form of the exact leading radial coefficient, proved for the
     genuine modular function rather than an abstract majorant. -/

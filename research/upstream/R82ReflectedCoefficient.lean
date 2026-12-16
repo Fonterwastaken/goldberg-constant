@@ -77,6 +77,92 @@ theorem r82_reflectCoeff_support (μ : ℂ → ℂ) (a b : ℝ)
     simpa only [inv_inv] using hh
   rw [r82_reflectCoeff,if_neg (not_le_of_gt hz1),h _ (Or.inl hj),map_zero,mul_zero]
 
+/-- The extension is smooth at the seam because the input vanishes
+on a whole annular neighborhood, rather than only on the circle. -/
+theorem r82_reflectCoeff_smooth (μ : ℂ → ℂ) (b : ℝ)
+    (hb : b<1) (hμ : ContDiff ℝ ∞ μ)
+    (hzero : ∀ z,b<‖z‖ → μ z=0) :
+    ContDiff ℝ ∞ (r82_reflectCoeff μ) := by
+  apply contDiff_iff_contDiffAt.mpr
+  intro z
+  rcases lt_trichotomy ‖z‖ 1 with hlt|heq|hgt
+  · have hh : ∀ᶠ w in 𝓝 z,‖w‖<1 :=
+      (isOpen_lt continuous_norm continuous_const).mem_nhds hlt
+    apply hμ.contDiffAt.congr_of_eventuallyEq
+    filter_upwards [hh] with w hw
+    exact if_pos hw.le
+  · have hz : z≠0 := by
+      intro he
+      simp [he] at heq
+    have hc : ContinuousAt r81_J z := (r81_J_real_diff z hz).continuousAt
+    have hj : ‖r81_J z‖=1 := by rw [r81_J_norm,heq,inv_one]
+    have h1 : ∀ᶠ w in 𝓝 z,b<‖w‖ :=
+      (isOpen_lt continuous_const continuous_norm).mem_nhds (by rw [heq]; exact hb)
+    have h2 : ∀ᶠ w in 𝓝 z,b<‖r81_J w‖ :=
+      hc.tendsto ((isOpen_lt continuous_const continuous_norm).mem_nhds
+        (by rw [hj]; exact hb))
+    apply (contDiff_const : ContDiff ℝ ∞ (fun _ : ℂ => (0:ℂ))).contDiffAt.congr_of_eventuallyEq
+    filter_upwards [h1,h2] with w hw hw'
+    unfold r82_reflectCoeff
+    split_ifs
+    · exact hzero w hw
+    · rw [hzero _ hw',map_zero,mul_zero]
+  · have hz : z≠0 := by
+      intro he
+      simp [he] at hgt
+    have hc : conj z≠0 := by simpa using hz
+    have hconj : ContDiff ℝ ∞ (fun w : ℂ => conj w) :=
+      (Complex.conjCLE : ℂ →L[ℝ] ℂ).contDiff
+    have hj : ContDiffAt ℝ ∞ r81_J z := by
+      have hh : ContDiffAt ℝ ∞ (fun w : ℂ => w⁻¹) z := by
+        fun_prop
+      exact hconj.contDiffAt.comp z hh
+    have hratio : ContDiffAt ℝ ∞ (fun w : ℂ => w/conj w) z :=
+      contDiffAt_id.div hconj.contDiffAt hc
+    have hinner : ContDiffAt ℝ ∞ (fun w => μ (r81_J w)) z :=
+      hμ.contDiffAt.comp z hj
+    have houter : ContDiffAt ℝ ∞ (fun w => (w/conj w)^2*conj (μ (r81_J w))) z :=
+      (hratio.pow 2).mul (hconj.contDiffAt.comp z hinner)
+    apply houter.congr_of_eventuallyEq
+    filter_upwards [(isOpen_lt continuous_const continuous_norm).mem_nhds hgt] with w hw
+    exact if_neg (not_le_of_gt hw)
+
+/-- Construct a genuine global BeltramiCoeff with its smoothness,
+compact support, quantitative bound and reflection identity. -/
+theorem r82_actual_reflected_coeff (μ : ℂ → ℂ) (a b δ : ℝ)
+    (ha : 0<a) (hb : b<1) (hδ : δ<1)
+    (hμ : ContDiff ℝ ∞ μ)
+    (hzero : ∀ z,‖z‖<a ∨ b<‖z‖ → μ z=0)
+    (hbound : ∀ z,‖μ z‖≤δ) :
+    ∃ B : BeltramiCoeff,
+      (∀ z,‖z‖≤1 → B.μ z=μ z) ∧
+      ContDiff ℝ ∞ B.μ ∧ HasCompactSupport B.μ ∧
+      (∀ z,max 1 a⁻¹<‖z‖ → B.μ z=0) ∧
+      eLpNormEssSup B.μ volume≤ENNReal.ofReal δ ∧
+      (∀ z,‖B.μ z‖<1) ∧
+      (∀ z≠0,B.μ z=(z/conj z)^2*conj (B.μ (r81_J z))) := by
+  let ν := r82_reflectCoeff μ
+  have hs : ContDiff ℝ ∞ ν :=
+    r82_reflectCoeff_smooth μ b hb hμ (fun z hz => hzero z (Or.inr hz))
+  have hsup := r82_reflectCoeff_support μ a b ha hb hzero
+  have he : eLpNormEssSup ν volume≤ENNReal.ofReal δ :=
+    eLpNormEssSup_le_of_ae_bound (Filter.Eventually.of_forall (r82_reflectCoeff_bound μ δ hbound))
+  let B : BeltramiCoeff := ⟨ν,hs.continuous.measurable,
+    he.trans_lt (by simpa using ENNReal.ofReal_lt_ofReal_iff.mpr ⟨by norm_num,hδ⟩)⟩
+  have hcompact : HasCompactSupport ν := by
+    apply HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall (0:ℂ) (max 1 a⁻¹))
+    intro z hz
+    rw [mem_closedBall,dist_zero_right]
+    by_contra! hbad
+    exact hz (hsup z hbad)
+  refine ⟨B,?_,hs,hcompact,hsup,he,?_,?_⟩
+  · intro z hz
+    exact if_pos hz
+  · intro z
+    exact (r82_reflectCoeff_bound μ δ hbound z).trans_lt hδ
+  · exact r82_reflectCoeff_symm μ (fun z hz => hzero z (Or.inr (by rw [hz]; exact hb)))
+
+
 end
 end NoWanderingDomains
 
@@ -85,3 +171,6 @@ end NoWanderingDomains
 #print axioms NoWanderingDomains.r82_reflectCoeff_symm
 #print axioms NoWanderingDomains.r82_reflectCoeff_bound
 #print axioms NoWanderingDomains.r82_reflectCoeff_support
+
+#print axioms NoWanderingDomains.r82_reflectCoeff_smooth
+#print axioms NoWanderingDomains.r82_actual_reflected_coeff

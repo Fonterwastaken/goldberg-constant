@@ -102,7 +102,10 @@
         "D04",
         "D05"
       ],
-      "acceptance": "Prove original bound <3/5 or explicitly update conditional assembly to use a proved bound <4/5, which suffices against 99/100. No assumed interval table or analytic majorization."
+      "acceptance": "Prove original bound <3/5 or explicitly update conditional assembly to use a proved bound <4/5, which suffices against 99/100. No assumed interval table or analytic majorization.",
+      "alternative_field": "G1ShortInputs.fourier",
+      "alternative_target": "Uniform derivative bound <4/5, sufficient against >99/100",
+      "alternative_status": "R47 conditional assembly source pending CI. No closed gate."
     }
   ],
   "dependencies": [
@@ -472,10 +475,134 @@
         }
       ],
       "decision": "No full G or D gate closed. New six statements pending. Earlier R45 verification is 6/11, not a percent-complete estimate. No release criteria weakened."
+    },
+    {
+      "id": "R47",
+      "date": "2026-12-16",
+      "source_revision": "e90a4b2c6e6872e62b5b6e3f0cae7396a2191c14b2d383c0e1b7fabe72406fb1",
+      "metrics_before": {
+        "core_closed": 0,
+        "core_total": 8,
+        "dependency_closed": 0,
+        "dependency_total": 8,
+        "formal_release_closed": 0,
+        "formal_release_total": 1,
+        "publication_closed": 0,
+        "publication_total": 2
+      },
+      "metrics_after": {
+        "core_closed": 0,
+        "core_total": 8,
+        "dependency_closed": 0,
+        "dependency_total": 8,
+        "formal_release_closed": 0,
+        "formal_release_total": 1,
+        "publication_closed": 0,
+        "publication_total": 2
+      },
+      "dependency_groups_advanced": [
+        "D01",
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07"
+      ],
+      "new_theorem_sources": 15,
+      "new_theorem_sources_verified": 0,
+      "previous_theorems_newly_observed_verified": [
+        "Goldberg.r43_perturbation_has_zero",
+        "Goldberg.r43_critical_exists",
+        "Goldberg.r43_critical_unmarked",
+        "Goldberg.r40_muF_re",
+        "Goldberg.r40_muF_no_poles",
+        "Goldberg.r40_muBarrier_outer",
+        "Goldberg.r40_muBarrier_center"
+      ],
+      "observed_reverified": [
+        "Goldberg.r43_perturbation_has_zero",
+        "Goldberg.r43_quadratic_log_lower",
+        "Goldberg.r43_critical_exists",
+        "Goldberg.r43_simple_mark_deriv",
+        "Goldberg.r43_critical_unmarked",
+        "Goldberg.r40_muF_re",
+        "Goldberg.r40_muF_no_poles",
+        "Goldberg.r40_muF_diff",
+        "Goldberg.r40_muBarrier_outer",
+        "Goldberg.r40_muBarrier_center"
+      ],
+      "notes_on_count": "Seven new registry entries, of which the three R43 critical-point results and barrier center had previously failed or not compiled. The other three barrier results are re-confirmed from logs, not claimed first-ever checks.",
+      "classical_progress": "D06 complete classical compactness argument using standard Montel, Hurwitz, maximum modulus and actual contour identities; not kernel-verified.",
+      "work": [
+        {
+          "id": "R47A",
+          "groups": [
+            "D03",
+            "G08"
+          ],
+          "commit": "bbe71d478473a3dbf6e9e9ba3b96cc72feff7b6eeaaab552ee4b892e7e0b5b9e",
+          "run": 49756250620,
+          "state": "queued",
+          "new_theorems": 6
+        },
+        {
+          "id": "R47B",
+          "groups": [
+            "D05",
+            "D06"
+          ],
+          "commit": "490a619d2ba7e34cef80c69a8cc841a99816c6a5099b853678b6f6c6a4cf6c89",
+          "run": 49756473286,
+          "state": "queued",
+          "new_theorems": 6
+        },
+        {
+          "id": "R47C",
+          "groups": [
+            "D04"
+          ],
+          "commit": "435ee39da40353f9514a4d5a11913f1ca75a5445b393c4085634c9ff88577de2",
+          "run": 49756756834,
+          "state": "queued",
+          "new_theorems": 3
+        },
+        {
+          "id": "R47D",
+          "groups": [
+            "D02",
+            "D04",
+            "D05"
+          ],
+          "commit": "e90a4b2c6e6872e62b5b6e3f0cae7396a2191c14b2d383c0e1b7fabe72406fb1",
+          "runs": [
+            49756999001,
+            49756999022
+          ],
+          "state": "queued",
+          "remaining": "Verify corrected explicit Nat index list map and contour denominator."
+        }
+      ],
+      "local_exact_checks": {
+        "weights": 6,
+        "weights_pass": 6,
+        "scalar_trace_threshold": "PASS (Fraction arithmetic: exp(11/16) Taylor upper <2; (22/7)^2/(11/4)<183/50)"
+      },
+      "observed": [
+        {
+          "run": 49754869208,
+          "result": "Exact arithmetic/hull replay PASS. All five R43CriticalExistence and five R40MuBarrierComplex statements printed only standard axioms. Whole library failed on R45ArraySoundness and R45WindingIntegral."
+        },
+        {
+          "run": 49755101070,
+          "result": "Exact arithmetic PASS. Whole build failed on same dependencies; R46InfinityExclusion was not certified."
+        }
+      ],
+      "decision": "No full G or D gate closed. D07 generic existence lemma is checked but application still depends on D04/D05. D01 center checked but conformal witness missing. No release criteria weakened."
     }
   ],
-  "latest_iteration": "R46",
-  "latest_source_revision": "116b5f506409f16ac1fa858655b7690aba0ad03be6caf072bba141c6dcdb4bb8",
+  "latest_iteration": "R47",
+  "latest_source_revision": "e90a4b2c6e6872e62b5b6e3f0cae7396a2191c14b2d383c0e1b7fabe72406fb1",
   "readiness_snapshots": [
     {
       "id": "R46-readiness",

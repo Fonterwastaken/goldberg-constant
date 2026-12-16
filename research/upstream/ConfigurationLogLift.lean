@@ -40,8 +40,8 @@ theorem r52_log_lift_of_factorization
     have hJd (a : ℂ) (ha : a∈s) :
         DifferentiableOn ℂ (fun w : ℂ => J (a/Complex.exp w)) (goldberg_logStrip r) := by
       apply hJ.comp
-      · exact differentiableOn_const.div Complex.differentiable_exp.differentiableOn
-          (fun w _ => Complex.exp_ne_zero w)
+      · have haD : DifferentiableOn ℂ (fun _ : ℂ => a) (goldberg_logStrip r) := differentiableOn_const a
+        exact haD.div Complex.differentiable_exp.differentiableOn (fun w _ => Complex.exp_ne_zero w)
       · intro w hw
         have hn := goldberg_exp_in_annulus hr hw
         have hratio : ‖a/Complex.exp w‖<1 := by

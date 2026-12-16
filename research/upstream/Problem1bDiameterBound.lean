@@ -128,8 +128,8 @@ theorem goldberg_diameter_log_bound (C c x s : ℝ)
     rw [norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hm,
       Complex.norm_real,Real.norm_eq_abs,abs_of_pos hk] at hupper
     have hlower := norm_sub_norm_le (m:ℂ) (-((k:ℂ)*realDiskAut t z))
-    rw [norm_neg,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hk,
-      Complex.norm_real,Real.norm_eq_abs,abs_of_pos hm,sub_neg_eq_add] at hlower
+    simp only [norm_neg,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hk,
+      abs_of_pos hm,sub_neg_eq_add] at hlower
     have hn : ‖A z‖=‖(m:ℂ)+(k:ℂ)*realDiskAut t z‖ := by
       dsimp [A]; rw [norm_mul,hu,one_mul]
     rw [mem_ball_zero_iff,hn]
@@ -146,7 +146,7 @@ theorem goldberg_diameter_log_bound (C c x s : ℝ)
     have hkC : (k:ℂ)≠0 := by exact_mod_cast hk.ne'
     have hktC : (k:ℂ)*(t:ℂ)=(s:ℂ)-(m:ℂ) := by exact_mod_cast hkt
     apply mul_left_cancel₀ hkC
-    linear_combination hh+hktC
+    linear_combination hh-hktC
   have hAw : A (w:ℂ)=u*(x:ℂ) := by
     have hdw : 1+t*w≠0 := by
       intro he
@@ -156,7 +156,8 @@ theorem goldberg_diameter_log_bound (C c x s : ℝ)
     have hcoord : (w+t)/(1+t*w)=v := by
       apply (div_eq_iff hdw).mpr
       dsimp [w]
-      field_simp [hden.ne'] <;> ring
+      have hden' : 1-v*t ≠ 0 := by simpa [mul_comm] using hden.ne'
+      field_simp [hden.ne',hden'] <;> ring
     have hcoordC : realDiskAut t (w:ℂ)=(v:ℂ) := by
       unfold realDiskAut
       exact_mod_cast hcoord
@@ -187,15 +188,18 @@ theorem goldberg_diameter_log_bound (C c x s : ℝ)
     have hxcEq : x-c=k*(1+v) := by nlinarith [hkv,hmkc]
     have hscEq : s-c=k*(1+t) := by nlinarith [hkt,hmkc]
     have h1xEq : 1-x=k*(1-v) := by nlinarith [hkv,hmk1]
-    rw [hδeq,hxcEq,hscEq,h1xEq]
-    dsimp [w]
-    field_simp [hden.ne',hk.ne',htm,hvp] <;> ring
+    have hweq : 1+w=(1-t)*(1+v)/(1-t*v) := by
+      dsimp [w]
+      have hden' : 1-v*t ≠ 0 := by simpa [mul_comm] using hden.ne'
+      field_simp [hden.ne',hden'] <;> ring
+    rw [hδeq,hxcEq,hscEq,h1xEq,hweq]
+    have hden' : 1-v*t ≠ 0 := by simpa [mul_comm] using hden.ne'
+    have htm' : 1-t ≠ 0 := by linarith
+    field_simp [hden.ne',hden',hk.ne',htm',hvp] <;> ring
   have hmul := mul_le_mul_of_nonneg_left hb hδ.le
   have heq : (1-s)*(Real.pi^2/(1- -w)+C)=
       Real.pi^2*((s-c)*(1-x)/(x-c)+(1-s))/2+(1-s)*C := by
     rw [show (1:ℝ)- -w=1+w by ring]
-    have h := congrArg (fun y : ℝ => Real.pi^2*y) hfactor
-    dsimp at h
     calc
       (1-s)*(Real.pi^2/(1+w)+C) = Real.pi^2*((1-s)/(1+w))+(1-s)*C := by ring
       _ = _ := by rw [hfactor]; ring

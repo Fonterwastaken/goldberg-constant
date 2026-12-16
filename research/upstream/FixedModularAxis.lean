@@ -65,8 +65,8 @@ theorem r64_axis_reflect (c a L : ℝ) (w : ℂ)
       Complex.exp_neg]
     rw [mul_inv_rev₀]
     have hi : (-Complex.I)⁻¹=Complex.I := by
-      apply (inv_eq_iff_eq_mul₀ (neg_ne_zero.mpr Complex.I_ne_zero)).2
-      rw [mul_neg,← pow_two,Complex.I_sq,neg_neg]
+      field_simp [Complex.I_ne_zero] <;>
+        simp [mul_neg,neg_mul,← pow_two,Complex.I_sq]
     rw [hi]
     ring
   change (c:ℂ)+(a:ℂ)*(r64_axisT L (-conj w)-1)/
@@ -189,8 +189,8 @@ theorem r64_T31_deck (w : ℂ) (hw : |w.im|<r64_H31) :
   have ha : 0<Real.sqrt (6:ℝ) := Real.sqrt_pos.2 (by norm_num)
   have hs : (Real.sqrt (6:ℝ))^2=6 := Real.sq_sqrt (by norm_num)
   have hs24 : Real.sqrt (24:ℝ)=2*Real.sqrt 6 := by
-    have hh := Real.sq_sqrt (show (0:ℝ)≤24 by norm_num)
-    nlinarith [Real.sqrt_nonneg (24:ℝ)]
+    rw [show (24:ℝ)=4*6 by norm_num,Real.sqrt_mul (by norm_num)]
+    norm_num
   have he : Real.exp r64_L31=(5+2*Real.sqrt 6)^2 := by
     unfold r64_L31
     rw [two_mul,Real.exp_add,Real.exp_log (by positivity),hs24]
@@ -213,7 +213,7 @@ theorem r64_T31_log :
         Complex.exp (g z+(k:ℂ)*(2*(Real.pi:ℂ)*Complex.I)*z)=modularLambdaH (r64_T31 z)) ∧
       (∀ z∈goldberg_horizStrip r64_H31,
         (g z).re=Real.log ‖modularLambdaH (r64_T31 z)‖+2*Real.pi*(k:ℝ)*z.im) := by
-  have hH : 0<r64_H31 := div_pos Real.pi_pos (by positivity [r64_L31_pos])
+  have hH : 0<r64_H31 := div_pos Real.pi_pos (mul_pos (by norm_num) r64_L31_pos)
   have ha : 0<Real.sqrt (6:ℝ) := Real.sqrt_pos.2 (by norm_num)
   have hstrip (z : ℂ) (hz : z∈goldberg_horizStrip r64_H31) : |z.im|<r64_H31 :=
     abs_lt.mpr hz

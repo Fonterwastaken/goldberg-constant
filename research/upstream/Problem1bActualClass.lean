@@ -33,7 +33,6 @@ theorem order_two_deriv_zero {f : ℂ → ℂ} {a v : ℂ}
   obtain ⟨g,hg,_,hlocal⟩ := h
   have heq : f =ᶠ[𝓝 a] fun z => v+(z-a)^2*g z := by
     filter_upwards [hlocal] with z hz
-    simp only [smul_eq_mul] at hz
     linear_combination hz
   have hD : HasDerivAt (fun z : ℂ => v+(z-a)^2*g z) 0 a := by
     have hh := (((hasDerivAt_id a).sub_const a).pow 2).mul hg.differentiableAt.hasDerivAt
@@ -205,7 +204,7 @@ theorem simple_zero_factorization (f : ℂ → ℂ) (hf : Admissible f) :
     simpa only [sub_zero, pow_one, smul_eq_mul] using h
   have hder : deriv f 0 = g 0 := by
     have hh : HasDerivAt (fun z : ℂ => z*g z) (g 0) 0 := by
-      simpa [id] using ((hasDerivAt_id (0 : ℂ)).mul hg.differentiableAt.hasDerivAt)
+      simpa [id, Pi.mul_def] using ((hasDerivAt_id (0 : ℂ)).mul hg.differentiableAt.hasDerivAt)
     exact (hh.congr_of_eventuallyEq hfac).deriv
   have heq : factor f =ᶠ[𝓝 (0 : ℂ)] g := by
     filter_upwards [hfac] with z h

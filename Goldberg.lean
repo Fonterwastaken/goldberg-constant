@@ -34,3 +34,6 @@ import Goldberg.R36FourierAlias
 import Goldberg.R36StationaryInterior
 import Goldberg.R37Barycenter
 import Goldberg.R37MuScalar
+import Goldberg.R38Variation
+import Goldberg.R38Interval
+import Goldberg.R38CutoffWitness

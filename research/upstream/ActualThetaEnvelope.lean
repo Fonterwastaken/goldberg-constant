@@ -33,7 +33,7 @@ theorem r51_fd_q (τ : ℂ) (hτ : 0<τ.im)
     refine lt_of_lt_of_le ?_ (Real.sum_le_exp_of_nonneg (by norm_num) 9)
     norm_num [Finset.sum_range_succ,Nat.factorial]
   have he' := he.trans (Real.exp_lt_exp.mpr hprod)
-  rw [r51_q_norm,Real.exp_neg,← one_div]
+  rw [r51_q_norm,neg_mul,Real.exp_neg,← one_div]
   exact (div_le_div_iff₀ (Real.exp_pos _) (by norm_num)).2 (by simpa using he'.le)
 
 /-- Identify the two normalized theta series across the toolchains.
@@ -61,14 +61,13 @@ theorem r51_actual_lambda_small_q (τ : ℂ) (hτ : 0<τ.im)
     8*‖goldbergQ τ‖≤‖modularLambdaH τ‖ ∧
     ‖modularLambdaH τ‖≤32*‖goldbergQ τ‖ ∧
     (1/4:ℝ)≤‖1-modularLambdaH τ‖ ∧ ‖1-modularLambdaH τ‖≤4 := by
-  rw [goldberg_lambda_paired τ hτ,r51_S2_eq τ hq,r51_S3_eq τ]
-  -- Restore the complementary expression, which uses theta4 rather
-  -- than subtraction of two rounded intervals.
+  have hl := goldberg_lambda_paired τ hτ
+  rw [r51_S2_eq τ hq,r51_S3_eq τ] at hl
   have hc := goldberg_lambda_complement_paired τ hτ
-  rw [goldberg_lambda_paired τ hτ,r51_S2_eq τ hq,r51_S3_eq τ,
-    r51_S3_eq (τ+1),goldberg_q_shift τ,r51_S3_eq τ] at hc
-  rw [hc]
-  exact r49_theta_quotient_boxes (goldbergQ τ) hq
+  rw [r51_S3_eq (τ+1),goldberg_q_shift τ,r51_S3_eq τ] at hc
+  obtain ⟨h1,h2,h3,h4⟩ := r49_theta_quotient_boxes (goldbergQ τ) hq
+  exact ⟨by rw [hl]; exact h1,by rw [hl]; exact h2,
+    by rw [hc]; exact h3,by rw [hc]; exact h4⟩
 
 /-- Every actual modular orbit value is in the symmetric norm box. -/
 theorem r51_orbit_norm (τ : ℂ) (hτ : 0<τ.im)
@@ -85,11 +84,13 @@ theorem r51_orbit_norm (τ : ℂ) (hτ : 0<τ.im)
   change z∈goldbergOrbit a at hz
   simp only [goldbergOrbit,Set.mem_insert_iff,Set.mem_singleton_iff] at hz
   have hn : ‖a-1‖=‖1-a‖ := by rw [← norm_neg]; congr 1; ring
-  rcases hz with rfl|rfl|rfl|rfl|rfl|rfl <;>
-    simp [norm_div,hn,one_div,Finset.mem_insert,Finset.mem_singleton]
-  -- v/u is the inverse of u/v.
-  right; right; right; right; right
-  rw [inv_div]
+  rcases hz with rfl|rfl|rfl|rfl|rfl|rfl
+  · simp
+  · simp
+  · simp [norm_div,one_div]
+  · simp [norm_div,one_div]
+  · simp [norm_div,hn]
+  · simp [norm_div,hn,inv_div]
 
 /-- Exact imaginary-part action, derived from the determinant. -/
 theorem r51_action_height (g : SL(2,ℤ)) (τ : UpperHalfPlane) :
@@ -106,29 +107,43 @@ theorem r51_action_height (g : SL(2,ℤ)) (τ : UpperHalfPlane) :
   have he : ((g • τ : UpperHalfPlane):ℂ) =
       ((a:ℂ)*(τ:ℂ)+(b:ℂ))/((c:ℂ)*(τ:ℂ)+(d:ℂ)) := by
     rw [UpperHalfPlane.coe_specialLinearGroup_apply]
-    simp [a,b,c,d,algebraMap_int_eq]
+    simp only [algebraMap_int_eq,eq_intCast]
+    rfl
+  have hnum :
+      ((a:ℂ)*(τ:ℂ)+(b:ℂ)).im*((c:ℂ)*(τ:ℂ)+(d:ℂ)).re -
+      ((a:ℂ)*(τ:ℂ)+(b:ℂ)).re*((c:ℂ)*(τ:ℂ)+(d:ℂ)).im = (τ:ℂ).im := by
+    simp only [Complex.add_im,Complex.add_re,Complex.mul_im,Complex.mul_re,
+      Complex.intCast_re,Complex.intCast_im,zero_mul,add_zero]
+    linear_combination (τ:ℂ).im*hdetR
+  have hden : Complex.normSq ((c:ℂ)*(τ:ℂ)+(d:ℂ)) =
+      ((c:ℝ)*(τ:ℂ).re+d)^2+((c:ℝ)*(τ:ℂ).im)^2 := by
+    rw [Complex.normSq_apply]
+    simp [Complex.mul_re,Complex.mul_im,Complex.add_re,Complex.add_im,
+      Complex.intCast_re,Complex.intCast_im]
+    ring
   have him : ((g • τ : UpperHalfPlane):ℂ).im =
       (τ:ℂ).im / (((c:ℝ)*(τ:ℂ).re+d)^2+((c:ℝ)*(τ:ℂ).im)^2) := by
-    rw [he,Complex.div_im,← sub_div,Complex.normSq_apply]
-    simp only [Complex.add_im,Complex.add_re,Complex.mul_im,Complex.mul_re,
-      Complex.intCast_re,Complex.intCast_im,zero_mul,add_zero,sub_zero]
-    congr 1 <;> try ring
-    linear_combination (τ:ℂ).im*hdetR
+    rw [he,Complex.div_im,← sub_div,hnum,hden]
   rw [him]
   apply r49_mobius_height _ _ _ _ τ.2
   by_cases hc : c=0
   · left
     have hd : d=1 ∨ d= -1 := by
       have hh : a*d=1 := by simpa [hc] using hdet
-      exact Int.mul_eq_one_iff_eq_one_or_neg_one.mp hh |>.imp And.right And.right
+      have hdvd : d ∣ (1:ℤ) := ⟨a,by simpa [mul_comm] using hh.symm⟩
+      exact Int.dvd_one.mp hdvd
     constructor
     · exact_mod_cast hc
     · rcases hd with hd|hd <;> simp [hd]
   · right
     have hci : 1≤c^2 := by
-      have h := sq_nonneg (c-1)
-      have h' := sq_nonneg (c+1)
-      rcases lt_or_gt_of_ne hc with h0|h0 <;> nlinarith
+      rcases lt_or_gt_of_ne hc with h0|h0
+      · have h1 : c≤ -1 := by omega
+        have h2 := mul_le_mul_of_nonneg_left (show 1≤ -c by omega) (show 0≤ -c by omega)
+        nlinarith
+      · have h1 : 1≤c := by omega
+        have h2 := mul_le_mul_of_nonneg_left h1 (show 0≤c by omega)
+        nlinarith
     exact_mod_cast hci
 
 /-- Global pointwise envelope of the actual modular function.

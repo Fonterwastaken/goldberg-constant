@@ -48,10 +48,9 @@ theorem goldberg_phase_strip_bound (κ : ℝ) (hκ : 0 < κ) :
   · have hh := goldberg_height_distortion γ τ
     have hd : d≠0 := by
       intro hd
-      have hh := γ.det_coe
       change γ 1 0=0 at hc
       change γ 1 1=0 at hd
-      simp [Matrix.det_fin_two,hc,hd] at hh
+      exact zero_ne_one (by simpa only [Matrix.det_fin_two,hc,hd,mul_zero,sub_zero] using γ.det_coe)
     have hd2 : (1:ℝ)≤(d:ℝ)^2 := by
       exact_mod_cast (one_le_sq_iff_one_le_abs _).mpr (Int.one_le_abs hd)
     apply htarget
@@ -95,7 +94,8 @@ theorem goldberg_phase_strip_bound (κ : ℝ) (hκ : 0 < κ) :
       rw [hval]
       simp only [Complex.div_im,Complex.neg_re,Complex.one_re,Complex.neg_im,Complex.one_im,
         neg_zero,zero_mul,neg_one_mul,zero_sub,neg_neg,Complex.normSq_apply]
-      rfl
+      dsimp [x,y]
+      ring
     have hyS : 1≤(-1/(τ:ℂ)).im := (le_max_left _ _).trans (hYlarge.trans_eq hS.symm)
     have hlog : Real.log 512≤Real.pi*(-1/(τ:ℂ)).im := by
       have hh : Real.log 512/Real.pi ≤ (-1/(τ:ℂ)).im :=

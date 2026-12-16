@@ -19,6 +19,8 @@ theorem r16_critical_product (H : ℂ → ℂ) (a b d : ℂ)
   have hb : HasDerivAt (fun z : ℂ => z-b) 1 d :=
     (hasDerivAt_id d).sub_const b
   have h := ((ha.mul hb).mul hH.hasDerivAt).deriv
+  change deriv (fun z : ℂ => (z-a)*(z-b)*H z) d =
+    (1*(d-b)+(d-a)*1)*H d+((d-a)*(d-b))*deriv H d at h
   rw [hc] at h
   calc
     _ = (1*(d-b)+(d-a)*1)*H d + ((d-a)*(d-b))*deriv H d := by ring

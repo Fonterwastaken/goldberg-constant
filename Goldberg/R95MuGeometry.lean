@@ -69,9 +69,10 @@ theorem r95_left_circle_identity (z : ℂ) :
   have he : (Real.sqrt 2+1)*(3-2*Real.sqrt 2)=Real.sqrt 2-1 := by nlinarith only [hs]
   calc
     _ = (Real.sqrt 2+1)*‖z‖^2+2*z.re*Real.sqrt 2+(Real.sqrt 2-1) := by ring
-    _ = _ := by
-      rw [← hc,← he]
-      ring
+    _ = (Real.sqrt 2+1)*‖z‖^2+
+        2*z.re*((Real.sqrt 2+1)*(2-Real.sqrt 2))+
+        (Real.sqrt 2+1)*(3-2*Real.sqrt 2) := by rw [hc,he]
+    _ = _ := by rw [hd]; ring
 
 theorem r95_left_inside (z : ℂ) (hz : ‖z‖<1)
     (hleft : Real.sqrt 2-1<‖z+((2-Real.sqrt 2:ℝ):ℂ)‖) :
@@ -116,8 +117,8 @@ theorem r95_reciprocal_coordinates (z : ℂ) (h1 : z≠1) (hm : z≠-1) :
   have hsC : (Real.sqrt 2:ℂ)^2=2 := by exact_mod_cast hs
   unfold r95_v r95_u r89_dual
   rw [sub_neg_eq_add,add_neg_eq_sub]
-  field_simp [hplus,hminus,hs0]
-  linear_combination hsC*(1+z)
+  rw [← hsC]
+  field_simp [hplus,hminus,hs0] <;> ring
 
 theorem r95_outer_coordinate (z : ℂ) (hz : ‖z‖=1) (hm : z≠-1) :
     (r95_u z).re=0 := by rw [r95_u_re z hm,hz]; norm_num

@@ -66,7 +66,10 @@ theorem r64_axis_reflect (c a L : ℝ) (w : ℂ)
     dsimp [t,r64_axisT]
     have harg : (L:ℂ)*(-conj w) = -conj ((L:ℂ)*w) := by
       simp [map_mul] <;> ring
-    rw [harg,Complex.exp_neg,map_mul,Complex.conj_I,← Complex.exp_conj]
+    have hconj : conj (Complex.I * Complex.exp ((L:ℂ)*w)) =
+        -Complex.I * Complex.exp (conj ((L:ℂ)*w)) := by
+      rw [map_mul,Complex.conj_I,← Complex.exp_conj]
+    rw [harg,Complex.exp_neg,hconj]
     have hne := Complex.exp_ne_zero (conj ((L:ℂ)*w))
     calc
       _ = -(Complex.I*Complex.I)*((Complex.exp (conj ((L:ℂ)*w)))⁻¹ *
@@ -217,7 +220,7 @@ theorem r64_T31_deck (w : ℂ) (hw : |w.im|<r64_H31) :
   have hs : (Real.sqrt (6:ℝ))^2=6 := Real.sq_sqrt (by norm_num)
   have hs24 : Real.sqrt (24:ℝ)=2*Real.sqrt 6 := by
     rw [show (24:ℝ)=4*6 by norm_num,Real.sqrt_mul (by norm_num)]
-    rw [show Real.sqrt (4:ℝ)=2 by simpa using Real.sqrt_sq (show (0:ℝ)≤2 by norm_num)]
+    rw [← show (2:ℝ)^2=4 by norm_num,Real.sqrt_sq (by norm_num : (0:ℝ)≤2)]
   have he : Real.exp r64_L31=(5+2*Real.sqrt 6)^2 := by
     unfold r64_L31
     rw [two_mul,Real.exp_add,Real.exp_log (by positivity),hs24]
@@ -302,7 +305,7 @@ theorem r66_T21_deck (w : ℂ) (hw : |w.im|<r66_H21) :
   have hs : (Real.sqrt (2:ℝ))^2=2 := Real.sq_sqrt (by norm_num)
   have hs8 : Real.sqrt (8:ℝ)=2*Real.sqrt 2 := by
     rw [show (8:ℝ)=4*2 by norm_num,Real.sqrt_mul (by norm_num)]
-    rw [show Real.sqrt (4:ℝ)=2 by simpa using Real.sqrt_sq (show (0:ℝ)≤2 by norm_num)]
+    rw [← show (2:ℝ)^2=4 by norm_num,Real.sqrt_sq (by norm_num : (0:ℝ)≤2)]
   have he : Real.exp r66_L21=(3+2*Real.sqrt 2)^2 := by
     unfold r66_L21
     rw [two_mul,Real.exp_add,Real.exp_log (by positivity),hs8]
@@ -320,17 +323,21 @@ theorem r66_T32_deck (w : ℂ) (hw : |w.im|<r64_H31) :
   have hs : (Real.sqrt (3/2:ℝ))^2=3/2 := Real.sq_sqrt (by norm_num)
   have hs24 : Real.sqrt (24:ℝ)=4*Real.sqrt (3/2) := by
     rw [show (24:ℝ)=16*(3/2) by norm_num,Real.sqrt_mul (by norm_num)]
-    rw [show Real.sqrt (16:ℝ)=4 by simpa using Real.sqrt_sq (show (0:ℝ)≤4 by norm_num)]
+    rw [← show (4:ℝ)^2=16 by norm_num,Real.sqrt_sq (by norm_num : (0:ℝ)≤4)]
   have he : Real.exp r64_L31=(5+4*Real.sqrt (3/2))^2 := by
     unfold r64_L31
     rw [two_mul,Real.exp_add,Real.exp_log (by positivity),hs24]
     ring
   have h := r64_axis_deck 2 (Real.sqrt (3/2)) r64_L31 5 4 w
     ha r64_L31_pos (by norm_num) (by nlinarith only [hs]) he hw
-  have hsc : ((Real.sqrt (3/2:ℝ):ℝ):ℂ)^2=3/2 := by exact_mod_cast hs
-  change r66_T32 (w+1)=_ at h
-  norm_num [hsc] at h
-  convert h using 1 <;> unfold r66_T32 <;> ring
+  have hsc : ((Real.sqrt (3/2:ℝ):ℝ):ℂ)^2=3/2 := by
+    rw [← Complex.ofReal_pow,hs]
+    norm_num
+  change r66_T32 (w+1) =
+    ((5+4*(2:ℂ))*r66_T32 w-4*((2:ℂ)^2-((Real.sqrt (3/2:ℝ):ℝ):ℂ)^2))/
+    (4*r66_T32 w+5-4*2) at h
+  rw [hsc] at h
+  convert h using 1 <;> ring
 
 theorem r66_T21_log :
     ∃ k : ℤ, ∃ g : ℂ → ℂ,

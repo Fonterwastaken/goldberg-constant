@@ -176,3 +176,19 @@ The final release gate remains unchanged and CLOSED. In particular:
 - Run 49786664515 was in progress on the older revision 07184d1624e92c3613a648937bc77c43f9cb939a717fec7d44a5d740cdfb7e23. Latest workflow trigger 88204b48f1808348a7984312334b9e0e2526eabd831e465313e0f9ccfab7bd4d includes both latest fixes. The full sharp, order-equivalence, and rigidity audit is not marked successful.
 
 Release gate CLOSED. The leading-constant theorem still requires a successful end-to-end kernel check. The full inner, bulk, boundary and critical rigidity statements remain to be formalized; the original series/modular equality is not established in Lean. No independent review, priority claim, external correspondence or announcement was made.
+
+
+## G15: both unconditional sharp bounds are kernel-certified
+
+Run 49790316117, exact revision 151eeba719f00a539b46980af5eee378d4542adb3644ab1eaaa4d38d04ed59fb, successfully compiled the common-toolchain actual counted class, global modular and Schottky estimates, diameter geometry, full sharp upper estimate, lower profile and geometry, and the complete lower-family membership module. In particular these four declarations printed exactly [propext, Classical.choice, Quot.sound]:
+
+- Goldberg1bPortable.upper_actual
+- Goldberg1bPortable.supremum_upper_actual
+- Goldberg1bLower.lower_eventually_admissible
+- Goldberg1bPortable.lower_actual
+
+The last declaration compiled in the otherwise failing Problem1bSharpFinal file. The sole reported error in sharp_final was the use of M r versus sSup (Values r) in the final linarith call. The actual lower bound and upper bound already have standard dependencies. Fixed by explicitly changing the multiplied log inequality to M r in e6920fd71225782cb4e1c209e00a12c9c30af5b13ec35e7b09b3f0df28b2692c. This specific final declaration still awaits kernel confirmation. RigidityCore had ambiguous Filter.tendsto_atTop names; patched all affected modules.
+
+New bulk proof modules: Problem1bBulkUnique (finite-test uniqueness via Schwarz–Pick), Problem1bBulkInputs (actual logarithmic factors and ray envelope), Problem1bBulkConvergence (Montel plus uniqueness of all subsequential limits). These are proof scripts, not verified declarations yet. PROBLEM_1B_REMAINING_EXACT.md gives the exact remaining mathematical argument including the moving-point Schwarz–Pick estimate, critical-point assembly, and the Jacobi theta ratio to series bridge. The latter still requires a genuine formal proof or an explicitly equivalent formulation of the release contract, not a silent substitution.
+
+New full workflow trigger: 86de292d0580184c2d42431b8ee2c504ba65033cad348c8e327ea33400ab4904. The original full release gate remains CLOSED until the three exact final declarations and dependencies compile. No external submission, independent review or novelty determination made.

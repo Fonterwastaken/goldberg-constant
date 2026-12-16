@@ -39,6 +39,7 @@ jobs:
           cp research/upstream/FoundationsAudit.lean /tmp/nwd/FoundationsAudit.lean
           cp research/upstream/AnnulusLift.lean /tmp/nwd/AnnulusLift.lean
           cp research/upstream/StripWidth.lean /tmp/nwd/StripWidth.lean
+          cp research/upstream/FourierHeight.lean /tmp/nwd/FourierHeight.lean
           mkdir -p /tmp/nwd/Goldberg
           cp Goldberg/Model.lean /tmp/nwd/Goldberg/Model.lean
           cp research/upstream/ConfigurationLift.lean /tmp/nwd/ConfigurationLift.lean
@@ -67,7 +68,8 @@ jobs:
           set -o pipefail
           lake env lean FoundationsAudit.lean | tee /tmp/foundations-audit.txt
           lake env lean -o AnnulusLift.olean AnnulusLift.lean | tee -a /tmp/foundations-audit.txt
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean StripWidth.lean | tee -a /tmp/foundations-audit.txt
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o StripWidth.olean StripWidth.lean | tee -a /tmp/foundations-audit.txt
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean FourierHeight.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/Model.olean Goldberg/Model.lean
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ConfigurationLift.olean ConfigurationLift.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o PoissonBridge.olean PoissonBridge.lean | tee -a /tmp/foundations-audit.txt
@@ -78,8 +80,8 @@ jobs:
           import re
           s=open('/tmp/foundations-audit.txt').read()
           rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
-          assert len(rows)==26,rows
+          assert len(rows)==27,rows
           for row in rows:
               assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
-          print('PASS: eight upstream statements and eighteen Goldberg analytic bridge statements checked')
+          print('PASS: eight upstream statements and nineteen Goldberg analytic bridge statements checked')
           PY

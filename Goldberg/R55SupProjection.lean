@@ -63,3 +63,37 @@ end Goldberg
 #print axioms Goldberg.R55.sup_jensen_gap
 #print axioms Goldberg.R55.sup_projection
 #print axioms Goldberg.R55.sup_exclude_scalar
+
+namespace Goldberg
+namespace R55
+noncomputable section
+
+/-- Rational bound for the unweighted nonnegative-frequency Bessel
+projection. Actual Fourier-Bessel application remains separate. -/
+theorem r55s_bessel_projection_square :
+    (1-(R51.R:ℝ)^2)*(507/500:ℝ)^2 > 1 := by
+  norm_num [R51.R]
+
+/-- The sharper negative moment bound uses 1/j ≤ 1/2 for j≥2.
+This scalar inequality is conditional on the actual projection. -/
+theorem r55s_jensen_gap (x A w p : ℝ)
+    (hA : A ≤ -17/10) (hw : w≤R51.W) (hp : p≤R51.P)
+    (hx : x ≤ A+6*Real.pi*R51.E+(507/500)*w+p+
+      3*R51.U*R51.R*(507/500)+3*(R51.r+R51.r^2/(2*(1-R51.r)))) :
+    x < 265/100 := by
+  have hpi : Real.pi < (22/7:ℝ) := by linarith only [Real.pi_lt_d4]
+  have hE : 0≤6*R51.E := by norm_num [R51.E]
+  have hpi' := mul_le_mul_of_nonneg_right hpi.le hE
+  have hw' : w≤14/5 := hw.trans R51.W_lt.le
+  have hp' : p≤17/50 := hp.trans R51.P_lt.le
+  have hcap : -(17/10:ℝ)+6*(22/7:ℝ)*R51.E+(507/500)*(14/5)+17/50+
+      3*R51.U*R51.R*(507/500)+3*(R51.r+R51.r^2/(2*(1-R51.r)))<265/100 := by
+    norm_num [R51.E,R51.R,R51.U,R51.r]
+  linarith only [hA,hw',hp',hx,hpi',hcap]
+
+end
+end R55
+end Goldberg
+
+#print axioms Goldberg.R55.r55s_bessel_projection_square
+#print axioms Goldberg.R55.r55s_jensen_gap

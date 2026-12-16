@@ -177,6 +177,76 @@ theorem rigidity_endpoint (p c : ℝ) (hp : 0 ≤ p) (hp1 : p ≤ 1)
   have hh := (div_le_iff₀ hden).mp hbound
   linarith
 
+section SeriesLimit
+open Filter
+open scoped Topology
+
+/-- The actual radial majorant has the sharp leading coefficient.
+    This does not assume the identification with the modular function. -/
+theorem radial_majorant_limit :
+    Tendsto (fun h : ℝ => h * radialMajorant h) (𝓝[>] 0) (𝓝 (Real.pi^2)) := by
+  let k : ℕ → ℝ := fun n => ((2*n+1 : ℕ) : ℝ)
+  let a : ℝ → ℕ → ℝ := fun h n => h * (8 / (k n * Real.sinh (k n * h)))
+  let b : ℕ → ℝ := fun n => 8 * (1/(k n)^2)
+  have hk (n : ℕ) : 0 < k n := by dsimp [k]; positivity
+  have hb : HasSum b (8*(Real.pi^2/8)) := odd_basel.mul_left 8
+  have hbval : HasSum b (Real.pi^2) := by
+    convert hb using 1 <;> ring
+  have hlim (n : ℕ) : Tendsto (fun h : ℝ => a h n) (𝓝[>] 0) (𝓝 (b n)) := by
+    have hder : HasDerivAt (fun h : ℝ => Real.sinh (k n * h)) (k n) 0 := by
+      convert (Real.hasDerivAt_sinh (k n * 0)).comp 0
+        ((hasDerivAt_id (0 : ℝ)).const_mul (k n)) using 1 <;> simp [Function.comp_def, id]
+    have hs : Tendsto (fun h : ℝ => h⁻¹ * Real.sinh (k n*h)) (𝓝[>] 0) (𝓝 (k n)) := by
+      simpa only [zero_add, mul_zero, Real.sinh_zero, sub_zero, smul_eq_mul] using
+        hder.tendsto_slope_zero_right
+    have hden := hs.const_mul (k n)
+    have hden0 : k n * k n ≠ 0 := mul_ne_zero (hk n).ne' (hk n).ne'
+    have hquot := tendsto_const_nhds.div hden hden0
+    have hquot' : Tendsto (fun h : ℝ => 8/(k n*(h⁻¹*Real.sinh (k n*h)))) (𝓝[>] 0)
+        (𝓝 (8/(k n*k n))) := hquot
+    have heq : ∀ᶠ h : ℝ in 𝓝[>] 0,
+        8/(k n*(h⁻¹*Real.sinh (k n*h))) = a h n := by
+      filter_upwards [self_mem_nhdsWithin] with h hh
+      have hh' : 0 < h := hh
+      have hsh : 0 < Real.sinh (k n*h) :=
+        Real.sinh_pos_iff.mpr (mul_pos (hk n) hh')
+      dsimp [a]
+      field_simp [hh'.ne', (hk n).ne', hsh.ne']
+    have hv : 8/(k n*k n) = b n := by dsimp [b]; ring
+    rw [← hv]
+    exact hquot'.congr' heq
+  have hbound : ∀ᶠ h : ℝ in 𝓝[>] 0, ∀ n : ℕ, ‖a h n‖ ≤ b n := by
+    filter_upwards [self_mem_nhdsWithin] with h hh
+    have hh' : 0 < h := hh
+    intro n
+    have hsh : 0 < Real.sinh (k n*h) := Real.sinh_pos_iff.mpr (mul_pos (hk n) hh')
+    have ha : 0 ≤ a h n := by dsimp [a]; positivity
+    rw [Real.norm_eq_abs, abs_of_nonneg ha]
+    have ht := mul_le_mul_of_nonneg_left (sinh_term_bound h (k n) hh' (hk n)) hh'.le
+    change a h n ≤ _
+    calc
+      a h n ≤ h * ((8/h)*(1/(k n)^2)) := ht
+      _ = b n := by dsimp [b]; field_simp [hh'.ne'] <;> ring
+  have ht := tendsto_tsum_of_dominated_convergence hbval.summable hlim hbound
+  rw [hbval.tsum_eq] at ht
+  convert ht using 1
+  funext h
+  change h * (∑' n : ℕ, 8/(k n*Real.sinh (k n*h))) = ∑' n : ℕ, a h n
+  exact tsum_mul_left.symm
+
+/-- Scalar conversion from the logarithmic radial variable to the disk radius. -/
+theorem neg_log_ge_gap (t : ℝ) (ht : 0 < t) : 1-t ≤ -Real.log t := by
+  linarith [Real.log_le_sub_one_of_pos ht]
+
+theorem radial_disk_bound (t : ℝ) (ht : 0 < t) (ht1 : t < 1) :
+    radialMajorant (-Real.log t) ≤ Real.pi^2/(1-t) := by
+  have hg : 0 < 1-t := sub_pos.mpr ht1
+  have hl := neg_log_ge_gap t ht
+  have hlog : 0 < -Real.log t := lt_of_lt_of_le hg hl
+  exact (radial_majorant_bound _ hlog).trans (div_le_div_of_nonneg_left (sq_nonneg _) hg hl)
+
+end SeriesLimit
+
 end Goldberg1bSharp
 
 #print axioms Goldberg1bSharp.odd_basel
@@ -186,3 +256,6 @@ end Goldberg1bSharp
 #print axioms Goldberg1bSharp.poisson_endpoint
 #print axioms Goldberg1bSharp.schwarz_deficit
 #print axioms Goldberg1bSharp.rigidity_endpoint
+
+#print axioms Goldberg1bSharp.radial_majorant_limit
+#print axioms Goldberg1bSharp.radial_disk_bound

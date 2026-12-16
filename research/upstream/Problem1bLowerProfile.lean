@@ -39,14 +39,16 @@ theorem cayley_derivative {T : ℂ} (hT : 0 < T.re) :
   have h := ((hasDerivAt_id T).const_sub (1:ℂ)).div
     ((hasDerivAt_id T).const_add (1:ℂ)) (cayley_den hT)
   have hnum : -1*(1+T)-(1-T)*1 = (-2:ℂ) := by ring
-  simpa [cayley,id,Pi.div_def,hnum] using h
+  change HasDerivAt (fun z : ℂ => (1-z)/(1+z)) (-2/(1+T)^2) T
+  convert h using 1 <;> simp only [id_eq] <;> ring
 
 theorem perturb_hasDerivAt (β ε : ℝ) (w : ℂ) (hw : 0 ≤ w.re) :
     HasDerivAt (perturb β ε) (1+(ε:ℂ)*(1+w)⁻¹) w := by
   have hslit : 1+w∈Complex.slitPlane := Complex.mem_slitPlane_iff.mpr (Or.inl (by simp; linarith))
   have hl := (Complex.hasDerivAt_log hslit).comp w ((hasDerivAt_id w).const_add (1:ℂ))
   have h := ((hasDerivAt_id w).add_const (β:ℂ)).add (hl.const_mul (ε:ℂ))
-  simpa [perturb,id,Pi.add_def] using h
+  change HasDerivAt (fun z : ℂ => z+(β:ℂ)+(ε:ℂ)*Complex.log (1+z)) _ w
+  simpa only [id_eq,one_mul,mul_one] using h
 
 noncomputable def beta (v : ℝ) : ℝ := (1-v)/2
 noncomputable def epsilon (v : ℝ) : ℝ := (1-v)/(2*Real.log (1+v))
@@ -66,8 +68,8 @@ theorem T_real (v t : ℝ) (ht : 0 ≤ t) :
     T v (t:ℂ) = ((t+beta v+epsilon v*Real.log (1+t):ℝ):ℂ) := by
   unfold T perturb
   have hlog : Complex.log (1+(t:ℂ)) = (Real.log (1+t):ℂ) := by
-    rw [← Complex.ofReal_log (by linarith : 0 ≤ 1+t)]
-    simp
+    have hh := Complex.ofReal_log (show 0 ≤ 1+t by linarith)
+    simpa only [Complex.ofReal_add,Complex.ofReal_one] using hh.symm
   rw [hlog]
   push_cast
   ring

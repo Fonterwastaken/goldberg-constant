@@ -100,9 +100,10 @@ theorem sharp_final : SharpLimit := by
   have hp : 0 < ‖deriv f 0‖ := norm_pos_iff.mpr hf.1.2.2.1
   have hlog := Real.log_le_log hp hle
   have hmul := mul_le_mul_of_nonneg_left hlog (sub_nonneg.mpr hr1.le)
+  change (1-r)*Real.log ‖deriv f 0‖ ≤ (1-r)*Real.log (M r) at hmul
   have hup := hu r ((le_max_left _ _).trans_lt hr) hr1 hne
   apply abs_lt.mpr
-  constructor <;> linarith
+  constructor <;> linarith only [hfl,hmul,hup,he]
 
 end Goldberg1bPortable
 

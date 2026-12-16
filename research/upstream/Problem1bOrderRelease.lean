@@ -17,7 +17,7 @@ def CountedAdmissible (f : ℂ → ℂ) : Prop :=
   (∀ z∈Goldberg1bPortable.disk, f z=0 → z=0) ∧
   ∃ (s : Finset ℂ) (m : ℂ → ℕ),
     (∀ z : ℂ, z∈s ↔ z∈Goldberg1bPortable.disk ∧ f z=1) ∧
-    (∀ z∈s, 0<m z ∧ HasMultiplicity f 1 z (m z)) ∧
+    (∀ z∈s, 0 < m z ∧ HasMultiplicity f 1 z (m z)) ∧
     (∑ z∈s,m z)=2
 
 def RadiusClass (r : ℝ) (f : ℂ → ℂ) : Prop :=

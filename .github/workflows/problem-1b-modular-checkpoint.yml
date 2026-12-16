@@ -132,3 +132,5 @@ jobs:
 # Recheck integrated bounds after exact arithmetic fixes.
 
 # Recheck final assembly after the upper/lower arithmetic corrections.
+
+# Recheck exact analytic order and bulk uniqueness after actual diagnostics.

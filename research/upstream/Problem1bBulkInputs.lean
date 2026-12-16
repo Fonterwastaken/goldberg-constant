@@ -111,7 +111,7 @@ theorem normalizedLog_ray_cutoff (S : ExtremeSequence) (H : ℕ → ℂ → ℂ)
   let E := K/2+C-Real.log x
   have hK : 0<K := by dsimp [K]; positivity
   have hδ : Tendsto S.delta atTop (𝓝 0) := by
-    simpa [ExtremeSequence.delta] using tendsto_const_nhds.sub (extreme_outer_norm_tends_one S)
+    simpa [ExtremeSequence.delta] using (tendsto_const_nhds (x:=(1:ℝ))).sub (extreme_outer_norm_tends_one S)
   have hdiff : Tendsto (fun n => (S.delta n*S.L n)*(A+e)-(K*A+S.delta n*E))
       atTop (𝓝 (K*e)) := by
     have h := ((extreme_delta_log_limit S).mul (tendsto_const_nhds (x:=A+e))).sub
@@ -140,10 +140,13 @@ theorem normalizedLog_ray_cutoff (S : ExtremeSequence) (H : ℕ → ℂ → ℂ)
   simp only [one_mul] at hd
   have hxU : (x:ℂ)∈disk := by simpa [disk,Complex.norm_real,Real.norm_eq_abs,abs_of_pos (hc.trans hcx)] using hx
   have hfLog : Real.log ‖f (x:ℂ)‖=Real.log x+(H n (x:ℂ)).re := by
+    change Real.log ‖S.f n (x:ℂ)‖=_
     rw [hH.2.1 n _ hxU,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos (hc.trans hcx),
       Real.log_mul (hc.trans hcx).ne' (norm_ne_zero_iff.mpr (Complex.exp_ne_zero _)),Complex.norm_exp,Real.log_exp]
   have hnorm : (H n (x:ℂ)).re=L*(normalizedLog S H n (x:ℂ)).re := by
-    rw [normalizedLog_re]; field_simp [hL.ne']
+    rw [normalizedLog_re]
+    change (H n (x:ℂ)).re = S.L n*((H n (x:ℂ)).re/S.L n)
+    field_simp [show S.L n≠0 from hL.ne']
   have hsbound : (s-c)*(1-x)/(x-c)≤(1-c)*(1-x)/(x-c) :=
     div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (by linarith) (sub_nonneg.mpr hx.le)) (sub_nonneg.mpr hcx.le)
   have hmul := mul_le_mul_of_nonneg_left hsbound (show 0≤K/2 by positivity)

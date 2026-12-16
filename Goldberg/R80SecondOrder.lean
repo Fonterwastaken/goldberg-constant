@@ -15,7 +15,7 @@ theorem r80_beltrami_cancel (α β x y u v : ℂ)
     ‖y/x‖≤2*‖u-v‖ := by
   have he : y*conj α*(1-u*conj v)=x*α*(u-v) := by
     rw [hv,map_mul] at hchain
-    linear_combination -hchain
+    linear_combination hchain
   have hn : ‖1-u*conj v‖≥1/2 := by
     have hh := norm_sub_le (1-u*conj v) (-(u*conj v))
     rw [sub_neg_eq_add,sub_add_cancel,norm_one,norm_neg,norm_mul,Complex.norm_conj] at hh

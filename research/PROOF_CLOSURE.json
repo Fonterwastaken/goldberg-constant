@@ -243,5 +243,117 @@
     "Update evidence with exact commit, run, theorem name, observed build and axiom result. Reopen gates on regressions.",
     "Track gate counts, not a percent estimate of remaining difficulty. Dependencies may overlap and are not additive with core gates.",
     "If proof route changes, record equivalent obligations and rationale; do not silently shrink the denominator."
-  ]
+  ],
+  "iterations": [
+    {
+      "id": "R45",
+      "date": "2026-12-16",
+      "source_revision": "76be9af38a0f227a29fa977c1a81fa3e4d8ff5fac9876493622ee14ce9d9ab0d",
+      "metrics_before": {
+        "core_closed": 0,
+        "core_total": 8,
+        "dependency_closed": 0,
+        "dependency_total": 8,
+        "formal_release_closed": 0,
+        "formal_release_total": 1,
+        "publication_closed": 0,
+        "publication_total": 2
+      },
+      "metrics_after": {
+        "core_closed": 0,
+        "core_total": 8,
+        "dependency_closed": 0,
+        "dependency_total": 8,
+        "formal_release_closed": 0,
+        "formal_release_total": 1,
+        "publication_closed": 0,
+        "publication_total": 2
+      },
+      "dependency_groups_advanced": [
+        "D02",
+        "D04",
+        "D05",
+        "D06",
+        "D08"
+      ],
+      "new_theorem_sources": 11,
+      "new_theorem_sources_verified": 0,
+      "previous_theorems_newly_observed_verified": [
+        "Goldberg.r36_reciprocal_half",
+        "Goldberg.r37_mu_trig_cutoff",
+        "Goldberg.r37_mu_from_harmonic_barrier",
+        "Goldberg.r38_cutoff_from_witness"
+      ],
+      "work": [
+        {
+          "id": "R45A",
+          "groups": [
+            "D05"
+          ],
+          "commit": "6d3538508493b1a571e2ce34458df5e7d084b975b27dfe030076548bd5649ce8",
+          "run": 49749007509,
+          "state": "queued",
+          "theorems": [
+            "ShortG1.shortSupport_bound",
+            "ShortG1.next_entry",
+            "ShortG1.iter_sound"
+          ],
+          "remaining": "Check elaboration, then connect coefficient and weighted output accumulation plus analytic tails to actual derivative."
+        },
+        {
+          "id": "R45B",
+          "groups": [
+            "D04"
+          ],
+          "commit": "16a6c95c2d94613f807b77fdd247be8eb7c4d4ee61b311b65cc1d41c0d57b89a",
+          "run": 49749146070,
+          "state": "queued",
+          "theorems": [
+            "NoWanderingDomains.goldberg_fourier_height"
+          ],
+          "remaining": "Check upstream compilation; derive real-part two-line equations and link actual modular analytic functions."
+        },
+        {
+          "id": "R45C",
+          "groups": [
+            "D02",
+            "D06"
+          ],
+          "commit": "e6cb6136e5f0255e1b1e0011d45cf21f9d58f8028c2d2fa2fad1b34585875381",
+          "run": 49749458814,
+          "state": "queued",
+          "theorems": [
+            "r45_polynomial_log_deriv",
+            "r45_zero_free_contour",
+            "r45_mark_contour",
+            "r45_marked_sum_contour",
+            "r45_configuration_zero_contour"
+          ],
+          "remaining": "Check compilation; derive one-point contour via label swap, winding identification, and deck abelianization."
+        },
+        {
+          "id": "R45D",
+          "groups": [
+            "D06",
+            "D08"
+          ],
+          "commit": "76be9af38a0f227a29fa977c1a81fa3e4d8ff5fac9876493622ee14ce9d9ab0d",
+          "run": 49749692211,
+          "state": "queued",
+          "theorems": [
+            "r45_boundary_nonconstant",
+            "r45_neumann_quadratic"
+          ],
+          "remaining": "Exclude infinity limit and preserve all orders; realize the actual Beltrami family and its straightening."
+        }
+      ],
+      "observed": {
+        "run": 49747621583,
+        "result": "full build failed; the four listed previously pending scalar statements now printed only standard axioms. R37Barycenter has parser error at the unspaced <m token; orientation and barrier errors occurred at an older revision and fixes are already queued."
+      },
+      "decision": "No full G or D gate has closed. Keep 0/8, 0/8, 0/1, 0/2. Do not equate 11 new source statements with checked theorems."
+    }
+  ],
+  "latest_iteration": "R45",
+  "latest_source_revision": "76be9af38a0f227a29fa977c1a81fa3e4d8ff5fac9876493622ee14ce9d9ab0d"
 }

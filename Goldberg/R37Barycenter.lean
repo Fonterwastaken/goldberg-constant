@@ -10,7 +10,7 @@ at a boundary pole, so it is valid in collision limits. -/
 theorem r37_three_barycenter_norm (x y z : ℂ) (l m n : ℝ)
     (hx : ‖x‖=1) (hy : ‖y‖=1) (hz : ‖z‖=1)
     (hxy : x≠y) (hxz : x≠z) (hyz : y≠z)
-    (hl : 0<l) (hm : 0<m) (hn : 0<n)
+    (hl : 0 < l) (hm : 0 < m) (hn : 0 < n)
     (hs : l+m+n=1)
     (hfirst : (l:ℂ)*x+(m:ℂ)*y+(n:ℂ)*z=0)
     (hpair : (l:ℂ)*y*z+(m:ℂ)*x*z+(n:ℂ)*x*y=0) :

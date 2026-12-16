@@ -119,3 +119,29 @@ For every iteration, add an entry: date, exact commit SHA, changed gate IDs, mat
 Machine-readable baseline: [PROOF_CLOSURE.json](PROOF_CLOSURE.json). Historical evidence and detailed proof attempts remain in the R17–R43 notes.
 
 **Current decision:** no verified solution; suitable as a research candidate for critical review, not an announcement of a proved breakthrough.
+
+## R45 — progress update (2026-12-16)
+
+**Metrics unchanged:** core 0/8, shared dependencies 0/8, integrated proof 0/1, publication 0/2. Five dependency groups advanced in source. Four earlier scalar statements newly verified in observed CI; eleven new theorem sources await CI. These counts are separate, not a percent-complete estimate.
+
+| Work | Gate IDs | Concrete result | Evidence / status |
+|---|---|---|---|
+| R45A | D05 | Actual 49-entry next recurrence, seven-index support, zero-extended Taylor iteration soundness for k≤8 | [49749007509](https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49749007509), queued |
+| R45B | D04 | Exact exponential scaling of Fourier coefficients of a periodic strip function as height varies | [49749146070](https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49749146070), queued; upstream toolchain |
+| R45C | D02/D06 | Log derivative of finite zero polynomial; Cauchy integrals of factors and zero-free part; contour mass formula for actual Configuration | [49749458814](https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49749458814), queued |
+| R45D | D06/D08 | Uniform boundary separation from any finite constant; quantitative quadratic Neumann error | [49749692211](https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49749692211), queued |
+
+Observed [R43A run 49747621583](https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49747621583): `r36_reciprocal_half`, `r37_mu_trig_cutoff`, `r37_mu_from_harmonic_barrier` and `r38_cutoff_from_witness` each printed only propext, Classical.choice, Quot.sound. Whole build failed, including a parser error in R37Barycenter; the R45 tracking commit spaces comparisons to remove the ambiguity. The other failures are in older versions of orientation and complex barrier source, for which R43C fixes remain pending observed CI. R43D critical existence is still pending. No new full gate claimed.
+
+### Exact remaining work for next iteration
+
+- D01: construct the actual two-point conformal witness and prove harmonic comparison; scalar end now checked.
+- D02: finish global deck compilation, check R45 contour theorem, extend to 1-f and identify the word abelianization.
+- D03: derive trace/length bound and conjugate actual deck matrices to normal form, then invoke existing enumeration.
+- D04: check FourierHeight, derive two-line real/imaginary coefficient formulas, identify paired theta sums, periodic logarithm and negative Laurent moments.
+- D05: check ArraySoundness, prove actual coeff/base/upper accumulation soundness, analytic interval evaluation and composition errors, compose all five profile estimates.
+- D06: check finite-constant exclusion, exclude infinity by contour counts, prove compactness and preserve marked orders/collision behavior.
+- D07: finish R43 CI; apply actual Fourier bound on enclosing circle with exact simple-fibre factorization.
+- D08: check quadratic estimate and realize compactly supported perturbations using the pinned MRMT solution, then derive stationary weights and normal form.
+
+Unconditional theorem, unified toolchain and external review still missing. No release criteria weakened.

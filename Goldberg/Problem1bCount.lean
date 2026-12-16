@@ -129,6 +129,7 @@ theorem outer_one_point_escapes {f : ℂ → ℂ} (hf : CountedAdmissible f)
 theorem derivative_nonzero_order_one {f : ℂ → ℂ} {a v : ℂ}
     (hA : AnalyticAt ℂ f a) (hfv : f a = v) (hd : deriv f a ≠ 0) :
     HasMultiplicity f v a 1 := by
+  classical
   let hG : AnalyticAt ℂ (fun z => f z-v) a := hA.sub analyticAt_const
   have hn : hG.order ≠ ⊤ := by
     intro ht
@@ -147,15 +148,16 @@ theorem derivative_nonzero_order_one {f : ℂ → ℂ} {a v : ℂ}
   have hnp : n ≠ 0 := by
     intro hz
     have he := hEq.self_of_nhds
+    change f a = v+(a-a)^n*g a at he
     rw [hfv,hz,pow_zero,one_mul] at he
     exact hg0 (by linear_combination -he)
   have hn1 : n = 1 := by
     by_contra hne
     have hn2 : 2 ≤ n := by omega
-    obtain ⟨k,hk⟩ := Nat.exists_eq_add_of_le hn2
+    have hnm : n-1 ≠ 0 := by omega
     have hh := ((((hasDerivAt_id a).sub_const a).pow n).mul hg.differentiableAt.hasDerivAt).const_add v
     have hd0 : HasDerivAt (fun z : ℂ => v+(z-a)^n*g z) 0 a := by
-      simpa [id,hk] using hh
+      simpa [id,zero_pow hnp,zero_pow hnm] using hh
     exact hd ((hd0.congr_of_eventuallyEq hEq).deriv)
   refine ⟨hG,?_⟩
   have hc := ENat.coe_toNat hn
@@ -187,9 +189,11 @@ theorem simple_admissible_counted {f : ℂ → ℂ} (hf : AdmissibleSimple f) :
   · intro z
     simp only [Finset.mem_insert,Finset.mem_singleton]
     constructor
-    · rintro (rfl | rfl)
-      · exact ⟨ha,(he a ha).mpr (Or.inl rfl)⟩
-      · exact ⟨hb,(he b hb).mpr (Or.inr rfl)⟩
+    · rintro (h | h)
+      · subst z
+        exact ⟨ha,(he _ ha).mpr (Or.inl rfl)⟩
+      · subst z
+        exact ⟨hb,(he _ hb).mpr (Or.inr rfl)⟩
     · rintro ⟨hm,h1⟩
       exact (he z hm).mp h1
   · intro z hzmem

@@ -63,7 +63,7 @@ noncomputable def upperHeight (τ : UpperHalfPlane) : ℝ :=
 theorem upperHeight_invariant (γ : SL(2,ℤ)) (τ : UpperHalfPlane) :
     upperHeight (γ • τ) = upperHeight τ := by
   have hm : γ ∈ Subgroup.closure ({ModularGroup.S,ModularGroup.T} : Set (SL(2,ℤ))) := by
-    simp [Matrix.SpecialLinearGroup.SL2Z_generators]
+    simp [SpecialLinearGroup.SL2Z_generators]
   have hi : ∀ τ : UpperHalfPlane, upperHeight (γ • τ) = upperHeight τ := by
     induction hm using Subgroup.closure_induction with
     | one => intro z; rw [one_smul]

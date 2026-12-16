@@ -96,10 +96,11 @@ theorem upper_actual (e : ℝ) (he : 0 < e) :
       have hden : 1-t^2-(1-t)≠0 := by nlinarith [mul_pos ht (show 0 < 1-t by linarith)]
       field_simp [hden,ht.ne'] <;> ring
     have hPt : P=K*t/(2-4*t) := by
-      dsimp [P,c,x]
+      dsimp only [P,c,x]
       have hden : 2-4*t≠0 := by linarith
-      have hden' : 1-2*t≠0 := by linarith
-      field_simp [hden,hden'] <;> ring
+      have hden' : 2*(1-t-1/2)≠0 := by linarith
+      apply (div_eq_div_iff hden' hden).mpr
+      ring
     rw [hAt,hPt]
     have hden : 0 < 2-4*t := by linarith
     have heq : (2+t)/t*(K*t/(2-4*t)) = K+5*K*t/(2-4*t) := by
@@ -189,7 +190,7 @@ theorem upper_actual (e : ℝ) (he : 0 < e) :
       calc
         _ ≤ K*((s-c)*(1-x)/(x-c)+(1-s))/2+(1-s)*C := hdiam
         _ = K/2*((s-c)*(1-x)/(x-c))+(1-s)*(K/2+C) := by ring
-        _ ≤ K/2*((1-c)*(1-x)/(x-c))+(1-s)*(K/2+C) := add_le_add_right hh _
+        _ ≤ K/2*((1-c)*(1-x)/(x-c))+(1-s)*(K/2+C) := by simpa only [add_comm] using add_le_add_right hh ((1-s)*(K/2+C))
         _ = P+(1-s)*(K/2+C) := by rw [hP]
     have hscaled := mul_le_mul_of_nonneg_left hh hsδ.le
     have hlog := Real.log_nonneg (by linarith : 1 ≤ ‖deriv f 0‖)

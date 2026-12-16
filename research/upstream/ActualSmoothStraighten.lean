@@ -5,6 +5,7 @@ Revision 0a6497b0cc9ed39a6a705bf013449635894b56d0.
 -/
 import PrincipalLinearDisplacement
 import SmoothStraightening
+import NoWanderingDomains.QC.MRMT.SmoothCase.Inverse
 
 namespace NoWanderingDomains
 open Complex Set MeasureTheory Filter
@@ -141,7 +142,7 @@ theorem r81_actual_smooth_straighten {k R : ℝ} (hk0 : 0≤k) (hk : k<1) :
   refine ⟨L,hL,?_⟩
   intro δ hδ0 hδ b g U hb hsupp hsm hc hg hμ hgb
   obtain ⟨f,hf,hf1,hdet,hdz⟩ := exists_contDiffOne_principalSolution b hsm hc
-  have hh : IsHomeomorph f := hf.isHomeomorph
+  have hh : IsHomeomorph f := isHomeomorph_of_contDiffOne_principalSolution hf hf1 hdet
   let e : ℂ ≃ₜ ℂ := IsHomeomorph.homeomorph f hh
   have he : (e : ℂ → ℂ)=f := by
     funext z

@@ -1,0 +1,121 @@
+# Goldberg — master proof closure register (R44 baseline)
+
+**Target:** the original unconditional `Goldberg.goldberg_final : Goldberg.A₂ = Goldberg.μ` in `Goldberg/Model.lean`.  
+**Baseline:** 2026-12-16; source revision `7c77fa889f526457ddc8c1b73677b47286402a2862a6c17619c549dcdf671ba9`.  
+**Selected route:** R21 round-annulus five-profile reduction. The eight core gates are the actual fields of `RoundAnalyticInputs` and `G1AnalyticInputs`. A different valid route may discharge equivalent obligations, but must be documented. This register supersedes older progress summaries for tracking, not their proof content.
+
+## Scoreboard
+
+| Measure | Closed | Total |
+|---|---:|---:|
+| Unconditional core obligations | 0 | 8 |
+| Shared analytic dependency groups | 0 | 8 |
+| Integrated formal release | 0 | 1 |
+| External publication gates | 0 | 2 |
+
+These are gate counts, **not an estimate that zero mathematical work has been done or that each gate costs the same**. The baseline intentionally counts only complete, verified obligations. Partial results are recorded below. Do not combine counts from overlapping groups into a fictitious completion percentage.
+
+## Core mathematical gates
+
+| ID | Exact interface | Goal | Baseline | Dependencies |
+|---|---|---|---|---|
+| G01 | `RoundAnalyticInputs.cutoff` | μ < 51/2000 | OPEN | D01 |
+| G02 | `RoundAnalyticInputs.classify` | Every SmallCounterexample has FiveProfiles | OPEN | D02, D03 |
+| G03 | `RoundAnalyticInputs.exclude31` | Exclude profile (3,1) at r ≤ 51/2000 | OPEN | D02, D03, D04, D05 |
+| G04 | `RoundAnalyticInputs.exclude32` | Exclude profile (3,2) at r ≤ 51/2000 | OPEN | D02, D03, D04, D05 |
+| G05 | `RoundAnalyticInputs.exclude41` | Exclude profile (4,1) at r ≤ 51/2000 | OPEN | D02, D03, D04, D05 |
+| G06 | `RoundAnalyticInputs.exclude43` | Exclude profile (4,3) at r ≤ 51/2000 | OPEN | D02, D03, D04, D05 |
+| G07 | `G1AnalyticInputs.stationary` | A G1 small counterexample yields G1StationaryData at r < μ | OPEN | D06, D07, D08, D04, D05 |
+| G08 | `G1AnalyticInputs.fourier` | Uniform G1 logarithmic derivative bound | OPEN | D02, D03, D04, D05 |
+
+### Acceptance tests
+
+- [ ] **G01:** Lean proves cutoff in original Model using an actual two-point witness or equivalent conformal theorem.
+- [ ] **G02:** Unconditional classification for arbitrary Configuration, including multiplicities, with no supplied deck/word premise.
+- [ ] **G03:** Actual analytic Jensen contradiction in Lean for every configuration of profile (3,1).
+- [ ] **G04:** Actual G8 Jensen contradiction, including first negative moment cancellation and all closed shift intervals.
+- [ ] **G05:** Actual Jensen contradiction in Lean for every configuration, or independently proved slit exclusion in the same model.
+- [ ] **G06:** Actual Jensen contradiction in Lean for every configuration, or independently proved slit exclusion in the same model.
+- [ ] **G07:** Actual minimizer, realized admissible perturbations, active-support weights, critical point and stationary normal form derived without assumed existence.
+- [ ] **G08:** Prove original bound <3/5 or explicitly update conditional assembly to use a proved bound <4/5, which suffices against 99/100. No assumed interval table or analytic majorization.
+
+## Shared analytic dependency groups (all P0)
+
+### D01 — Exact μ cutoff
+
+- [ ] Construct the BE two-point conformal witness, including boundary correspondence, reflection, exact fibre orders, and radius, or an alternative explicit admissible witness.
+- [ ] Connect the rational harmonic barrier to boundary inequalities and maximum principle, if used.
+- [ ] Conclude cutoff in original TwoPointRadii definition.
+
+### D02 — Modular lift and winding identification
+
+- [ ] Complete global deck theorem on actual logarithmic strip.
+- [ ] Derive winding numbers of each fibre from HasOrder, including repeated zeros and ones.
+- [ ] Identify the deck matrix word abelianization and exclude peripheral cases.
+
+### D03 — Global hyperbolic/trace reduction
+
+- [ ] Prove hyperbolic normal form and relation between trace, translation length and strip width.
+- [ ] Derive cyclic reduced word length bound and apply checked enumeration to actual Configuration.
+- [ ] Obtain exact five-profile classification and appropriate normal form for each profile.
+
+### D04 — Analytic Fourier representation
+
+- [ ] Link actual modular lambda definition to paired theta expansions and symmetry.
+- [ ] Construct periodic logarithm, real Laurent coefficients, analytic strip envelope, and deficit estimates for source lift.
+- [ ] Prove Fourier sampling equations, alias reindexing, negative moments, and positive Laurent projection from analytic factorization.
+
+### D05 — End-to-end certificate soundness
+
+- [ ] Prove outward-rounded interval algorithm, all sample enclosures, and coefficient-box validity in Lean.
+- [ ] Prove concrete finite array recurrence agrees with exact convolution; bound all composition/Taylor/Wiener tails.
+- [ ] Derive G1 derivative bound and each profile's Jensen upper bound from actual analytic functions, not from externally supplied majorization.
+- [ ] Compose normalized Poisson-Jensen and exact lower bound with verified upper bounds.
+
+### D06 — Minimizer compactness
+
+- [ ] Prove normal-family compactness for a sequence with fixed G1 profile.
+- [ ] Exclude constant and pole limits by winding, maximum principle, and local convergence.
+- [ ] Preserve exact marked multiplicities; handle same-label collisions by two-point bound and prove a genuine minimizing Configuration below μ.
+
+### D07 — Nonmarked critical point
+
+- [ ] Complete R43 maximum-modulus proof in Lean.
+- [ ] Apply actual G1 factorization and uniform Fourier derivative bound on a permissible circle.
+- [ ] Derive existence of a critical point outside both simple marked fibres.
+
+### D08 — Realized disk variation and stationary normal form
+
+- [ ] Construct compactly supported smooth Beltrami family and its reflected extension, with uniform L∞/Lp first-order estimates.
+- [ ] Use pinned MRMT solution, Cauchy transform and normalization to obtain realized differentiable point trajectories and disk-preserving straightening.
+- [ ] Prove exact marked fibre orders are preserved and derive all admissible tangent directions, not just abstract no-descent.
+- [ ] Use positive dual weights, automorphism variations, kernel identities and stationary quadratic to supply every G1StationaryData field.
+
+## What is actually verified at the baseline
+
+- R35: finite factorization, Jensen lower scalar bound, theta-series tails (run 49740838196 passed library and dependency audit at that revision; release gate failed).
+- R36/R38: stationary kernel algebra, DFT root filter and summable series interchange, elementary enclosures, no-descent and surgery quotient. See R40A run 49745789849; individual statements had standard dependencies although the whole build failed.
+- Upstream: lift and Poisson-Jensen under v4.33, run 49743590523; not a unified proof. Global deck did not compile in that run.
+- R42 run 49747131001: exact arithmetic including the hull end-to-end replay succeeded, and three alias-tail statements printed standard axioms. Full library compilation failed on older R36/R37/R40 errors.
+- R43A–D: repairs and maximum-modulus critical-point argument committed, latest run 49748153140 queued at baseline. Not counted as verified.
+- Existing conditional global assembly is not the final theorem.
+
+## Release and publication
+
+- [ ] **F01 — One-toolchain unconditional theorem Goldberg.goldberg_final : Goldberg.A₂ = Goldberg.μ:** All core obligations derived in actual Model; full build and unchanged release gate pass for exact commit; standard axioms only.
+- [ ] **P01 — Independent mathematical review:** Documented independent expert audit of full argument, statement, assumptions and unresolved issues; objections addressed.
+- [ ] **P02 — Publication and priority verification:** Reproducible manuscript, source and exact revision; prior-art search and attribution documented; claims match actual proof status.
+
+## Tracking protocol
+
+- Only mark a core gate closed after its exact universally quantified theorem is derived from the unchanged model and accepted by a single Lean toolchain with only standard axioms.
+- A source commit, conditional lemma, Python PASS, separate upstream audit, or pending CI never closes a core gate.
+- Update evidence with exact commit, run, theorem name, observed build and axiom result. Reopen gates on regressions.
+- Track gate counts, not a percent estimate of remaining difficulty. Dependencies may overlap and are not additive with core gates.
+- If proof route changes, record equivalent obligations and rationale; do not silently shrink the denominator.
+
+For every iteration, add an entry: date, exact commit SHA, changed gate IDs, mathematical result (including remaining assumptions), theorem names, CI run URL, observed result, blockers, and updated counts. Record failed attempts and reopened gates. Keep source and arithmetic evidence distinguishable from kernel verification. A classical proof relying on published results can be noted separately; it is not automatically a closed Lean gate.
+
+Machine-readable baseline: [PROOF_CLOSURE.json](PROOF_CLOSURE.json). Historical evidence and detailed proof attempts remain in the R17–R43 notes.
+
+**Current decision:** no verified solution; suitable as a research candidate for critical review, not an announcement of a proved breakthrough.

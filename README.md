@@ -3,7 +3,9 @@
 The R17 manuscript is a **candidate** proof of A₂ = μ. It has not been independently reviewed or fully formalized in Lean. Do not claim a solved problem or scientific priority based on conditional CI.
 
 - [Combined candidate proof](research/R17_PROOF.md)
-- [Remaining formalization obligations](research/FORMALIZATION_GAPS.md)
+- **[Master proof closure register (R44)](research/PROOF_CLOSURE.md)** — eight exact mathematical gates, shared dependencies, release criteria, and verified baseline.
+- [Machine-readable progress register](research/PROOF_CLOSURE.json)
+- [Historical formalization obligations](research/FORMALIZATION_GAPS.md)
 - R14D CI passed. R17 CI includes exact coefficient regeneration and derivative certificate. See actual Actions results.
 - Publication gate: `bash research/lean_release_gate.sh` requires the exact unconditional theorem and only standard Lean dependencies. It cannot pass until that theorem exists.
 

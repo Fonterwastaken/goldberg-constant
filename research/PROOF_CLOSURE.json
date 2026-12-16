@@ -1,0 +1,247 @@
+{
+  "schema": 1,
+  "date": "2026-12-16",
+  "baseline_revision": "7c77fa889f526457ddc8c1b73677b47286402a2862a6c17619c549dcdf671ba9",
+  "route": "R21 round-annulus, five profiles",
+  "core_gates": [
+    {
+      "id": "G01",
+      "field": "RoundAnalyticInputs.cutoff",
+      "target": "μ < 51/2000",
+      "state": "open",
+      "deps": [
+        "D01"
+      ],
+      "acceptance": "Lean proves cutoff in original Model using an actual two-point witness or equivalent conformal theorem."
+    },
+    {
+      "id": "G02",
+      "field": "RoundAnalyticInputs.classify",
+      "target": "Every SmallCounterexample has FiveProfiles",
+      "state": "open",
+      "deps": [
+        "D02",
+        "D03"
+      ],
+      "acceptance": "Unconditional classification for arbitrary Configuration, including multiplicities, with no supplied deck/word premise."
+    },
+    {
+      "id": "G03",
+      "field": "RoundAnalyticInputs.exclude31",
+      "target": "Exclude profile (3,1) at r ≤ 51/2000",
+      "state": "open",
+      "deps": [
+        "D02",
+        "D03",
+        "D04",
+        "D05"
+      ],
+      "acceptance": "Actual analytic Jensen contradiction in Lean for every configuration of profile (3,1)."
+    },
+    {
+      "id": "G04",
+      "field": "RoundAnalyticInputs.exclude32",
+      "target": "Exclude profile (3,2) at r ≤ 51/2000",
+      "state": "open",
+      "deps": [
+        "D02",
+        "D03",
+        "D04",
+        "D05"
+      ],
+      "acceptance": "Actual G8 Jensen contradiction, including first negative moment cancellation and all closed shift intervals."
+    },
+    {
+      "id": "G05",
+      "field": "RoundAnalyticInputs.exclude41",
+      "target": "Exclude profile (4,1) at r ≤ 51/2000",
+      "state": "open",
+      "deps": [
+        "D02",
+        "D03",
+        "D04",
+        "D05"
+      ],
+      "acceptance": "Actual Jensen contradiction in Lean for every configuration, or independently proved slit exclusion in the same model."
+    },
+    {
+      "id": "G06",
+      "field": "RoundAnalyticInputs.exclude43",
+      "target": "Exclude profile (4,3) at r ≤ 51/2000",
+      "state": "open",
+      "deps": [
+        "D02",
+        "D03",
+        "D04",
+        "D05"
+      ],
+      "acceptance": "Actual Jensen contradiction in Lean for every configuration, or independently proved slit exclusion in the same model."
+    },
+    {
+      "id": "G07",
+      "field": "G1AnalyticInputs.stationary",
+      "target": "A G1 small counterexample yields G1StationaryData at r < μ",
+      "state": "open",
+      "deps": [
+        "D06",
+        "D07",
+        "D08",
+        "D04",
+        "D05"
+      ],
+      "acceptance": "Actual minimizer, realized admissible perturbations, active-support weights, critical point and stationary normal form derived without assumed existence."
+    },
+    {
+      "id": "G08",
+      "field": "G1AnalyticInputs.fourier",
+      "target": "Uniform G1 logarithmic derivative bound",
+      "state": "open",
+      "deps": [
+        "D02",
+        "D03",
+        "D04",
+        "D05"
+      ],
+      "acceptance": "Prove original bound <3/5 or explicitly update conditional assembly to use a proved bound <4/5, which suffices against 99/100. No assumed interval table or analytic majorization."
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "D01",
+      "name": "Exact μ cutoff",
+      "state": "open",
+      "checks": [
+        "Construct the BE two-point conformal witness, including boundary correspondence, reflection, exact fibre orders, and radius, or an alternative explicit admissible witness.",
+        "Connect the rational harmonic barrier to boundary inequalities and maximum principle, if used.",
+        "Conclude cutoff in original TwoPointRadii definition."
+      ]
+    },
+    {
+      "id": "D02",
+      "name": "Modular lift and winding identification",
+      "state": "open",
+      "checks": [
+        "Complete global deck theorem on actual logarithmic strip.",
+        "Derive winding numbers of each fibre from HasOrder, including repeated zeros and ones.",
+        "Identify the deck matrix word abelianization and exclude peripheral cases."
+      ]
+    },
+    {
+      "id": "D03",
+      "name": "Global hyperbolic/trace reduction",
+      "state": "open",
+      "checks": [
+        "Prove hyperbolic normal form and relation between trace, translation length and strip width.",
+        "Derive cyclic reduced word length bound and apply checked enumeration to actual Configuration.",
+        "Obtain exact five-profile classification and appropriate normal form for each profile."
+      ]
+    },
+    {
+      "id": "D04",
+      "name": "Analytic Fourier representation",
+      "state": "open",
+      "checks": [
+        "Link actual modular lambda definition to paired theta expansions and symmetry.",
+        "Construct periodic logarithm, real Laurent coefficients, analytic strip envelope, and deficit estimates for source lift.",
+        "Prove Fourier sampling equations, alias reindexing, negative moments, and positive Laurent projection from analytic factorization."
+      ]
+    },
+    {
+      "id": "D05",
+      "name": "End-to-end certificate soundness",
+      "state": "open",
+      "checks": [
+        "Prove outward-rounded interval algorithm, all sample enclosures, and coefficient-box validity in Lean.",
+        "Prove concrete finite array recurrence agrees with exact convolution; bound all composition/Taylor/Wiener tails.",
+        "Derive G1 derivative bound and each profile's Jensen upper bound from actual analytic functions, not from externally supplied majorization.",
+        "Compose normalized Poisson-Jensen and exact lower bound with verified upper bounds."
+      ]
+    },
+    {
+      "id": "D06",
+      "name": "Minimizer compactness",
+      "state": "open",
+      "checks": [
+        "Prove normal-family compactness for a sequence with fixed G1 profile.",
+        "Exclude constant and pole limits by winding, maximum principle, and local convergence.",
+        "Preserve exact marked multiplicities; handle same-label collisions by two-point bound and prove a genuine minimizing Configuration below μ."
+      ]
+    },
+    {
+      "id": "D07",
+      "name": "Nonmarked critical point",
+      "state": "open",
+      "checks": [
+        "Complete R43 maximum-modulus proof in Lean.",
+        "Apply actual G1 factorization and uniform Fourier derivative bound on a permissible circle.",
+        "Derive existence of a critical point outside both simple marked fibres."
+      ]
+    },
+    {
+      "id": "D08",
+      "name": "Realized disk variation and stationary normal form",
+      "state": "open",
+      "checks": [
+        "Construct compactly supported smooth Beltrami family and its reflected extension, with uniform L∞/Lp first-order estimates.",
+        "Use pinned MRMT solution, Cauchy transform and normalization to obtain realized differentiable point trajectories and disk-preserving straightening.",
+        "Prove exact marked fibre orders are preserved and derive all admissible tangent directions, not just abstract no-descent.",
+        "Use positive dual weights, automorphism variations, kernel identities and stationary quadratic to supply every G1StationaryData field."
+      ]
+    }
+  ],
+  "release_gates": [
+    {
+      "id": "F01",
+      "state": "open",
+      "target": "One-toolchain unconditional theorem Goldberg.goldberg_final : Goldberg.A₂ = Goldberg.μ",
+      "acceptance": "All core obligations derived in actual Model; full build and unchanged release gate pass for exact commit; standard axioms only."
+    },
+    {
+      "id": "P01",
+      "state": "open",
+      "target": "Independent mathematical review",
+      "acceptance": "Documented independent expert audit of full argument, statement, assumptions and unresolved issues; objections addressed."
+    },
+    {
+      "id": "P02",
+      "state": "open",
+      "target": "Publication and priority verification",
+      "acceptance": "Reproducible manuscript, source and exact revision; prior-art search and attribution documented; claims match actual proof status."
+    }
+  ],
+  "evidence": [
+    {
+      "run": 49747131001,
+      "description": "R42 exact arithmetic passed including hull replay; all three alias-tail theorems printed standard axioms; full build failed on older scalar/orientation/barrier errors."
+    },
+    {
+      "run": 49745789849,
+      "description": "R40A DFT aliasing, elementary interval and no-descent/surgery quotient modules printed standard axioms; full build failed."
+    },
+    {
+      "run": 49743590523,
+      "description": "Upstream lift and Poisson-Jensen statements printed standard axioms; global deck stage failed."
+    },
+    {
+      "run": 49748153140,
+      "description": "R43D latest main source run queued when baseline was read; no result assumed."
+    }
+  ],
+  "metrics": {
+    "core_closed": 0,
+    "core_total": 8,
+    "dependency_closed": 0,
+    "dependency_total": 8,
+    "formal_release_closed": 0,
+    "formal_release_total": 1,
+    "publication_closed": 0,
+    "publication_total": 2
+  },
+  "rules": [
+    "Only mark a core gate closed after its exact universally quantified theorem is derived from the unchanged model and accepted by a single Lean toolchain with only standard axioms.",
+    "A source commit, conditional lemma, Python PASS, separate upstream audit, or pending CI never closes a core gate.",
+    "Update evidence with exact commit, run, theorem name, observed build and axiom result. Reopen gates on regressions.",
+    "Track gate counts, not a percent estimate of remaining difficulty. Dependencies may overlap and are not additive with core gates.",
+    "If proof route changes, record equivalent obligations and rationale; do not silently shrink the denominator."
+  ]
+}

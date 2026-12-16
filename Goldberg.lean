@@ -44,3 +44,4 @@ import Goldberg.R43CriticalExistence
 import Goldberg.R45ArraySoundness
 import Goldberg.R45WindingIntegral
 import Goldberg.R45CompactnessVariation
+import Goldberg.R46InfinityExclusion

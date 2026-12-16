@@ -68,6 +68,7 @@ theorem r52_log_lift_of_factorization
       rw [Complex.exp_nat_mul,Complex.exp_add,hJexp _ hratio]
       have h : Complex.exp w*(1-a/Complex.exp w)=Complex.exp w-a := by
         field_simp [Complex.exp_ne_zero w]
+      change (Complex.exp w*(1-a/Complex.exp w))^k a = (Complex.exp w-a)^k a
       rw [h]
     unfold L
     rw [Complex.exp_add,hGexp _ hd,Complex.exp_sum,hfac _ hd,zeroPolynomial,mul_comm (H _)]

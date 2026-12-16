@@ -7,10 +7,10 @@ namespace Goldberg1bNome
 open Complex Filter Set Metric
 open scoped Topology
 
-local notation "U" => {z : ℂ | 0 < z.im}
-local notation "Iinf" => Filter.comap Complex.im Filter.atTop
+def upper : Set ℂ := {z : ℂ | 0 < z.im}
+def Iinf : Filter ℂ := Filter.comap Complex.im Filter.atTop
 
-theorem upper_open : IsOpen U := isOpen_lt continuous_const Complex.continuous_im
+theorem upper_open : IsOpen upper := isOpen_lt continuous_const Complex.continuous_im
 
 /-- Extend a holomorphic 2-periodic map on the upper half-plane by zero
     outside it. Global periodicity then follows exactly. -/
@@ -18,7 +18,7 @@ noncomputable def extend (W : ℂ → ℂ) (z : ℂ) : ℂ :=
   if 0 < z.im then W z else 0
 
 theorem extend_periodic (W : ℂ → ℂ)
-    (hp : ∀ z ∈ U, W (z+2) = W z) : Function.Periodic (extend W) 2 := by
+    (hp : ∀ z ∈ upper, W (z+2) = W z) : Function.Periodic (extend W) 2 := by
   intro z
   have he : (z+2 : ℂ).im = z.im := by simp
   by_cases hz : 0 < z.im
@@ -27,7 +27,7 @@ theorem extend_periodic (W : ℂ → ℂ)
   · simp [extend,he,hz]
 
 theorem extend_holomorphic (W : ℂ → ℂ)
-    (hd : DifferentiableOn ℂ W U) : DifferentiableOn ℂ (extend W) U := by
+    (hd : DifferentiableOn ℂ W upper) : DifferentiableOn ℂ (extend W) upper := by
   intro z hz
   have hEq : extend W =ᶠ[𝓝 z] W := by
     filter_upwards [upper_open.mem_nhds hz] with w hw
@@ -38,17 +38,17 @@ theorem extend_holomorphic (W : ℂ → ℂ)
     function, including the removable value at zero. -/
 theorem periodic_nome_descent (W : ℂ → ℂ)
     (hp : Function.Periodic W (2 : ℂ))
-    (hd : DifferentiableOn ℂ W U)
-    (hm : ∀ z ∈ U, ‖W z‖ < 1)
+    (hd : DifferentiableOn ℂ W upper)
+    (hm : ∀ z ∈ upper, ‖W z‖ < 1)
     (hz : Tendsto W Iinf (𝓝 (0 : ℂ))) :
     ∃ ω : ℂ → ℂ, DifferentiableOn ℂ ω (ball (0 : ℂ) 1) ∧
       MapsTo ω (ball (0 : ℂ) 1) (ball (0 : ℂ) 1) ∧ ω 0 = 0 ∧
-      ∀ z ∈ U, ω (Function.Periodic.qParam 2 z) = W z := by
+      ∀ z ∈ upper, ω (Function.Periodic.qParam 2 z) = W z := by
   let ω := Function.Periodic.cuspFunction 2 W
   have hp' : Function.Periodic W ((2 : ℝ) : ℂ) := by simpa using hp
   have hhol : ∀ᶠ z : ℂ in Iinf, DifferentiableAt ℂ W z := by
     have hpos : ∀ᶠ z : ℂ in Iinf, 0 < z.im :=
-      eventually_comap.mpr ((eventually_gt_atTop (0 : ℝ)).mono (by rintro t ht z rfl; exact ht))
+      Filter.eventually_comap.mpr ((eventually_gt_atTop (0 : ℝ)).mono (by rintro t ht z rfl; exact ht))
     filter_upwards [hpos] with z h
     exact hd.differentiableAt (upper_open.mem_nhds h)
   have hz' : ZeroAtFilter Iinf W := hz
@@ -65,7 +65,7 @@ theorem periodic_nome_descent (W : ℂ → ℂ)
         (by norm_num : (0 : ℝ) < 2) hp' hhol hb).differentiableWithinAt
     · have hqnorm : ‖q‖ < 1 := mem_ball_zero_iff.mp hq
       let z := Function.Periodic.invQParam 2 q
-      have hzU : z ∈ U :=
+      have hzU : z ∈ upper :=
         Function.Periodic.im_invQParam_pos_of_norm_lt_one (by norm_num : (0 : ℝ) < 2) hqnorm hq0
       have hd' := Function.Periodic.differentiableAt_cuspFunction
         (by norm_num : (2 : ℝ) ≠ 0) hp' (hd.differentiableAt (upper_open.mem_nhds hzU))
@@ -78,7 +78,7 @@ theorem periodic_nome_descent (W : ℂ → ℂ)
       exact mem_ball_self one_pos
     · have hqnorm : ‖q‖ < 1 := mem_ball_zero_iff.mp hq
       let z := Function.Periodic.invQParam 2 q
-      have hzU : z ∈ U :=
+      have hzU : z ∈ upper :=
         Function.Periodic.im_invQParam_pos_of_norm_lt_one (by norm_num : (0 : ℝ) < 2) hqnorm hq0
       have he := hEq z
       change ω (Function.Periodic.qParam 2 (Function.Periodic.invQParam 2 q)) = W z at he

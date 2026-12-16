@@ -26,7 +26,7 @@ theorem r55_axis_coords (x y : ℝ) :
       Complex.div_re,Complex.div_im,Complex.mul_re,Complex.mul_im,
       Complex.sub_re,Complex.sub_im,Complex.normSq_apply,
       Complex.ofReal_re,Complex.ofReal_im,Complex.one_re,Complex.one_im,
-      Complex.natCast_re,Complex.natCast_im,hr,hi] <;> ring
+      Complex.natCast_re,Complex.natCast_im,hr,hi] <;> norm_num <;> ring
 
 /-- Identify the real and imaginary expressions used by the point
 checker with actual complex q powers. -/
@@ -56,7 +56,7 @@ theorem r55_poly_squares (τ : ℂ) :
     have h := r55_qpow_coords τ 1
     simp only [pow_one] at h
     rw [h.1,h.2]
-    ring
+    norm_num <;> ring
 
 /-- Squared-norm error is controlled uniformly, rather than evaluating
 the two infinite series separately at each sample. -/
@@ -70,9 +70,10 @@ theorem r55_sq_error (z p : ℂ) (e : ℝ) (he : 0 ≤ e) (he1 : e≤1)
   have hz : ‖z‖≤3 := by linarith
   have hd : |‖z‖-‖p‖|≤e := abs_le.mpr ⟨by linarith,by linarith⟩
   rw [show ‖z‖^2-‖p‖^2=(‖z‖-‖p‖)*(‖z‖+‖p‖) by ring,
-    abs_mul,abs_of_nonneg (by positivity)]
-  have hh := mul_le_mul hd (show ‖z‖+‖p‖≤5 by linarith) (by positivity) he
-  linarith
+    abs_mul,abs_of_nonneg (show 0≤‖z‖+‖p‖ from add_nonneg (norm_nonneg _) (norm_nonneg _))]
+  have hh := mul_le_mul hd (show ‖z‖+‖p‖≤5 by linarith)
+    (add_nonneg (norm_nonneg _) (norm_nonneg _)) he
+  simpa only [mul_comm e (5:ℝ)] using hh
 
 theorem r55_poly_norms (q : ℂ) (hq : ‖q‖≤3/10) :
     ‖r55P2 q‖≤2 ∧ ‖r55P3 q‖≤2 := by

@@ -4,6 +4,8 @@ on:
     branches: [problem-1b]
     paths:
       - '.github/workflows/problem-1b-modular-checkpoint.yml'
+      - 'research/upstream/**'
+      - 'Goldberg/Problem1bPortable.lean'
   workflow_dispatch:
 concurrency:
   group: goldberg-1b-modular-checkpoint-${{ github.ref }}

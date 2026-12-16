@@ -37,3 +37,4 @@ import Goldberg.R37MuScalar
 import Goldberg.R38Variation
 import Goldberg.R38Interval
 import Goldberg.R38CutoffWitness
+import Goldberg.R40Orientation

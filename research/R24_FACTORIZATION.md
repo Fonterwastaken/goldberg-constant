@@ -1,0 +1,3 @@
+# R24 — direct zero-factor and stationary transform bridge
+
+R24Factorization targets the analytic factorization of a holomorphic f with two simple zeros directly from Model.HasOrder and the exact zero set. The zero-free factor is constructed by filling the removable values with the local factors; its holomorphy is established by local equality. The same file formalizes the finite stationary Cauchy-transform cancellation without dividing by the critical coordinate, including t=0, using the zero first moment. These are attempts pending actual CI. The construction of the minimizer and radial variations, the actual Fourier-series estimate, and the final unconditional theorem remain outstanding.

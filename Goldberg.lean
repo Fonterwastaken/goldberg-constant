@@ -22,3 +22,4 @@ import Goldberg.R22Words
 import Goldberg.R23Analytic
 import Goldberg.R23Weights
 import Goldberg.R24MuBarrier
+import Goldberg.R24Factorization

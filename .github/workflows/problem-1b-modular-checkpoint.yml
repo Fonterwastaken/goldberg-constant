@@ -37,7 +37,7 @@ jobs:
           test "$(git -C /tmp/nwd rev-parse HEAD)" = 0a6497b0cc9ed39a6a705bf013449635894b56d0
           cp Goldberg/Problem1bPortable.lean /tmp/nwd/
           for f in Problem1bAnalytic Problem1bHarnack; do cp "research/upstream/$f.lean" /tmp/nwd/; done
-          for f in Problem1bModular Problem1bNomeDescent Problem1bPeriodicLift AnnulusLift Problem1bSubordination Problem1bCuspGrowth Problem1bGlobalGrowth Problem1bSchottky Problem1bSchottkyPropagation Problem1bGlobalDegeneration Problem1bActualClass Problem1bDiameterBound Problem1bUpperActual Problem1bLowerProfile Problem1bStableZero Problem1bLowerGeometry Problem1bLowerActual Problem1bSharpFinal Problem1bOrderRelease Problem1bRigidityCore Problem1bPhaseStrip; do cp "research/upstream/$f.lean" /tmp/nwd/; done
+          for f in Problem1bModular Problem1bNomeDescent Problem1bPeriodicLift AnnulusLift Problem1bSubordination Problem1bCuspGrowth Problem1bGlobalGrowth Problem1bSchottky Problem1bSchottkyPropagation Problem1bGlobalDegeneration Problem1bActualClass Problem1bDiameterBound Problem1bUpperActual Problem1bLowerProfile Problem1bStableZero Problem1bLowerGeometry Problem1bLowerActual Problem1bSharpFinal Problem1bOrderRelease Problem1bRigidityCore Problem1bPhaseStrip Problem1bInnerRigidity; do cp "research/upstream/$f.lean" /tmp/nwd/; done
       - name: Install upstream toolchain separately
         run: |
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/upstream-elan.sh
@@ -71,7 +71,7 @@ jobs:
           set -euo pipefail
           export LEAN_PATH="/tmp/nwd:${LEAN_PATH:-}"
           failed=0
-          for f in Problem1bPortable Problem1bAnalytic Problem1bHarnack Problem1bModular Problem1bNomeDescent Problem1bPeriodicLift AnnulusLift Problem1bSubordination Problem1bCuspGrowth Problem1bGlobalGrowth Problem1bSchottky Problem1bSchottkyPropagation Problem1bGlobalDegeneration Problem1bActualClass Problem1bDiameterBound Problem1bUpperActual Problem1bLowerProfile Problem1bStableZero Problem1bLowerGeometry Problem1bLowerActual Problem1bSharpFinal Problem1bOrderRelease Problem1bRigidityCore Problem1bPhaseStrip; do
+          for f in Problem1bPortable Problem1bAnalytic Problem1bHarnack Problem1bModular Problem1bNomeDescent Problem1bPeriodicLift AnnulusLift Problem1bSubordination Problem1bCuspGrowth Problem1bGlobalGrowth Problem1bSchottky Problem1bSchottkyPropagation Problem1bGlobalDegeneration Problem1bActualClass Problem1bDiameterBound Problem1bUpperActual Problem1bLowerProfile Problem1bStableZero Problem1bLowerGeometry Problem1bLowerActual Problem1bSharpFinal Problem1bOrderRelease Problem1bRigidityCore Problem1bPhaseStrip Problem1bInnerRigidity; do
             echo "=== compiling $f ==="
             if lake env lean -o "$f.olean" "$f.lean" | tee "/tmp/$f.log"; then
               echo "$f: compiler succeeded"
@@ -97,6 +97,7 @@ jobs:
               'Problem1bStableZero': ['unique_simple_zero_of_estimates','eventual_simple_zero'],
               'Problem1bLowerActual': ['lower_inner','lowerG_uniform','lower_outer','lower_eventually_admissible'],
               'Problem1bOrderRelease': ['multiplicity_iff','admissible_iff','radius_iff','values_eq','supremum_eq','sharp_final'],
+              'Problem1bInnerRigidity': ['extreme_reciprocal_deriv_small','extreme_reciprocal_lipschitz','extreme_inner_derivative_scale','extreme_inner_one_derivative','extreme_inner_profile'],
               'Problem1bRigidityCore': ['extreme_log_diverges','extreme_deriv_diverges','extreme_ordered_escape','extreme_inner_tends_zero','extreme_outer_norm_tends_one','extreme_at_outer_radius','extreme_delta_ratio'],
               'Problem1bPhaseStrip': ['goldberg_phase_strip_bound'],
               'Problem1bSharpFinal': ['lower_actual','sharp_final'],
@@ -126,3 +127,5 @@ jobs:
 # Recheck after the final diameter declaration syntax and typed derivative fixes.
 
 # Recheck integrated bounds after exact arithmetic fixes.
+
+# Recheck final assembly after the upper/lower arithmetic corrections.

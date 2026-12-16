@@ -10,7 +10,7 @@ on:
       - 'lakefile.toml'
   workflow_dispatch:
 concurrency:
-  group: goldberg-1b-critical-${{ github.ref }}
+  group: goldberg-1b-count-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read

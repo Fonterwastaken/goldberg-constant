@@ -121,7 +121,101 @@ theorem r92_actual_log_split (f H J : ℂ → ℂ) (a b : ℂ) (R h : ℝ)
     change deriv L z = deriv G ((R:ℂ)*z)*((R:ℂ)*1) at hLder
     rw [hLder,hder,mul_one,mul_comm]
 
+/-- Actual source radius and phase, with no supplied annulus
+mapping assumption in the conclusion. -/
+theorem r92_source_scale (r : ℝ) (hr : 0<r) (hr1 : r<1) :
+    let R := Real.exp (Real.log r/2)
+    0<R ∧ R<1 ∧ R^2=r ∧
+      ∀ w : ℂ,Complex.exp (r73_sourceZ r w)=
+        (R:ℂ)*Complex.exp ((2*(Real.pi:ℂ)*Complex.I)*w) := by
+  dsimp only
+  refine ⟨Real.exp_pos _,?_,?_,?_⟩
+  · rw [← Real.exp_zero]
+    exact Real.exp_lt_exp.mpr (by linarith [Real.log_neg hr hr1])
+  · rw [← Real.exp_nat_mul]
+    convert Real.exp_log hr using 2 <;> ring
+  · intro w
+    rw [r73_sourceZ,Complex.exp_add,Complex.ofReal_exp]
+
+/-- The actual period-one logarithm delivered by R85SourceBridge
+now yields its interior derivative projector for the two-zero
+factorization. There is no independent split or winding premise
+beyond the actual source exponential identity. -/
+theorem r92_actual_g1_projection (c : Configuration) (H J : ℂ → ℂ)
+    (a b : ℂ) (r : ℝ) (hr : 0<r) (hr1 : r<1)
+    (hc : c.Encloses r) (ha : a∈c.zeros) (hb : b∈c.zeros)
+    (hH : DifferentiableOn ℂ H disk) (hH0 : ∀ z∈disk,H z≠0)
+    (hfac : ∀ z∈disk,c.f z=(z-a)*(z-b)*H z)
+    (hJ : DifferentiableOn ℂ J (goldberg_horizStrip (r73_sourceH r)))
+    (hex : ∀ w∈goldberg_horizStrip (r73_sourceH r),
+      Complex.exp (J w+2*(2*(Real.pi:ℂ)*Complex.I)*w)=
+        c.f (Complex.exp (r73_sourceZ r w))) :
+    let R := Real.exp (Real.log r/2)
+    ∃ g : ℂ → ℂ,ContinuousOn g (sphere (0:ℂ) 1) ∧
+      (∀ w∈goldberg_horizStrip (r73_sourceH r),J w=
+        g (Complex.exp ((2*(Real.pi:ℂ)*Complex.I)*w))) ∧
+      (∀ w∈ball (0:ℂ) 1,
+        Real.circleAverage (fun z => r90_kernel R w z*g z) 0 1=
+          (r:ℂ)*(deriv H ((R:ℂ)*w)/H ((R:ℂ)*w))) := by
+  dsimp only
+  let R := Real.exp (Real.log r/2)
+  obtain ⟨hR,hR1,hR2,hZ⟩ := r92_source_scale r hr hr1
+  have hRr : r<R := by rw [← hR2]; nlinarith
+  have hRn : (R:ℂ)≠0 := Complex.ofReal_ne_zero.mpr hR.ne'
+  have hmap (w : ℂ) (hw : w∈goldberg_horizStrip (r73_sourceH r)) :
+      (R:ℂ)*Complex.exp ((2*(Real.pi:ℂ)*Complex.I)*w)∈disk ∧
+      (a/(R:ℂ))/Complex.exp ((2*(Real.pi:ℂ)*Complex.I)*w)∈disk ∧
+      (b/(R:ℂ))/Complex.exp ((2*(Real.pi:ℂ)*Complex.I)*w)∈disk := by
+    have hn := goldberg_exp_in_annulus hr (r73_sourceZ_maps r w hw)
+    have hd : Complex.exp (r73_sourceZ r w)∈disk := by
+      simpa [disk,mem_ball,dist_zero_right] using hn.2
+    have hratio (v : ℂ) (hv : v∈c.zeros) : v/Complex.exp (r73_sourceZ r w)∈disk := by
+      have hh : ‖v/Complex.exp (r73_sourceZ r w)‖<1 := by
+        rw [norm_div]
+        exact (div_lt_one (norm_pos_iff.mpr (Complex.exp_ne_zero _))).2 ((hc.1 v hv).trans_lt hn.1)
+      simpa [disk,mem_ball,dist_zero_right] using hh
+    rw [hZ w] at hd
+    refine ⟨hd,?_,?_⟩
+    · have h := hratio a ha
+      rw [hZ w,← div_div] at h
+      exact h
+    · have h := hratio b hb
+      rw [hZ w,← div_div] at h
+      exact h
+  have he (w : ℂ) (hw : w∈goldberg_horizStrip (r73_sourceH r)) :
+      Complex.exp (J w)=c.f ((R:ℂ)*Complex.exp ((2*(Real.pi:ℂ)*Complex.I)*w))/
+        (Complex.exp ((2*(Real.pi:ℂ)*Complex.I)*w))^2 := by
+    have h := hex w hw
+    rw [Complex.exp_add,show 2*(2*(Real.pi:ℂ)*Complex.I)*w=
+      (2:ℕ)*( (2*(Real.pi:ℂ)*Complex.I)*w) by push_cast; ring,
+      Complex.exp_nat_mul,hZ w] at h
+    exact (eq_div_iff (pow_ne_zero _ (Complex.exp_ne_zero _))).2 h
+  obtain ⟨L,N,hL,hN,hdec,hder⟩ := r92_actual_log_split c.f H J a b R
+    (r73_sourceH r) hR hR1 (r73_sourceH_pos r hr hr1)
+    ((hc.1 a ha).trans_lt hRr) ((hc.1 b hb).trans_lt hRr)
+    hH hH0 hfac hJ hmap he
+  let g : ℂ → ℂ := fun z => L z+N z⁻¹
+  have hn : ContinuousOn (fun z : ℂ => N z⁻¹) (sphere (0:ℂ) 1) := by
+    apply hN.continuousOn.comp
+    · apply continuousOn_id.inv₀
+      intro z hz
+      have h : ‖z‖=1 := by simpa [mem_sphere,dist_zero_right] using hz
+      exact norm_ne_zero_iff.mp (by rw [h]; norm_num)
+    · intro z hz
+      have h : ‖z‖=1 := by simpa [mem_sphere,dist_zero_right] using hz
+      rw [mem_closedBall,dist_zero_right,norm_inv,h,inv_one]
+  have hg : ContinuousOn g (sphere (0:ℂ) 1) :=
+    (hL.continuousOn.mono sphere_subset_closedBall).add hn
+  refine ⟨g,hg,hdec,?_⟩
+  intro w hw
+  rw [r90_log_derivative_projection g L N hL hN hg (fun z hz => rfl) R w hw,
+    hder w hw,← mul_assoc,← pow_two,← Complex.ofReal_pow,hR2]
+
+
 end
 end Goldberg
 
 #print axioms Goldberg.r92_actual_log_split
+
+#print axioms Goldberg.r92_source_scale
+#print axioms Goldberg.r92_actual_g1_projection

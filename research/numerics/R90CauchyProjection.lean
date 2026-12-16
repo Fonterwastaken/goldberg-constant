@@ -1,8 +1,8 @@
 import Mathlib.Analysis.Complex.Harmonic.Poisson
 
 namespace NoWanderingDomains
-open Complex Metric Set MeasureTheory Real
-open scoped BigOperators
+open Complex Metric Set MeasureTheory Real Filter
+open scoped BigOperators Topology
 noncomputable section
 
 /-- The normalized complex Cauchy derivative kernel. On the unit
@@ -49,7 +49,7 @@ theorem r90_kernel_average (s : ℝ) (w : ℂ) (hs : 0≤s) (hw : ‖w‖<1) :
     have he : (fun z => (poissonKernel 0 w z:ℂ)) =
         poissonKernel 0 w • (fun _ : ℂ => (1:ℂ)) := by
       funext z
-      simp [Pi.smul_apply,Complex.real_smul]
+      simp [Pi.smul_apply,smul_eq_mul]
     rw [← he] at hh
     -- commute real part with the average
     have hc : ContinuousOn (poissonKernel 0 w) (sphere (0:ℂ) |(1:ℝ)|) := by
@@ -228,7 +228,7 @@ theorem r90_log_derivative_projection (g L N : ℂ → ℂ)
       _=2*(L v+N 0)-Real.circleAverage g 0 1 := by
         rw [Real.circleAverage_fun_sub h2 hgi,Real.circleAverage_fun_smul,h1,smul_eq_mul]
   have hLw : DifferentiableAt ℂ L w :=
-    hL.differentiableAt (closedBall_mem_nhds_of_mem hw)
+    hL.differentiableAt (Filter.mem_of_superset (isOpen_ball.mem_nhds hw) ball_subset_closedBall)
   have hlocal : P =ᶠ[𝓝 w] fun v => 2*(L v+N 0)-Real.circleAverage g 0 1 := by
     filter_upwards [isOpen_ball.mem_nhds hw] with v hv
     exact hP v hv

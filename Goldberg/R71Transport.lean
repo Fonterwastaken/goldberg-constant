@@ -75,8 +75,8 @@ def r71_transport_configuration (c : Configuration) (e : ℂ ≃ₜ ℂ)
   holomorphic := hF
   zeros := c.zeros.map e.toEquiv.toEmbedding
   ones := c.ones.map e.toEquiv.toEmbedding
-  zeros_nonempty := c.zeros_nonempty.map _
-  ones_nonempty := c.ones_nonempty.map _
+  zeros_nonempty := c.zeros_nonempty.map
+  ones_nonempty := c.ones_nonempty.map
   zeros_spec := by
     intro z
     obtain ⟨p,rfl⟩ := e.surjective z

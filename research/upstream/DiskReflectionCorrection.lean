@@ -302,7 +302,7 @@ theorem r81_actual_disk_straightening {k R : ℝ} (hk0 : 0≤k) (hk : k<1) :
   refine ⟨L,hL,?_⟩
   intro δ hδ0 hδ hsmall b g hbound hsupp hsm hc hμ hsym hg hgb
   obtain ⟨f,hf,hf1,hdet,hdz⟩ := exists_contDiffOne_principalSolution b hsm hc
-  have hh := hf.isHomeomorph
+  have hh := isHomeomorph_of_contDiffOne_principalSolution hf hf1 hdet
   let e0 : ℂ ≃ₜ ℂ := hh.homeomorph f
   have he0 : (e0 : ℂ → ℂ)=f := by
     funext z

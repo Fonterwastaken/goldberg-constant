@@ -23,8 +23,9 @@ theorem r93_shift_sum (s : Finset ℤ) (U : ℤ → ℂ) (m k : ℕ)
   have hsub : T ⊆ r93_window m (k+1) := by
     intro j hj
     obtain ⟨l,hl,rfl⟩ := Finset.mem_image.mp hj
-    have hl' := Finset.mem_Icc.mp hl
+    have hl' := Finset.mem_Icc.mp (show l∈Finset.Icc (-(m:ℤ)*(k:ℤ)) ((m:ℤ)*(k:ℤ)) from hl)
     have hi' := hs i hi
+    change l+i∈Finset.Icc (-(m:ℤ)*((k+1:ℕ):ℤ)) ((m:ℤ)*((k+1:ℕ):ℤ))
     apply Finset.mem_Icc.mpr
     push_cast
     constructor <;> nlinarith only [hl'.1,hl'.2,hi'.1,hi'.2]
@@ -67,19 +68,28 @@ theorem r93_exactCoeff_eval (s : Finset ℤ) (U : ℤ → ℂ) (m : ℕ)
   | succ k ih =>
       have hstep : r93_eval s U m (k+1) z =
           ((∑ i∈s,U i*z^i)*r93_eval s U m k z)/((k+1:ℕ):ℂ) := by
-        unfold r93_eval at ⊢
-        simp only [CertificateSoundness.exactCoeff]
-        simp_rw [div_mul_eq_mul_div]
-        rw [← Finset.sum_div]
-        simp_rw [Finset.sum_mul]
-        rw [Finset.sum_comm]
-        congr 1
-        apply Finset.sum_congr rfl
-        intro i hi
-        simp_rw [mul_assoc]
-        rw [← Finset.mul_sum,r93_shift_sum s U m k hs i hi z hz]
-        unfold r93_eval
-        ring
+        calc
+          _ = (∑ j∈r93_window m (k+1), (∑ i∈s,
+                U i*CertificateSoundness.exactCoeff s U k (j-i))*z^j)/((k+1:ℕ):ℂ) := by
+            unfold r93_eval
+            simp only [CertificateSoundness.exactCoeff]
+            simp_rw [div_mul_eq_mul_div]
+            rw [Finset.sum_div]
+          _ = (∑ i∈s,U i*(∑ j∈r93_window m (k+1),
+                CertificateSoundness.exactCoeff s U k (j-i)*z^j))/((k+1:ℕ):ℂ) := by
+            congr 1
+            simp_rw [Finset.sum_mul, mul_assoc]
+            rw [Finset.sum_comm]
+            apply Finset.sum_congr rfl
+            intro i hi
+            rw [Finset.mul_sum]
+          _ = _ := by
+            congr 1
+            rw [Finset.sum_mul]
+            apply Finset.sum_congr rfl
+            intro i hi
+            rw [r93_shift_sum s U m k hs i hi z hz]
+            ring
       rw [hstep,ih,Nat.factorial_succ,Nat.cast_mul,pow_succ]
       have h1 : (k.factorial:ℂ)≠0 := by exact_mod_cast Nat.factorial_ne_zero k
       have h2 : ((k+1:ℕ):ℂ)≠0 := by exact_mod_cast Nat.succ_ne_zero k

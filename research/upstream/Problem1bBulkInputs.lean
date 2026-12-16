@@ -77,8 +77,8 @@ theorem normalizedLog_positive (S : ExtremeSequence) (H : ℕ → ℂ → ℂ)
     ∀ᶠ n in atTop, 0<S.L n ∧ ∀ z∈closedBall (0:ℂ) R,
       0<(normalizedLog S H n z).re := by
   obtain ⟨D,hD,hsmall⟩ := admissible_global_smallness R (1/2) hR hR1 (by norm_num)
-  filter_upwards [(tendsto_atTop.mp (extreme_log_diverges S)) 1,
-    (tendsto_atTop.mp (extreme_deriv_diverges S)) (D+1)] with n hLn hn
+  filter_upwards [(Filter.tendsto_atTop.mp (extreme_log_diverges S)) 1,
+    (Filter.tendsto_atTop.mp (extreme_deriv_diverges S)) (D+1)] with n hLn hn
   have hL : 0<S.L n := by linarith
   refine ⟨hL,?_⟩
   intro z hz
@@ -120,7 +120,7 @@ theorem normalizedLog_ray_cutoff (S : ExtremeSequence) (H : ℕ → ℂ → ℂ)
   have hpos := (tendsto_order.mp hdiff).1 0 (mul_pos hK he)
   filter_upwards [hpos,extreme_ordered_escape S c hc (hcx.trans hx),
     extreme_ordered_escape S x (hc.trans hcx) hx,
-    (tendsto_atTop.mp (extreme_log_diverges S)) 1] with n hn hca hxb hLn
+    (Filter.tendsto_atTop.mp (extreme_log_diverges S)) 1] with n hn hca hxb hLn
   let f := S.f n
   let s := ‖S.b n‖
   let L := S.L n

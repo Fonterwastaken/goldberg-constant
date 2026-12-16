@@ -26,7 +26,9 @@ theorem extreme_reciprocal_deriv_small (S : ExtremeSequence) (e : ℝ) (he : 0 <
     (by norm_num : (0:ℝ)<1/4) (hd.diffContOnCl_ball (hsub.trans hDsub))
     (fun w hw => h (S.f n) (S.admissible n).1 (by linarith) w
       (hsub (sphere_subset_closedBall hw)))
-  exact hh.trans (by ring_nf)
+  calc
+    _ ≤ e/4/(1/4) := hh
+    _ = e := by ring
 
 theorem extreme_reciprocal_at_inner (S : ExtremeSequence) (n : ℕ) :
     reciprocalFactor (S.f n) (S.a n) = S.a n := by
@@ -116,7 +118,8 @@ theorem extreme_inner_one_derivative (S : ExtremeSequence) :
   have hf := ((hasDerivAt_id a).div hgd (hnz a haU)).congr_of_eventuallyEq heq
   have hform : a*deriv f a=1-deriv g a := by
     rw [hf.deriv]
-    simp only [id_eq,hga]
+    change a*((1*g a-a*deriv g a)/(g a)^2)=1-deriv g a
+    rw [hga]
     field_simp [ha0] <;> ring
   rw [dist_eq_norm]
   change ‖a*deriv f a-1‖<e
@@ -171,7 +174,7 @@ theorem extreme_inner_profile (S : ExtremeSequence) (K : Set ℂ)
   have hdiff : ‖g (a*w)-a‖≤t*‖a‖*(M+1) := by
     have hh := norm_sub_le w (1:ℂ)
     rw [norm_one] at hh
-    have hh' := mul_le_mul_of_nonneg_left (hh.trans (add_le_add_right (hMb w hw) 1))
+    have hh' := mul_le_mul_of_nonneg_left (hh.trans (by linarith only [hMb w hw]))
       (mul_nonneg ht.le (norm_nonneg a))
     exact (by simpa only [mul_assoc] using h : ‖g (a*w)-a‖≤t*‖a‖*‖w-1‖).trans hh'
   have hab : 0<‖a‖ := norm_pos_iff.mpr ha0
@@ -182,8 +185,11 @@ theorem extreme_inner_profile (S : ExtremeSequence) (K : Set ℂ)
     nlinarith only [htri,hdiff,hh,hab]
   have hgp : 0<‖g (a*w)‖ := (half_pos hab).trans_le hgB
   rw [hEq _ hzU]
+  have hgnz : g (a*w) ≠ 0 := hnz _ hzU
   have heq : a*w/g (a*w)-w = w*(a-g (a*w))/g (a*w) := by
-    field_simp [hnz _ hzU] <;> ring
+    apply (eq_div_iff hgnz).mpr
+    rw [sub_mul,div_mul_cancel₀ _ hgnz]
+    ring
   rw [heq,norm_div,norm_mul,norm_sub_rev]
   apply (div_lt_iff₀ hgp).mpr
   have hmul := mul_le_mul (hMb w hw) hdiff (norm_nonneg _) (zero_le_one.trans hM)

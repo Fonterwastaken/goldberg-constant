@@ -92,27 +92,19 @@ private theorem checkedUpper (e : Expr) (q : ℚ)
   verifyUpperBound h 0 (by norm_num [zeroBox,IntervalRat.mem_def])
 
 private theorem evRe (x y : Expr) : ev (eRe x y)=tauRe (ev x) (ev y) := by
-  simp [ev,eRe,eD,eX,eY,eL,c,tauRe,axisD,axisX,axisY,axisL]
+  simp [ev,eRe,eD,eX,eY,eL,c,tauRe,axisD,axisX,axisY,axisL] <;> norm_num
 private theorem evIm (x y : Expr) : ev (eIm x y)=tauIm (ev x) (ev y) := by
-  simp [ev,eIm,eD,eX,eY,eL,c,tauIm,axisD,axisX,axisY,axisL]
+  simp [ev,eIm,eD,eX,eY,eL,c,tauIm,axisD,axisX,axisY,axisL] <;> norm_num
 private theorem evP2 (u v : Expr) : ev (eP2 u v)=p2sq (ev u) (ev v) := by
-  simp [ev,eP2,eQr,eQi,ePi,c,p2sq,qr,qi,MathConst.toReal]
+  simp [ev,eP2,eQr,eQi,ePi,c,p2sq,qr,qi,MathConst.toReal] <;> norm_num
 private theorem evP3 (u v : Expr) : ev (eP3 u v)=p3sq (ev u) (ev v) := by
-  simp [ev,eP3,eQr,eQi,ePi,c,p3sq,qr,qi,MathConst.toReal]
+  simp [ev,eP3,eQr,eQi,ePi,c,p3sq,qr,qi,MathConst.toReal] <;> norm_num
 private theorem evLow (x y : Expr) : ev (eLow x y)=lower (ev x) (ev y) := by
-  unfold eLow
-  change Real.log 16-Real.pi*ev (eIm x y)+
-    2*Real.log (ev (eP2 (eRe x y) (eIm x y))-ev eErr)-
-    2*Real.log (ev (eP3 (eRe x y) (eIm x y))+ev eErr)=_
-  rw [evP2,evP3,evRe,evIm]
-  simp [ev,eErr,c,lower,err]
+  simp [ev,eLow,eErr,eP2,eP3,eQr,eQi,eRe,eIm,eD,eX,eY,eL,ePi,c,
+    lower,err,p2sq,p3sq,qr,qi,tauRe,tauIm,axisD,axisX,axisY,axisL,MathConst.toReal] <;> norm_num
 private theorem evHigh (x y : Expr) : ev (eHigh x y)=upper (ev x) (ev y) := by
-  unfold eHigh
-  change Real.log 16-Real.pi*ev (eIm x y)+
-    2*Real.log (ev (eP2 (eRe x y) (eIm x y))+ev eErr)-
-    2*Real.log (ev (eP3 (eRe x y) (eIm x y))-ev eErr)=_
-  rw [evP2,evP3,evRe,evIm]
-  simp [ev,eErr,c,upper,err]
+  simp [ev,eHigh,eErr,eP2,eP3,eQr,eQi,eRe,eIm,eD,eX,eY,eL,ePi,c,
+    upper,err,p2sq,p3sq,qr,qi,tauRe,tauIm,axisD,axisX,axisY,axisL,MathConst.toReal] <;> norm_num
 
 private def slack : ℚ := 1/1000000000
 private def pointCheck (x y lo hi : ℚ) : Bool :=
@@ -126,7 +118,7 @@ private theorem pointCheck_sound (x y lo hi : ℚ)
     (h : pointCheck x y lo hi = true) :
     PointBox (x:ℝ) (y:ℝ) (lo:ℝ) (hi:ℝ) := by
   simp only [pointCheck,Bool.and_eq_true] at h
-  obtain ⟨⟨⟨⟨h1,h2⟩,h3⟩,h4⟩,h5⟩ := h
+  obtain ⟨h1,h2,h3,h4,h5⟩ := h
   have H1 := checkedLower _ _ h1
   have H2 := checkedLower _ _ h2
   have H3 := checkedLower _ _ h3
@@ -137,7 +129,7 @@ private theorem pointCheck_sound (x y lo hi : ℚ)
   rw [evP3,evRe,evIm] at H3
   rw [evLow] at H4
   rw [evHigh] at H5
-  push_cast [slack] at H1 H2 H3 H4 H5
+  simp only [slack,Rat.cast_add,Rat.cast_sub,Rat.cast_div,Rat.cast_ofNat] at H1 H2 H3 H4 H5
   simp only [ev,c,Expr.eval_const] at H1 H2 H3 H4 H5
   norm_num [slack] at H1 H2 H3 H4 H5
   unfold PointBox err

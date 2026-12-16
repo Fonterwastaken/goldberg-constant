@@ -274,3 +274,5 @@ R54E/R55C-D: 19 declarations confirmed in 49766727050, remaining two failing mod
 
 
 R54 closed for eb5b1578 (library and dependency audit PASS; release gate FAIL as final theorem absent). R55F uses explicit LeanCert checked expression API, no tactic reification or native trust; fixes observed ModularOrbit quotient failures. See [R55_DIRECT_CERTIFICATES.md](R55_DIRECT_CERTIFICATES.md). New proof sources pending CI. No core mathematical gate closed.
+
+R56 classical classification refinement: BE Theorem 3.1 even length estimate forces L=4 for abelianization (3,1), trace<=14, hence W=A^3B up to cyclic conjugation. No extremality assumption. See [R56_CLASSICAL_REDUCTION.md](R56_CLASSICAL_REDUCTION.md). Fix direct certificate conjunction association and scalar cast/quotient proof source. R56 still open, no change to mathematical gates.

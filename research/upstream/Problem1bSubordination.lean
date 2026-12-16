@@ -121,7 +121,7 @@ theorem goldberg_centered_subordination (f : ℂ → ℂ)
   let U : Set ℂ := {z | 0 < z.im}
   let Uhi : Set ℂ := {z | A < z.im}
   have hUopen : IsOpen U := isOpen_lt continuous_const Complex.continuous_im
-  have hUconv : Convex ℝ U := Complex.convex_halfSpace_im_gt 0
+  have hUconv : Convex ℝ U := convex_halfSpace_im_gt 0
   have hhiU : Uhi ⊆ U := fun _ hz => hApos.trans hz
   have hQsmall (z : ℂ) (hz : z ∈ Uhi) : Q z ∈ ball (0 : ℂ) r := by
     rw [mem_ball_zero_iff]
@@ -191,7 +191,7 @@ theorem goldberg_centered_subordination (f : ℂ → ℂ)
     rw [cayleyToHalfPlane_halfPlaneToCayley hτ₀]
     exact Function.Periodic.qParam_right_inv (by norm_num : (2 : ℝ) ≠ 0) hVne
   have hmatch : ∀ z ∈ Uhi, W z = V (Q z) :=
-    goldberg_local_chart_match (Complex.convex_halfSpace_im_gt A).isPreconnected hS hinj
+    goldberg_local_chart_match (convex_halfSpace_im_gt A).isPreconnected hS hinj
       (hW.continuousOn.mono hhiU)
       (hV.comp hQhol.continuous.continuousOn hQsmall)
       (fun z hz => (hVprop (Q z) (hQsmall z hz)).1)

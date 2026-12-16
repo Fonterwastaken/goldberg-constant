@@ -1,5 +1,6 @@
 import Problem1bModular
 import Mathlib.NumberTheory.ModularForms.Bounds
+import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
 
 /- Global radial growth via the permutation-invariant logarithmic height of
    lambda. This avoids formalizing Jacobi's infinite product. -/
@@ -172,7 +173,7 @@ theorem upperHeight_fd_bound :
       calc
         Real.exp (-Real.pi*τ.im) ≤ Real.exp (-Real.log 512) := Real.exp_le_exp.mpr (by linarith)
         _ = 1/512 := by rw [Real.exp_neg,Real.exp_log (by norm_num : (0:ℝ)<512),one_div]
-    exact (upperHeight_cusp τ hy hs).trans (add_le_add_left (le_max_right _ _) _)
+    exact (upperHeight_cusp τ hy hs).trans (by have hc : Real.log 2 ≤ C := le_max_right _ _; linarith)
 
 /-- The exact coefficient 1 in the height distortion is elementary. -/
 theorem goldberg_height_distortion (γ : SL(2,ℤ)) (τ : UpperHalfPlane) :
@@ -202,7 +203,7 @@ theorem goldberg_global_height :
   obtain ⟨γ,hγ⟩ := ModularGroup.exists_smul_mem_fd τ
   rw [← upperHeight_invariant γ τ]
   exact (hfd (γ • τ) hγ).trans
-    (add_le_add_right (mul_le_mul_of_nonneg_left (goldberg_height_distortion γ τ) Real.pi_pos.le) C)
+    (by linarith [mul_le_mul_of_nonneg_left (goldberg_height_distortion γ τ) Real.pi_pos.le])
 
 /-- Global logarithmic growth of the concrete q-disk function B.
     The leading constant is exactly pi². -/
@@ -237,6 +238,7 @@ theorem goldberg_global_q_bound :
     have hqEq : ‖q‖ = Real.exp (-Real.pi*τ.im) := by
       have hh := Function.Periodic.norm_qParam (h := 2) (τ:ℂ)
       rw [hτ,Function.Periodic.qParam_right_inv (by norm_num : (2:ℝ)≠0) hq0] at hh
+      rw [show τ.im = (Function.Periodic.invQParam 2 q).im from rfl]
       convert hh using 1 <;> ring
     have hy : τ.im < 1/2 := by
       have h := lt_of_not_ge ht

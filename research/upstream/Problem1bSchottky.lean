@@ -140,7 +140,9 @@ theorem goldberg_schottky_half (M : ℝ) (hM : 0 ≤ M) :
       dsimp [m]
       rw [norm_div]
       norm_num
-      linarith [norm_add_le (s 0) (1:ℂ)]
+      have hh := norm_add_le (s 0) (1:ℂ)
+      rw [norm_one] at hh
+      linarith
     have hmin : 1/4 ≤ ‖m 0‖ := by
       dsimp [m]
       rw [norm_div]
@@ -184,7 +186,8 @@ theorem goldberg_schottky_half (M : ℝ) (hM : 0 ≤ M) :
     rw [he]
     have hh := norm_sub_le (1:ℂ) (g z)
     rw [norm_one] at hh
-    exact hh.trans ((add_le_add_left hb 1).trans (le_max_right _ _))
+    have hCmax : 1+(2*D+1)^2 ≤ C := le_max_right _ _
+    linarith
   have hfL : f 0 ∈ L := ⟨hf0.trans (le_max_left _ _),le_of_not_gt h0,le_of_not_gt h1⟩
   exact (hbound f hf hfn hfL z hz).trans (le_max_left _ _)
 

@@ -7,6 +7,8 @@ open Complex Set MeasureTheory AddCircle
 open scoped BigOperators
 noncomputable section
 
+local instance : Fact (0<(1:ℝ)) := ⟨by norm_num⟩
+
 /-- Identify the actual interval coefficients with the library's
 interval Fourier coefficients, without a periodic extension premise. -/
 theorem r64_coeffOn (f : ℝ → ℂ) (n : ℤ) :

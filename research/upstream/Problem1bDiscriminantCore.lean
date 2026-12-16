@@ -107,7 +107,10 @@ theorem finite_modular_orbit_unique (R : Fin 3 → ℂ → ℂ)
   let Y' := max Y σ.im
   let K := ModularGroup.fd ∩ {u : UpperHalfPlane | u.im≤Y'}
   have hK : IsCompact K := ModularGroup.isCompact_truncatedFundamentalDomain Y'
-  have hσK : σ∈K := ⟨hγ,le_max_right _ _⟩
+  have hσK : σ∈K := by
+    refine ⟨hγ,?_⟩
+    change σ.im≤max Y σ.im
+    exact le_max_right _ _
   obtain ⟨u,hu,humax⟩ := hK.exists_isMaxOn ⟨σ,hσK⟩ hVc.continuousOn
   have hlarge0 := humax hσK
   rw [hσ] at hlarge0
@@ -137,7 +140,7 @@ theorem finite_modular_orbit_unique (R : Fin 3 → ℂ → ℂ)
     intro w hw
     exact (hle j ⟨w,hw⟩).trans ((hglobal ⟨w,hw⟩).trans_eq hj)
   have heq := Complex.eqOn_of_isPreconnected_of_isMaxOn_norm
-    (Complex.convex_halfSpace_im_gt 0).isPreconnected (isOpen_lt continuous_const Complex.continuous_im)
+    (convex_halfSpace_im_gt 0).isPreconnected (isOpen_lt continuous_const Complex.continuous_im)
     ((hHol j).sub_const 1) u.im_pos hmax
   let w : UpperHalfPlane := ⟨((max Y 1+1:ℝ):ℂ)*Complex.I,by
     simp [Complex.mul_im]; linarith [le_max_right Y 1]⟩

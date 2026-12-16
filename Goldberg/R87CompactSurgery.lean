@@ -83,7 +83,11 @@ theorem r87_critical_divided_difference (c : Configuration) (d : ℂ) (ρ : ℝ)
   · exact (Complex.differentiableOn_dslope
       (isOpen_ball.mem_nhds (mem_ball_self hρ : d∈ball d ρ))).2 (hd.mono hball)
   · intro z hz hzd
-    rw [dslope_of_ne _ hzd,slope_def_field,hcrit,sub_zero]
+    have he : (z-d)*dslope (deriv c.f) d z=deriv c.f z-deriv c.f d := by
+      simpa [smul_eq_mul] using sub_smul_dslope (deriv c.f) d z
+    rw [hcrit,sub_zero] at he
+    apply (eq_div_iff (sub_ne_zero.mpr hzd)).2
+    simpa [mul_comm] using he
 
 end
 end Goldberg

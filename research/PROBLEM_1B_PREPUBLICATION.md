@@ -192,3 +192,24 @@ The last declaration compiled in the otherwise failing Problem1bSharpFinal file.
 New bulk proof modules: Problem1bBulkUnique (finite-test uniqueness via Schwarz–Pick), Problem1bBulkInputs (actual logarithmic factors and ray envelope), Problem1bBulkConvergence (Montel plus uniqueness of all subsequential limits). These are proof scripts, not verified declarations yet. PROBLEM_1B_REMAINING_EXACT.md gives the exact remaining mathematical argument including the moving-point Schwarz–Pick estimate, critical-point assembly, and the Jacobi theta ratio to series bridge. The latter still requires a genuine formal proof or an explicitly equivalent formulation of the release contract, not a silent substitution.
 
 New full workflow trigger: 86de292d0580184c2d42431b8ee2c504ba65033cad348c8e327ea33400ab4904. The original full release gate remains CLOSED until the three exact final declarations and dependencies compile. No external submission, independent review or novelty determination made.
+
+
+## G16: exact analytic-order leading limit certified; extended release still closed
+
+Run 49791661359 (86de292d0580184c2d42431b8ee2c504ba65033cad348c8e327ea33400ab4904) successfully compiled Problem1bSharpFinal including Goldberg1bPortable.sharp_final. Run 49810375137 (3e69d280d0c6c51e5cf6ef17ec384a326e2b09135df9738fd0c057630657bff3) successfully compiled Problem1bSharpFinal, Problem1bOrderRelease and Problem1bRigidityCore. In the actual logs:
+- Goldberg1bPortable.sharp_final depends on [propext, Classical.choice, Quot.sound].
+- Goldberg1bOrderRelease.sharp_final depends on [propext, Classical.choice, Quot.sound].
+- Goldberg1bPortable.extreme_delta_ratio depends on [propext, Classical.choice, Quot.sound].
+
+The exact analytic-order model, all equivalences of the radius classes and their derivative suprema, and the original leading asymptotic on this model are now kernel-certified in the common v4.33 toolchain. This is not a green full extended release job: the inner and bulk modules still had compilation errors in that run. Patched the observed inner errors in 5824eb29716a8e8000c2c595ff0987858ec4ef7acf9577751fc285996196e6be, and bulk uniqueness errors in 33752370c90aa40afbb401c7e185872b9b739f75ba971835f099f410e507b0ab. The old v4.19 release script still requires the three original final declarations; it has not been bypassed.
+
+New Lean scripts for the remaining extended theorem:
+- Problem1bPhaseNome: off-pole estimate in q coordinates and nonpole sequences.
+- Problem1bMovingSchwarz: actual disk-factor Schwarz–Pick, radial deficit and moving-point phase control.
+- Problem1bBoundaryCoordinates: actual diameter subordination and inverse coordinate, including the exact formula at the moving boundary scale.
+- Problem1bCriticalCore: exact critical equation, localization on every fixed physical disk, and scaled identity.
+- Problem1bCriticalScale: locally uniform exponent and scaled profile, with compact composition lemma.
+- Problem1bCriticalZeros: compact zero exhaustion, selected critical point, simplicity and critical value.
+- Problem1bSeriesRearrange: absolute convergence and rearrangement of the exact double series. This does not yet prove the Jacobi theta product ratio or equality between B_series and B_concrete.
+
+These new scripts are not yet certified. They are included in the workflow at revision 0580b999ffd4966f1b9070a36570dd1db41fe61384710a431555fc14ab049f47. Remaining mathematical integration: derive boundary selection of the actual sequence of subordination maps from the bulk limit, prove boundary profile and outer derivative convergence, finish the classical theta product bridge, and transfer all rigidity conclusions to the exact original release types. Then compile the complete exact release gate. No independent review, priority claim, external announcement or submission has been made.

@@ -60,7 +60,7 @@ theorem configuration_modular_deck_global (c : Configuration) (r : ℝ)
   let G1 : C(U,ℂ) := ⟨fun z => ((γ • T z : UpperHalfPlane):ℂ),
     UpperHalfPlane.continuous_coe.comp (by
       change Continuous (fun z : U => ((γ : SL(2,ℝ)) • T z))
-      exact (continuous_const_smul γ).comp hT)⟩
+      exact (continuous_const_smul (γ : SL(2,ℝ))).comp hT)⟩
   let G2 : C(U,ℂ) := ⟨fun z => (T (shift z):ℂ),
     UpperHalfPlane.continuous_coe.comp (hT.comp hshift)⟩
   let f0 : C(U,ℂ) := ⟨fun z => c.f (Complex.exp z.val), by

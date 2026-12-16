@@ -21,7 +21,8 @@ theorem configuration_modular_lift (c : Configuration) (r : ℝ)
   · apply c.holomorphic.mono
     intro z hz
     change z ∈ ball (0 : ℂ) 1
-    rwa [mem_ball,dist_zero_right]
+    rw [mem_ball,dist_zero_right]
+    exact hz.2
   · intro z hz hz1
     have hd : z ∈ disk := by simpa [disk,mem_ball,dist_zero_right] using hz1
     constructor
@@ -47,6 +48,7 @@ theorem configuration_modular_deck_pointwise (c : Configuration) (r : ℝ)
   intro w hw
   let p : ℂ := 2 * (Real.pi : ℂ) * Complex.I
   have hw' : w+p ∈ goldberg_logStrip r := by
+    change Real.log r < w.re ∧ w.re < 0 at hw
     change Real.log r < (w+p).re ∧ (w+p).re < 0
     simpa [p,Complex.add_re,Complex.mul_re] using hw
   have hp : Complex.exp (w+p) = Complex.exp w := by

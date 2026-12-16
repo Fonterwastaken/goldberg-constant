@@ -111,7 +111,8 @@ theorem normalizedLog_ray_cutoff (S : ExtremeSequence) (H : ℕ → ℂ → ℂ)
   let E := K/2+C-Real.log x
   have hK : 0<K := by dsimp [K]; positivity
   have hδ : Tendsto S.delta atTop (𝓝 0) := by
-    simpa [ExtremeSequence.delta] using (tendsto_const_nhds (x:=(1:ℝ))).sub (extreme_outer_norm_tends_one S)
+    change Tendsto (fun n => 1-‖S.b n‖) atTop (𝓝 0)
+    simpa only [sub_self] using (tendsto_const_nhds (x:=(1:ℝ))).sub (extreme_outer_norm_tends_one S)
   have hdiff : Tendsto (fun n => (S.delta n*S.L n)*(A+e)-(K*A+S.delta n*E))
       atTop (𝓝 (K*e)) := by
     have h := ((extreme_delta_log_limit S).mul (tendsto_const_nhds (x:=A+e))).sub

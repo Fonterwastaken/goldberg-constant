@@ -125,8 +125,7 @@ theorem r77_actual_zero_mode {h : ℝ} (hh : 0<h) (g : ℂ → ℂ)
     have hre := Complex.reCLM.intervalIntegral_comp_comm hf
     simp only [Complex.reCLM_apply] at hre
     have he : (∫ x in (0:ℝ)..1,(f x).re)=a.re := by
-      rw [← hre]
-      exact congrArg Complex.re (ha z hz0 hz1)
+      exact hre.symm.trans (congrArg Complex.re (ha z hz0 hz1))
     have hU : Continuous (fun x => U x z) := by
       have hEq : (fun x => U x z)=fun x => (f x).re-k*z := by
         funext x

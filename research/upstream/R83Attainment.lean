@@ -117,9 +117,142 @@ theorem r83_disk_normal (r : ℝ) (hr : r<1) : IsNormal (enclosingFamily r) disk
   rintro f ⟨c,hc,rfl⟩
   exact c.holomorphic
 
+/-- Exterior fibre enclosure of the Euclidean limit. Use Hurwitz
+only on a small ball separated from the limiting radius; any
+forbidden zero there would force a constant limit on the disk. -/
+theorem r83_limit_enclosure (c : ℕ → Configuration) (r : ℕ → ℝ)
+    (a : ℝ) (hr : Tendsto r atTop (𝓝 a)) (hc : ∀ n,(c n).Encloses (r n))
+    (f : ℂ → ℂ) (hlim : TendstoLocallyUniformlyOn (fun n => (c n).f) f atTop disk)
+    (hf : DifferentiableOn ℂ f disk) (hne : ∀ v,∃ w∈disk,f w≠v)
+    (v : ℂ) (hv : v=0 ∨ v=1) :
+    ∀ z∈disk,f z=v → ‖z‖≤a := by
+  intro z hz hval
+  by_contra! hbad
+  let b := (a+‖z‖)/2
+  have hb : a<b := by dsimp [b]; linarith
+  have hbz : b<‖z‖ := by dsimp [b]; linarith
+  have hopen : IsOpen (disk ∩ {w : ℂ | b<‖w‖}) :=
+    isOpen_ball.inter (isOpen_lt continuous_const continuous_norm)
+  obtain ⟨ρ,hρ,hball⟩ := Metric.isOpen_iff.mp hopen z ⟨hz,hbz⟩
+  obtain ⟨N,hN⟩ := Filter.eventually_atTop.mp (hr.eventually_lt_const hb)
+  have hsub : ball z ρ ⊆ disk := fun w hw => (hball hw).1
+  let F : ℕ → ℂ → ℂ := fun n w => (c (n+N)).f w-v
+  let g : ℂ → ℂ := fun w => f w-v
+  have hseq : TendstoLocallyUniformlyOn (fun n => (c (n+N)).f) f atTop disk := by
+    intro u hu x hx
+    obtain ⟨t,ht,he⟩ := hlim u hu x hx
+    refine ⟨t,ht,?_⟩
+    exact (tendsto_add_atTop_nat N).eventually he
+  have hshift : TendstoLocallyUniformlyOn F g atTop (ball z ρ) :=
+    hurwitz4 (hseq.mono hsub) (uniformContinuous_id.sub uniformContinuous_const)
+  have hzero (n : ℕ) (w : ℂ) (hw : w∈ball z ρ) : F n w≠0 := by
+    intro he
+    have hh : (c (n+N)).f w=v := sub_eq_zero.mp he
+    have hrw := (hN (n+N) (Nat.le_add_left N n)).trans (hball hw).2
+    rcases hv with hv|hv
+    · have hmark := ((c (n+N)).zeros_spec w).2 ⟨hsub hw,hh.trans hv⟩
+      exact (not_le_of_gt hrw) ((hc (n+N)).1 w hmark)
+    · have hmark := ((c (n+N)).ones_spec w).2 ⟨hsub hw,hh.trans hv⟩
+      exact (not_le_of_gt hrw) ((hc (n+N)).2 w hmark)
+  have he := eqOn_zero_of_tendstoLocallyUniformlyOn_of_ne_zero isOpen_ball
+    (convex_ball z ρ).isPreconnected
+    (fun n => ((c (n+N)).holomorphic.sub_const v).mono hsub)
+    hzero hshift (mem_ball_self hρ) (sub_eq_zero.mpr hval)
+  have hg : AnalyticOnNhd ℂ g disk := fun w hw =>
+    (hf.sub_const v).analyticAt (isOpen_ball.mem_nhds hw)
+  have hloc : g =ᶠ[𝓝 z] 0 := by
+    filter_upwards [isOpen_ball.mem_nhds (mem_ball_self hρ)] with w hw
+    exact he w hw
+  have hconst := hg.eqOn_zero_of_preconnected_of_eventuallyEq_zero
+    (convex_ball (0:ℂ) 1).isPreconnected hz hloc
+  obtain ⟨w,hw,hneq⟩ := hne v
+  exact hneq (sub_eq_zero.mp (hconst hw))
+
+/-- Attainment along any actual minimizing sequence with a fixed
+upper enclosure below 1. This constructs the limiting Configuration
+and does not assume its existence, finite fibres or multiplicities. -/
+theorem r83_attain_sequence (c : ℕ → Configuration) (r : ℕ → ℝ)
+    (a r₀ : ℝ) (ha : a≤r₀) (hr₀ : r₀<1)
+    (hr : Tendsto r atTop (𝓝 a))
+    (hc : ∀ n,(c n).Encloses (r n)) (hcap : ∀ n,r n≤r₀) :
+    ∃ d : Configuration,d.Encloses a := by
+  have henc (n : ℕ) : (c n).Encloses r₀ :=
+    ⟨fun z hz => ((hc n).1 z hz).trans (hcap n),
+      fun z hz => ((hc n).2 z hz).trans (hcap n)⟩
+  let seq : ℕ → enclosingFamily r₀ := fun n => ⟨(c n).f,c n,henc n,rfl⟩
+  obtain ⟨φ,hφ,f,hlim⟩ := r83_disk_normal r₀ hr₀ seq
+  have hlim' : TendstoLocallyUniformlyOn (fun n => (c (φ n)).f) f atTop disk := hlim
+  have hf := hlim'.differentiableOn (Filter.Eventually.of_forall fun n => (c (φ n)).holomorphic) isOpen_ball
+  let R : ℝ := (max r₀ 0+1)/2
+  have hm : max r₀ 0<1 := max_lt_iff.mpr ⟨hr₀,by norm_num⟩
+  have hR : 0<R := by dsimp [R]; linarith [le_max_right r₀ 0]
+  have hrR : r₀<R := by dsimp [R]; linarith [le_max_left r₀ 0]
+  have hR1 : R<1 := by dsimp [R]; linarith
+  have hs : sphere (0:ℂ) R ⊆ disk :=
+    sphere_subset_closedBall.trans (closedBall_subset_ball hR1)
+  have hun := (tendstoLocallyUniformlyOn_iff_forall_isCompact isOpen_ball).mp hlim'
+    (sphere (0:ℂ) R) hs (isCompact_sphere _ _)
+  have hne (v : ℂ) : ∃ w∈disk,f w≠v := by
+    by_contra! he
+    apply r77_no_constant_boundary (fun n => c (φ n)) r₀ R hR hR1 hrR
+      (fun n => henc (φ n)) v
+    intro ε hε
+    obtain ⟨N,hN⟩ := Filter.eventually_atTop.mp ((Metric.tendstoUniformlyOn_iff.mp hun) ε hε)
+    refine ⟨N,?_⟩
+    intro n hn w hw
+    have hh := hN n hn w hw
+    rw [he w (hs hw)] at hh
+    exact (by simpa only [dist_eq_norm,norm_sub_rev] using hh : ‖(c (φ n)).f w-v‖<ε).le
+  have hext (w : ℂ) (hw : w∈disk) (hv : f w=0 ∨ f w=1) : ‖w‖≤a := by
+    rcases hv with h|h
+    · exact r83_limit_enclosure (fun n => c (φ n)) (fun n => r (φ n)) a
+        (hr.comp hφ.tendsto_atTop) (fun n => hc (φ n)) f hlim' hf hne 0 (Or.inl rfl) w hw h
+    · exact r83_limit_enclosure (fun n => c (φ n)) (fun n => r (φ n)) a
+        (hr.comp hφ.tendsto_atTop) (fun n => hc (φ n)) f hlim' hf hne 1 (Or.inr rfl) w hw h
+  let m : ℂ → ℝ := fun w => min ‖f w‖ ‖f w-1‖
+  have hmcont : ContinuousOn m (sphere (0:ℂ) R) :=
+    ((hf.continuousOn.mono hs).norm).min (((hf.continuousOn.mono hs).sub continuousOn_const).norm)
+  have hsp : (sphere (0:ℂ) R).Nonempty := by
+    refine ⟨(R:ℂ),?_⟩
+    simp [mem_sphere,dist_zero_right,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hR]
+  obtain ⟨w,hw,hmmin⟩ := (isCompact_sphere (0:ℂ) R).exists_isMinOn hsp hmcont
+  have hmw : 0<m w := by
+    have hn : ‖w‖=R := by simpa [mem_sphere,dist_zero_right] using hw
+    have h0 : f w≠0 := by
+      intro he
+      have hh := hext w (hs hw) (Or.inl he)
+      rw [hn] at hh
+      linarith
+    have h1 : f w-1≠0 := by
+      intro he
+      have hh := hext w (hs hw) (Or.inr (sub_eq_zero.mp he))
+      rw [hn] at hh
+      linarith
+    exact lt_min (norm_pos_iff.mpr h0) (norm_pos_iff.mpr h1)
+  obtain ⟨N,hN⟩ := Filter.eventually_atTop.mp ((Metric.tendstoUniformlyOn_iff.mp hun) (m w) hmw)
+  have hclose : ∀ z∈sphere (0:ℂ) R,‖(c (φ N)).f z-f z‖<min ‖f z‖ ‖f z-1‖ := by
+    intro z hz
+    have hh := hN N le_rfl z hz
+    exact (by simpa only [dist_eq_norm,norm_sub_rev] using hh : ‖(c (φ N)).f z-f z‖<m w).trans_le (hmmin hz)
+  obtain ⟨d,hdf,_,_,_⟩ := r82_limit_configuration f (c (φ N)) r₀ R hrR hR hR1 hf hne
+    (fun z hz hv => (hext z hz hv).trans ha) (henc (φ N)) hclose
+  refine ⟨d,?_,?_⟩
+  · intro z hz
+    have hh := (d.zeros_spec z).1 hz
+    rw [hdf] at hh
+    exact hext z hh.1 (Or.inl hh.2)
+  · intro z hz
+    have hh := (d.ones_spec z).1 hz
+    rw [hdf] at hh
+    exact hext z hh.1 (Or.inr hh.2)
+
+
 end
 end Goldberg
 
 #print axioms Goldberg.r83_circle_bounded
 #print axioms Goldberg.r83_disk_bounded
 #print axioms Goldberg.r83_disk_normal
+
+#print axioms Goldberg.r83_limit_enclosure
+#print axioms Goldberg.r83_attain_sequence

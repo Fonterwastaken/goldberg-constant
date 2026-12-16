@@ -39,16 +39,19 @@ theorem cayley_derivative {T : ℂ} (hT : 0 < T.re) :
   have h := ((hasDerivAt_id T).const_sub (1:ℂ)).div
     ((hasDerivAt_id T).const_add (1:ℂ)) (cayley_den hT)
   have hnum : -1*(1+T)-(1-T)*1 = (-2:ℂ) := by ring
-  change HasDerivAt (fun z : ℂ => (1-z)/(1+z)) (-2/(1+T)^2) T
-  convert h using 1 <;> simp only [id_eq] <;> ring
+  change HasDerivAt (fun z : ℂ => (1-z)/(1+z)) ((-1*(1+T)-(1-T)*1)/(1+T)^2) T at h
+  rw [hnum] at h
+  exact h
 
 theorem perturb_hasDerivAt (β ε : ℝ) (w : ℂ) (hw : 0 ≤ w.re) :
     HasDerivAt (perturb β ε) (1+(ε:ℂ)*(1+w)⁻¹) w := by
   have hslit : 1+w∈Complex.slitPlane := Complex.mem_slitPlane_iff.mpr (Or.inl (by simp; linarith))
   have hl := (Complex.hasDerivAt_log hslit).comp w ((hasDerivAt_id w).const_add (1:ℂ))
-  have h := ((hasDerivAt_id w).add_const (β:ℂ)).add (hl.const_mul (ε:ℂ))
-  change HasDerivAt (fun z : ℂ => z+(β:ℂ)+(ε:ℂ)*Complex.log (1+z)) _ w
-  simpa only [id_eq,one_mul,mul_one] using h
+  have hl' : HasDerivAt (fun z : ℂ => Complex.log (1+z)) ((1+w)⁻¹) w := by
+    simpa [Function.comp_def] using hl
+  have hleft : HasDerivAt (fun z : ℂ => z+(β:ℂ)) 1 w := (hasDerivAt_id w).add_const _
+  have hright : HasDerivAt (fun z : ℂ => (ε:ℂ)*Complex.log (1+z)) ((ε:ℂ)*(1+w)⁻¹) w := hl'.const_mul _
+  exact hleft.fun_add hright
 
 noncomputable def beta (v : ℝ) : ℝ := (1-v)/2
 noncomputable def epsilon (v : ℝ) : ℝ := (1-v)/(2*Real.log (1+v))

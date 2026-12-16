@@ -52,8 +52,10 @@ theorem quadratic_radius_lower (r : ℝ) (hr : 1/2 < r) (hr1 : r < 1) :
     simpa only [mul_zero, sub_zero, Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_add]
       using (p_deriv (a : ℂ) (b : ℂ) 0).deriv
   have hpos : 0 < (a+b)/(a*b) := div_pos (add_pos ha hb) (mul_pos ha hb)
+  have hd : Differentiable ℂ (p (a : ℂ) (b : ℂ)) :=
+    fun z => (p_deriv (a : ℂ) (b : ℂ) z).differentiableAt
   refine ⟨p (a : ℂ) (b : ℂ), ⟨?_, ?_⟩, ?_⟩
-  · refine ⟨(fun z => (p_deriv _ _ z).differentiableAt).differentiableOn,
+  · refine ⟨hd.differentiableOn,
       by simp [p], ?_, p_order_zero _ _ haC hbC (by rw [hsC]; norm_num), ?_,
       {(a : ℂ),(b : ℂ)}, fun _ => 1, ?_, ?_, ?_⟩
     · rw [hval]
@@ -123,12 +125,16 @@ theorem sharp_limit_of_analytic_estimates (hu : UpperInput) (hl : LowerInput) :
   have he4 : 0 < e/4 := by positivity
   obtain ⟨x,hcx,hx,hfac⟩ :=
     upper_factor_attains (1/2) (e/(4*K)) (by norm_num) (by norm_num) (by positivity)
-  have hprod : (e/(4*K))*(4*K)=e := by field_simp
+  have hprod : (e/(4*K))*(4*K)=e := by field_simp [hK.ne']
   have hfac' : K*upperFactor (1/2) x=K+e/4 := by rw [hfac]; nlinarith
   obtain ⟨Ru,hRu,huR⟩ := hu (1/2) x (by norm_num) hcx hx (e/4) he4
   have hchoose : ∃ η v : ℝ, 0 < η ∧ η < 1 ∧ 0 < v ∧ v < 1 ∧
       K-e/4 < K*(1-η)*v := by
-    by_contra! h
+    by_contra hn
+    have h : ∀ η v : ℝ, 0 < η → η < 1 → 0 < v → v < 1 →
+        K*(1-η)*v ≤ K-e/4 := by
+      intro η v hη hη1 hv hv1
+      exact le_of_not_gt (fun hgap => hn ⟨η,v,hη,hη1,hv,hv1,hgap⟩)
     have hh := lower_endpoint K (K-e/4) hK h
     linarith
   obtain ⟨η,v,hη,hη1,hv,hv1,hgap⟩ := hchoose

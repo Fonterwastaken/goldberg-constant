@@ -35,14 +35,16 @@ jobs:
           git -C /tmp/nwd fetch --no-tags --depth=1 origin 0a6497b0cc9ed39a6a705bf013449635894b56d0
           git -C /tmp/nwd checkout --detach FETCH_HEAD
           test "$(git -C /tmp/nwd rev-parse HEAD)" = 0a6497b0cc9ed39a6a705bf013449635894b56d0
-          for f in Problem1bModular Problem1bNomeDescent Problem1bPeriodicLift AnnulusLift Problem1bSubordination Problem1bCuspGrowth Problem1bGlobalGrowth Problem1bSchottky Problem1bSchottkyPropagation Problem1bGlobalDegeneration; do cp "research/upstream/$f.lean" /tmp/nwd/; done
+          for f in Problem1bPortable Problem1bAnalytic Problem1bHarnack; do cp "Goldberg/$f.lean" /tmp/nwd/; done
+          for f in Problem1bModular Problem1bNomeDescent Problem1bPeriodicLift AnnulusLift Problem1bSubordination Problem1bCuspGrowth Problem1bGlobalGrowth Problem1bSchottky Problem1bSchottkyPropagation Problem1bGlobalDegeneration Problem1bActualClass Problem1bDiameterBound Problem1bUpperActual; do cp "research/upstream/$f.lean" /tmp/nwd/; done
       - name: Install upstream toolchain separately
         run: |
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/upstream-elan.sh
           sh /tmp/upstream-elan.sh -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Restore pinned upstream compiled artifacts
-        uses: actions/cache@v4
+        id: upstream-cache
+        uses: actions/cache/restore@v4
         with:
           path: /tmp/nwd/.lake/build
           key: goldberg-nwd-ubuntu24-lean4.33-0a6497b0-v1
@@ -52,15 +54,23 @@ jobs:
           lean --version
           lake update
           lake exe cache get
+      - name: Build pinned upstream dependency tree
+        working-directory: /tmp/nwd
+        run: lake build NoWanderingDomains.NormalFamilies.StrongMontel.SphereMontel NoWanderingDomains.NormalFamilies.StrongMontel.ModularLift NoWanderingDomains.Hyperbolic.ModularLambda.TriplyPunctured
+      - name: Save pinned compiled dependencies even if subsequent project tests fail
+        if: steps.upstream-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/nwd/.lake/build
+          key: goldberg-nwd-ubuntu24-lean4.33-0a6497b0-v1
       - name: Verify the full modular dependency chain, reporting all independent errors
         working-directory: /tmp/nwd
         shell: bash
         run: |
           set -euo pipefail
-          lake build NoWanderingDomains.NormalFamilies.StrongMontel.SphereMontel NoWanderingDomains.NormalFamilies.StrongMontel.ModularLift NoWanderingDomains.Hyperbolic.ModularLambda.TriplyPunctured
           export LEAN_PATH="/tmp/nwd:${LEAN_PATH:-}"
           failed=0
-          for f in Problem1bModular Problem1bNomeDescent Problem1bPeriodicLift AnnulusLift Problem1bSubordination Problem1bCuspGrowth Problem1bGlobalGrowth Problem1bSchottky Problem1bSchottkyPropagation Problem1bGlobalDegeneration; do
+          for f in Problem1bPortable Problem1bAnalytic Problem1bHarnack Problem1bModular Problem1bNomeDescent Problem1bPeriodicLift AnnulusLift Problem1bSubordination Problem1bCuspGrowth Problem1bGlobalGrowth Problem1bSchottky Problem1bSchottkyPropagation Problem1bGlobalDegeneration Problem1bActualClass Problem1bDiameterBound Problem1bUpperActual; do
             echo "=== compiling $f ==="
             if lake env lean -o "$f.olean" "$f.lean" | tee "/tmp/$f.log"; then
               echo "$f: compiler succeeded"
@@ -78,6 +88,9 @@ jobs:
               'Problem1bPeriodicLift': ['periodic_of_high','periodic_of_local_nome'],
               'Problem1bSubordination': ['goldberg_local_chart_match','goldberg_centered_subordination'],
               'Problem1bCuspGrowth': ['goldberg_cusp_log_bounds','goldberg_radial_log_bounds','goldberg_radial_log_limit','goldberg_log_reciprocal_error','goldberg_cayley_norm_lt','goldberg_cayley_cusp_height','goldberg_nome_shift','goldberg_uniform_cayley_log_growth'],
+              'Problem1bActualClass': ['ordered_one_points','simple_admissible_counted','simple_zero_factorization','reciprocal_factor_properties','exact_local_escape','circle_smallness_escape','admissible_global_smallness','admissible_global_escape','radius_values_bounded'],
+              'Problem1bDiameterBound': ['realDiskAut_maps','realDiskAut_preimage_center','goldberg_centered_log_bound','goldberg_diameter_log_bound'],
+              'Problem1bUpperActual': ['derivative_harnack_from_smallness','upper_actual','supremum_upper_actual'],
               'Problem1bSchottkyPropagation': ['goldberg_schottky_ball','goldberg_family_bound_near','goldberg_family_bound_pointwise','goldberg_family_bound_compact','goldberg_schottky_compact','goldberg_circle_large_of_derivative'],
               'Problem1bGlobalDegeneration': ['circleTube_radial','circleTube_preconnected','goldberg_global_reciprocal_smallness'],
               'Problem1bSchottky': ['goldberg_lift_half_bound','goldberg_compact_center_bound','goldberg_schottky_half'],

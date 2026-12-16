@@ -65,7 +65,10 @@ theorem T_re_pos (v : ℝ) (hv : 0 < v) (hv1 : v < 1) (w : ℂ) (hw : 0 ≤ w.re
 theorem T_real (v t : ℝ) (ht : 0 ≤ t) :
     T v (t:ℂ) = ((t+beta v+epsilon v*Real.log (1+t):ℝ):ℂ) := by
   unfold T perturb
-  rw [← Complex.ofReal_one,← Complex.ofReal_add,← Complex.ofReal_log (by linarith : 0 ≤ 1+t)]
+  have hlog : Complex.log (1+(t:ℂ)) = (Real.log (1+t):ℂ) := by
+    rw [← Complex.ofReal_log (by linarith : 0 ≤ 1+t)]
+    simp
+  rw [hlog]
   push_cast
   ring
 

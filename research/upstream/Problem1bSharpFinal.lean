@@ -47,10 +47,10 @@ theorem lower_actual (e : ℝ) (he : 0 < e) :
   have hs : 0 < s := div_pos (mul_pos hA (by linarith)) hδ
   have hsEq : (1-r)*s=A*(1+r) := by dsimp [s]; field_simp [hδ.ne'] <;> ring
   have hSlarge : S₀ < s := by
-    have hδS : 1-r < A/(S₀+1) := (show 1-r<d by linarith).trans_le hdS
-    have hh := (lt_div_iff₀ (show 0<S₀+1 by positivity)).mp hδS
+    have hδS : 1-r < A/(S₀+1) := (show 1-r < d by linarith).trans_le hdS
+    have hh := (lt_div_iff₀ (show 0 < S₀+1 by positivity)).mp hδS
     have hh' : (1-r)*S₀ < A*(1+r) := by
-      nlinarith [mul_pos hA (show 0<r by linarith)]
+      nlinarith [mul_pos hA (show 0 < r by linarith)]
     by_contra! hbad
     have hle := mul_le_mul_of_nonneg_left hbad hδ.le
     linarith
@@ -72,9 +72,9 @@ theorem lower_actual (e : ℝ) (he : 0 < e) :
   change K/2*s-C ≤ Real.log ‖J v (s:ℂ)‖ at hrad
   have hh := mul_le_mul_of_nonneg_left hrad hδ.le
   have hErr : (1-r)*(K/2*A+C) ≤ e/2 := by
-    have hδE : 1-r ≤ e/(2*(K+C+1)) := (show 1-r≤d by linarith).trans hdE
-    have hh' := (le_div_iff₀ (show 0<2*(K+C+1) by positivity)).mp hδE
-    have hKAle := mul_le_mul_of_nonneg_left hA1 (show 0≤K/2 by positivity)
+    have hδE : 1-r ≤ e/(2*(K+C+1)) := (show 1-r ≤ d by linarith).trans hdE
+    have hh' := (le_div_iff₀ (show 0 < 2*(K+C+1) by positivity)).mp hδE
+    have hKAle := mul_le_mul_of_nonneg_left hA1 (show 0 ≤ K/2 by positivity)
     have hcoeff : K/2*A+C ≤ K+C+1 := by linarith
     have hmul := mul_le_mul_of_nonneg_left hcoeff hδ.le
     nlinarith
@@ -97,7 +97,7 @@ theorem sharp_final : SharpLimit := by
   have hne : (Values r).Nonempty := ⟨_,hmem⟩
   have hb := radius_values_bounded r hr1
   have hle := le_csSup hb hmem
-  have hp : 0<‖deriv f 0‖ := norm_pos_iff.mpr hf.1.2.2.1
+  have hp : 0 < ‖deriv f 0‖ := norm_pos_iff.mpr hf.1.2.2.1
   have hlog := Real.log_le_log hp hle
   have hmul := mul_le_mul_of_nonneg_left hlog (sub_nonneg.mpr hr1.le)
   have hup := hu r ((le_max_left _ _).trans_lt hr) hr1 hne

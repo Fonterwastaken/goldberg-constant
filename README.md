@@ -1,17 +1,22 @@
-# Historical problem 1b — verified on this branch
+# Historical problem 1b — verified unboundedness and sharp research candidate
 
 **Unboundedness of the derivative in the 2015 formulation is kernel-checked.** This is a separate result, not a proof of A₂.
 
 - [Formal proof (Lean 4.19.0 / Mathlib)](Goldberg/Problem1b.lean)
 - [Proof and source caveat](research/PROBLEM_1B.md)
 - [Analytic extensions](research/PROBLEM_1B_EXTENSIONS.md)
-- [G10–G11 sharp asymptotic and rigidity: analytic proof proposed for review](research/PROBLEM_1B_SHARP.md)
-- [G12 scalar formalization](Goldberg/Problem1bSharp.lean) and [actual radius-supremum reduction](Goldberg/Problem1bRadius.lean)
-- [G12–G13 formalization ledger, remaining obligations and review gates](research/PROBLEM_1B_FORMALIZATION.md)
-- [Expanded CI (latest checked status: queued)](https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49738658206)
+- [Sharp asymptotic and rigidity: analytic proof proposed for review](research/PROBLEM_1B_SHARP.md)
+- [Scalar formalization](Goldberg/Problem1bSharp.lean), [radius reduction](Goldberg/Problem1bRadius.lean), and [elementary analytic bridge](Goldberg/Problem1bAnalytic.lean)
+- [Pinned upstream modular bridge](research/upstream/Problem1bModular.lean) (separate Lean 4.33.0 toolchain)
+- [Formalization ledger and outstanding obligations](research/PROBLEM_1B_FORMALIZATION.md)
 
-The proposed sharp result is lim (1−r) log M(r)=π², with universal bulk and boundary-layer profiles. It is not yet a complete Lean certificate: UpperInput and LowerInput are explicit hypotheses of the radius reduction, and the original analytic library obligations remain. The first expanded CI failed and was patched; only the earlier eight-theorem historical unboundedness build is confirmed green.
-- [Successful exact-revision CI and eight-theorem dependency audit](https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49735626495)
+The proposed sharp result is lim (1−r) log M(r)=π², with universal bulk and boundary-layer profiles. The revised manuscript avoids the theta product in its main proof and obtains a stronger phase gap π²/9 away from the pole at −1, by modular parity. These are analytic arguments awaiting independent review. The full radius theorem still has explicit UpperInput and LowerInput hypotheses; no unconditional Lean proof of this limit or rigidity is claimed.
+
+CI evidence, checked 2026-12-16:
+- [Eight historical theorems: successful exact-revision CI](https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49735626495).
+- [Seven scalar theorems compiled and dependency-audited; overall run failed in the radius module](https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49738658206).
+- [Revised scalar/radius build: last observed in progress](https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49741198448).
+- [Elementary and upstream modular bridges: last observed in progress](https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49741347583).
 
 Nehari's 1947 modular growth and subordination are classical ingredients, not claims of novelty. The source retrieved on 2026-12-16 is inconsistent between rendered 2015 page and parsed 2026 text. Scientific priority and current open status are not confirmed. No claim is made that the independent A₂ conjecture is solved.
 

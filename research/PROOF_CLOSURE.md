@@ -228,3 +228,9 @@ Remaining: D01 witness and boundary, D02 actual contour and deck abelianization,
 D04/D05: derive the small-q theta norm bounds from the checked geometric tail; derive the six symmetric modular-orbit norm boxes and logarithmic envelope; prove the two-height linear recovery of opposite Fourier modes. See [R49 note](R49_THETA_ENVELOPE.md) and `Goldberg/R49ThetaEnvelope.lean`. The classical modular identities, fundamental-domain reduction, actual analytic real-part Fourier identity, and sample interval certification still need one-toolchain integration. No new full gate closed.
 
 R49B: local rational checker reproduced with Python exact Fraction arithmetic (8/8 assertions passed). Two additional public theorem sources derive the Mobius height estimate and the final pointwise log envelope from the norm box. Total R49 new sources: nine, pending CI. Initial R49 run 49759453162 queued. No kernel result or full gate claimed.
+
+## R50 — small (3,1) certificate and actual modular/Montel bridges (2026-12-16)
+
+**Metrics unchanged:** core 0/8, shared dependencies 0/8, integrated proof 0/1, publication 0/2. Ten new upstream Lean theorem sources await CI. New exact rational interval test executed locally with a copy of original cert_extra primitives: 22 distinct theta samples, 17 modes, three theta terms, Jensen upper <=2622131/1000000 <349/100. Original stronger checker retained. See [R50 note](R50_SMALL31_AND_BRIDGES.md).
+
+D04: actual upstream Jacobi complement and S/T orbit reduction. D05/G03: substantially smaller exact arithmetic certificate, analytic application remains open. D06: apply pinned Montel theorem directly to original Configuration family, limit construction not yet formal. R49/R48/R47 main CI queued at start. No new kernel pass or complete gate claimed; original release criteria remain unchanged.

@@ -41,6 +41,8 @@ jobs:
           cp research/upstream/StripWidth.lean /tmp/nwd/StripWidth.lean
           cp research/upstream/FourierHeight.lean /tmp/nwd/FourierHeight.lean
           cp research/upstream/ThetaPairing.lean /tmp/nwd/ThetaPairing.lean
+          cp research/upstream/ModularOrbit.lean /tmp/nwd/ModularOrbit.lean
+          cp research/upstream/ConfigurationMontel.lean /tmp/nwd/ConfigurationMontel.lean
           mkdir -p /tmp/nwd/Goldberg
           cp Goldberg/Model.lean /tmp/nwd/Goldberg/Model.lean
           cp research/upstream/ConfigurationLift.lean /tmp/nwd/ConfigurationLift.lean
@@ -71,19 +73,21 @@ jobs:
           lake env lean -o AnnulusLift.olean AnnulusLift.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o StripWidth.olean StripWidth.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean FourierHeight.lean | tee -a /tmp/foundations-audit.txt
-          lake env lean ThetaPairing.lean | tee -a /tmp/foundations-audit.txt
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ThetaPairing.olean ThetaPairing.lean | tee -a /tmp/foundations-audit.txt
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ModularOrbit.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/Model.olean Goldberg/Model.lean
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ConfigurationLift.olean ConfigurationLift.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o PoissonBridge.olean PoissonBridge.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R34FiniteFactorization.olean Goldberg/R34FiniteFactorization.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean NormalizedPoisson.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean GlobalDeck.lean | tee -a /tmp/foundations-audit.txt
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ConfigurationMontel.lean | tee -a /tmp/foundations-audit.txt
           python3 - <<'PY'
           import re
           s=open('/tmp/foundations-audit.txt').read()
           rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
-          assert len(rows)==30,rows
+          assert len(rows)==40,rows
           for row in rows:
               assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
-          print('PASS: eight upstream statements and twenty-two Goldberg analytic bridge statements checked')
+          print('PASS: eight upstream statements and thirty-two Goldberg analytic bridge statements checked')
           PY

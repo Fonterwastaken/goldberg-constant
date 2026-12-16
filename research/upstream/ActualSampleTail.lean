@@ -1,4 +1,5 @@
 import ThetaPairing
+import NoWanderingDomains.Hyperbolic.ModularFunction.JacobiIdentity
 import Goldberg.R55SampleTail
 
 namespace NoWanderingDomains

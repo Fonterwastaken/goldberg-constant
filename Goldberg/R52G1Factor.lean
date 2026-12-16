@@ -18,6 +18,8 @@ theorem r52_orders_eq_one (s : Finset ℂ) (k : ℂ → ℕ)
   have he := Finset.sum_erase_add s k hz
   have hc := Finset.card_erase_add_one hz
   simp at hsum
+  have hkz := hk z hz
+  rw [← he] at hs
   omega
 
 /-- The actual G1 model forces every mark simple, regardless of which

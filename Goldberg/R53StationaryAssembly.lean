@@ -7,7 +7,7 @@ noncomputable section
 barycenter are antipodal, with equal weights. -/
 theorem r53_two_barycenter (u v : ℂ) (l m : ℝ)
     (hu : ‖u‖=1) (hv : ‖v‖=1)
-    (hl : 0≤l) (hm : 0≤m) (hs : l+m=1)
+    (hl : 0≤ l) (hm : 0≤ m) (hs : l+m=1)
     (h : (l:ℂ)*u+(m:ℂ)*v=0) :
     l=1/2 ∧ m=1/2 ∧ v= -u := by
   have he : (l:ℂ)*u= -((m:ℂ)*v) := by
@@ -20,13 +20,13 @@ theorem r53_two_barycenter (u v : ℂ) (l m : ℝ)
   refine ⟨hL,hM,?_⟩
   rw [hL,hM] at h
   push_cast at h
-  linear_combination 2*h
+  linear_combination -2*h
 
 /-- The two-support obstruction with arbitrary nonnegative normalized
 weights, rather than an assumed antipodal equal-weight pair. -/
 theorem r53_two_support_impossible (u v t s : ℂ) (l m : ℝ)
     (hu : ‖u‖=1) (hv : ‖v‖=1)
-    (hl : 0≤l) (hm : 0≤m) (hs : l+m=1)
+    (hl : 0≤ l) (hm : 0≤ m) (hs : l+m=1)
     (hb : (l:ℂ)*u+(m:ℂ)*v=0) (hs2 : s^2≠1)
     (h1 : 1-t*u≠0) (h2 : 1-t*v≠0)
     (h3 : 1-s*t*u≠0) (h4 : 1-s*t*v≠0)
@@ -56,7 +56,7 @@ theorem r53_two_support_impossible (u v t s : ℂ) (l m : ℝ)
 The kernel and barycenter equations come from realized variations. -/
 theorem r53_three_positive (x y z t s : ℂ) (l m n : ℝ)
     (hx : ‖x‖=1) (hy : ‖y‖=1) (hz : ‖z‖=1)
-    (hl : 0≤l) (hm : 0≤m) (hn : 0≤n) (hs : l+m+n=1)
+    (hl : 0≤ l) (hm : 0≤ m) (hn : 0≤ n) (hs : l+m+n=1)
     (hb : (l:ℂ)*x+(m:ℂ)*y+(n:ℂ)*z=0) (hs2 : s^2≠1)
     (h1 : 1-t*x≠0) (h2 : 1-t*y≠0) (h3 : 1-t*z≠0)
     (h4 : 1-s*t*x≠0) (h5 : 1-s*t*y≠0) (h6 : 1-s*t*z≠0)
@@ -89,7 +89,7 @@ theorem r53_stationary_normal_form (u v t : ℂ) (r l m n : ℝ)
     (hr : 0<r) (hr' : r≤51/2000)
     (hu : ‖u‖=1) (hv : ‖v‖=1)
     (huv : u≠v) (hu1 : u≠1) (hv1 : v≠1)
-    (hl : 0≤l) (hm : 0≤m) (hn : 0≤n) (hs : l+m+n=1)
+    (hl : 0≤ l) (hm : 0≤ m) (hn : 0≤ n) (hs : l+m+n=1)
     (hb : (l:ℂ)*u+(m:ℂ)*v+(n:ℂ)=0)
     (hb' : (l:ℂ)*star u+(m:ℂ)*star v+(n:ℂ)=0)
     (ht : ‖t‖<1)
@@ -99,7 +99,7 @@ theorem r53_stationary_normal_form (u v t : ℂ) (r l m n : ℝ)
     (hQ : (l:ℂ)*(star u)^2/(1-t*star u)+(m:ℂ)*(star v)^2/(1-t*star v)+(n:ℂ)/(1-t)=
       (r:ℂ)^4*((l:ℂ)*(star u)^2/(1-(r:ℂ)^2*t*star u)+
       (m:ℂ)*(star v)^2/(1-(r:ℂ)^2*t*star v)+(n:ℂ)/(1-(r:ℂ)^2*t))) :
-    ‖1+u+v‖<1 ∧ ∃ e : ℝ, 0≤e ∧
+    ‖1+u+v‖<1 ∧ ∃ e : ℝ, 0≤ e ∧
       e≤(1/1000000:ℝ)*(1-‖1+u+v‖^2) ∧
       t=((1-e:ℝ):ℂ)*(1+u+v) := by
   have hu' : star u*u=1 := by

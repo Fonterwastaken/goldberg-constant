@@ -1,0 +1,108 @@
+name: R55 actual modular point certificates (kernel only)
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/numerics/**'
+      - 'research/upstream/ThetaPairing.lean'
+      - 'research/upstream/ActualSampleTail.lean'
+      - 'Goldberg/R35ThetaTail.lean'
+      - 'Goldberg/R49ThetaEnvelope.lean'
+      - 'Goldberg/R55SampleTail.lean'
+      - '.github/workflows/r55-numeric.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  point-bounds:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Fetch exact Goldberg revision
+        run: |
+          set -euo pipefail
+          case "${#GITHUB_SHA}" in
+            64) fmt=sha256 ;;
+            40) fmt=sha1 ;;
+            *) exit 1 ;;
+          esac
+          git init --object-format="$fmt" .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 research/round/check_r55_coarse_samples.py
+      - name: Fetch pinned analytic environment and add compatible LeanCert
+        run: |
+          set -euo pipefail
+          git init --object-format=sha1 /tmp/nwd-r55
+          git -C /tmp/nwd-r55 remote add origin https://github.com/will1491/no-wandering-domains.git
+          git -C /tmp/nwd-r55 fetch --no-tags --depth=1 origin 0a6497b0cc9ed39a6a705bf013449635894b56d0
+          git -C /tmp/nwd-r55 checkout --detach FETCH_HEAD
+          test "$(git -C /tmp/nwd-r55 rev-parse HEAD)" = 0a6497b0cc9ed39a6a705bf013449635894b56d0
+          cat >> /tmp/nwd-r55/lakefile.toml <<'TOML'
+
+          [[require]]
+          name = "leancert"
+          git = "https://github.com/alerad/leancert.git"
+          rev = "7486c107f7c2ce814d0914a5f82f7f157ff8bb57"
+          TOML
+          mkdir -p /tmp/nwd-r55/Goldberg
+          sed '1s/import Goldberg.R35JensenLower/import Mathlib/' Goldberg/R35ThetaTail.lean > /tmp/nwd-r55/Goldberg/R35ThetaTail.lean
+          cp Goldberg/R49ThetaEnvelope.lean Goldberg/R55SampleTail.lean /tmp/nwd-r55/Goldberg/
+          cp research/upstream/ThetaPairing.lean research/upstream/ActualSampleTail.lean /tmp/nwd-r55/
+          cp research/numerics/*.lean /tmp/nwd-r55/
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/r55-elan.sh
+          sh /tmp/r55-elan.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve and check exact shared dependencies
+        working-directory: /tmp/nwd-r55
+        run: |
+          set -euo pipefail
+          lean --version
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = db584cd6d46c92f209a44c0f1c829460d327499d
+          test "$(git -C .lake/packages/leancert rev-parse HEAD)" = 7486c107f7c2ce814d0914a5f82f7f157ff8bb57
+          lake exe cache get
+      - name: Compile only the required numerical tactic
+        working-directory: /tmp/nwd-r55
+        run: lake build LeanCert.Tactic
+      - name: Verify the 22 scalar boxes (kernel only)
+        working-directory: /tmp/nwd-r55
+        run: |
+          set -euo pipefail
+          lake env lean -o R55PointBounds.olean R55PointBounds.lean | tee /tmp/r55-point-axioms.txt
+          python3 - <<'PY'
+          import re
+          s=open('/tmp/r55-point-axioms.txt').read()
+          rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
+          assert len(rows)==23,rows
+          for row in rows:
+              assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
+          print("PASS: kernel checked 22 scalar sample boxes and q cutoff")
+          PY
+      - name: Build genuine theta bridge
+        working-directory: /tmp/nwd-r55
+        run: |
+          lake build NoWanderingDomains.Hyperbolic.ModularFunction.JacobiIdentity
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ThetaPairing.olean ThetaPairing.lean
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R35ThetaTail.olean Goldberg/R35ThetaTail.lean
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R49ThetaEnvelope.olean Goldberg/R49ThetaEnvelope.lean
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R55SampleTail.olean Goldberg/R55SampleTail.lean
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ActualSampleTail.olean ActualSampleTail.lean
+      - name: Check 22 actual modular lambda values
+        working-directory: /tmp/nwd-r55
+        run: |
+          set -euo pipefail
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ActualSample31.lean | tee /tmp/r55-actual-axioms.txt
+          python3 - <<'PY'
+          import re
+          s=open('/tmp/r55-actual-axioms.txt').read()
+          rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
+          assert len(rows)==28,rows
+          for row in rows:
+              assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
+          print("PASS: kernel checked all 22 actual modular sample intervals")
+          PY

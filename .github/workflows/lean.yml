@@ -77,6 +77,7 @@ jobs:
           python3 research/round/cert_extra.py
           python3 research/round/check_extra.py
           python3 research/round/check_r51_coarse31.py
+          python3 research/round/check_r55_coarse_samples.py
           python3 research/check_theta_coefficients.py /tmp/g8-jensen/modular_coefficients.json
           python3 research/check_theta_mathlib_replay.py /tmp/g8-jensen/modular_coefficients.json
           python3 research/check_theta_end_to_end.py /tmp/g8-jensen/modular_coefficients.json

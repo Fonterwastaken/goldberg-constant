@@ -67,7 +67,7 @@ theorem lower_inner (v : ℝ) (hv : 0 < v) (hv1 : v < 1) :
       intro w hw
       rw [mem_closedBall] at hw hz ⊢
       exact (dist_triangle w z 0).trans (by linarith)
-    have hh := Complex.norm_deriv_le_of_forall_mem_sphere_norm_le (by norm_num : (0:ℝ)<1/4)
+    have hh := Complex.norm_deriv_le_of_forall_mem_sphere_norm_le (by norm_num : (0:ℝ) < 1/4)
       (hgd.diffContOnCl_ball (hsubz.trans hsub))
       (fun w hw => hsmall w (hsubz (sphere_subset_closedBall hw)))
     exact hh.trans (by norm_num)
@@ -239,7 +239,7 @@ theorem lower_eventually_admissible (v e : ℝ) (hv : 0 < v) (hv1 : v < 1) (he :
   have hex (z : ℂ) (hz : z∈disk) : lowerF v s z=1 ↔ z=a ∨ z=Z s w := by
     constructor
     · intro h
-      by_cases hh : ‖z‖≤1/2
+      by_cases hh : ‖z‖ ≤ 1/2
       · exact Or.inl (hau z hh h)
       · exact Or.inr (hbu z hz (le_of_not_ge hh) h)
     · rintro (rfl|rfl)

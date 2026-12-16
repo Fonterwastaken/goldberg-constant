@@ -211,3 +211,12 @@ Observed [49754869208](https://github.com/Fonterwastaken/goldberg-constant/actio
 The D06 classical proof now passes to the limit in both finite factorizations instead of counting multiplicities with Rouche; see [R47_COMPACTNESS_AND_ACCUMULATION.md](R47_COMPACTNESS_AND_ACCUMULATION.md). D07's generic existence and exclusion of marks is checked; its application to actual G1 still requires a uniform analytic derivative bound. D01's exact complex barrier center is checked; the actual conformal witness and harmonic boundary comparison remain open. R47ShortAssembly records a sufficient alternative to the G08 3/5 premise, with the same eight gates and unchanged target. BE's published trace theorem, two-point extremal theorem and Goldberg's existence theorem may be cited in a classical manuscript, not silently installed as Lean axioms.
 
 Remaining: D01 witness and boundary, D02 actual contour and deck abelianization, D03 hyperbolic/word-length bridge, D04 true analytic Fourier coefficients and envelope, D05 verified interval evaluation and composition/remainders, D06 actual Lean compactness and limit factors, D07 application of bound, D08 realized surgery and weights. F01 and P01/P02 remain open. No completed solution or independent review.
+
+## R48 — quantitative surgery and finite certificate bridge (2026-12-16)
+
+**Metrics unchanged:** core 0/8, shared dependencies 0/8, integrated proof 0/1, publication 0/2. Six new theorem sources await CI. R47 main/upstream were queued at start; no new verified kernel result claimed.
+
+- D08: alternative classical realization by smooth disk flow and O(t^2) reflected principal Beltrami correction, avoiding nonlinear differentiability. See [R48 proof note](R48_FLOW_AND_CERTIFICATE.md). Still needs one-toolchain formalization and stationary data construction.
+- D02/D03: explicit classical cusp/winding and strip-width argument; published trace theorem and exact enumeration reduce actual configurations to five profiles. Scalar slit bridge for q<=7, trace 14, covers (4,1) and (4,3) once geometric inputs are formally derived.
+- D05: base term and all finite Taylor contributions assembled with actual recurrence in `Goldberg/R48Certificate.lean`. Exact tail budget R*.473+210 R^7<.077 checked by integer rational arithmetic. True analytic boxes, l1 errors and finiteMajor application are still missing.
+- Remaining D01–D08 and G01–G08 acceptance criteria unchanged. No breakthrough announcement, independent review or release.

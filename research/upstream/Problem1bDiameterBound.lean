@@ -3,6 +3,8 @@ import Problem1bGlobalGrowth
 
 /- Upper estimate on the actual diameter disk, with all coordinate changes
    explicit. This is the geometric part of the global sharp upper bound. -/
+set_option maxHeartbeats 2000000
+
 namespace NoWanderingDomains
 open Complex Metric Set
 
@@ -80,7 +82,6 @@ theorem goldberg_centered_log_bound (C : ℝ)
 
 /-- Diameter-disk estimate, evaluated at any fixed real x between c and
     the outer point radius s. No asymptotic or normal family hypothesis. -/
-set_option maxHeartbeats 2000000 in
 theorem goldberg_diameter_log_bound (C c x s : ℝ)
     (hC : ∀ q : ℂ, ‖q‖ <  1 → Real.log ‖goldbergCyclicB q‖ ≤ Real.pi^2/(1-‖q‖)+C)
     (hc : 0 < c) (hcx : c < x) (hxs : x < s) (hs : s< 1)

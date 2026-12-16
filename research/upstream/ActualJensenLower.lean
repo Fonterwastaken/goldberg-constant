@@ -173,7 +173,8 @@ theorem r77_actual_jensen_lower (c : Configuration)
     have h := jensenR_bounds
     by_contra! hbad
     have hp := mul_pos (sub_pos.mpr hbad) (add_pos hR h.1)
-    nlinarith only [h.2.2,hR2,hp]
+    have hR2' : R^2=(51/2000:ℝ) := hR2
+    nlinarith only [h.2.2,hR2',hp]
   have hnorm (z : ℂ) (hz : ‖z‖≤r) : ‖z/(R:ℂ)‖≤jensenR := by
     rw [norm_div,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hR]
     apply (div_le_iff₀ hR).2

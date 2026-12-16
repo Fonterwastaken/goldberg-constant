@@ -1,5 +1,6 @@
 import R83MontelDichotomy
 import Goldberg.R82LimitMultiplicity
+import Goldberg.Witness
 import NoWanderingDomains.NormalFamilies.Montel
 
 namespace Goldberg
@@ -247,6 +248,49 @@ theorem r83_attain_sequence (c : ℕ → Configuration) (r : ℕ → ℝ)
     exact hext z hh.1 (Or.inr hh.2)
 
 
+/-- Actual attainment of Goldberg's A2, not conditional on an
+externally supplied minimizing sequence or nonempty radius set. -/
+theorem r83_A2_attained : ∃ c : Configuration,c.Encloses A₂ := by
+  classical
+  have hw : (1/2:ℝ)∈Radii := by
+    refine ⟨witnessConfig,?_⟩
+    constructor
+    · intro z hz
+      have hh : z=(1/2:ℂ) := by simpa [witnessConfig] using hz
+      rw [hh,half_norm]
+    · intro z hz
+      have hh : z=(0:ℂ) := by simpa [witnessConfig] using hz
+      rw [hh]
+      norm_num
+  have hnon : Radii.Nonempty := ⟨_,hw⟩
+  have hle : A₂≤(1/2:ℝ) := csInf_le radii_bdd hw
+  rcases lt_or_eq_of_le hle with hlt|heq
+  · have hh (n : ℕ) : A₂<min (1/2:ℝ) (A₂+1/((n:ℝ)+1)) :=
+      lt_min hlt (lt_add_of_pos_right _ (by positivity))
+    have hex (n : ℕ) : ∃ r : ℝ,∃ c : Configuration,
+        c.Encloses r ∧ r<min (1/2:ℝ) (A₂+1/((n:ℝ)+1)) := by
+      obtain ⟨r,⟨c,hc⟩,hr⟩ := exists_lt_of_csInf_lt hnon (hh n)
+      exact ⟨r,c,hc,hr⟩
+    choose r c hc hr using hex
+    have hlow (n : ℕ) : A₂≤r n := csInf_le radii_bdd ⟨c n,hc n⟩
+    have hcap (n : ℕ) : r n≤(1/2:ℝ) := (hr n).le.trans (min_le_left _ _)
+    have hlim0 : Tendsto (fun n : ℕ => A₂+1/((n:ℝ)+1)) atTop (𝓝 A₂) := by
+      simpa only [add_zero] using
+        (tendsto_const_nhds (x := A₂)).add
+          (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+    have hlim : Tendsto r atTop (𝓝 A₂) := by
+      apply tendsto_order.mpr
+      refine ⟨?_,?_⟩
+      · intro l hl
+        exact Filter.Eventually.of_forall fun n => hl.trans_le (hlow n)
+      · intro u hu
+        filter_upwards [hlim0.eventually_lt_const hu] with n hn
+        exact ((hr n).trans_le (min_le_right _ _)).trans hn
+    exact r83_attain_sequence c r A₂ (1/2) hle (by norm_num) hlim hc hcap
+  · rw [heq]
+    exact hw
+
+
 end
 end Goldberg
 
@@ -256,3 +300,5 @@ end Goldberg
 
 #print axioms Goldberg.r83_limit_enclosure
 #print axioms Goldberg.r83_attain_sequence
+
+#print axioms Goldberg.r83_A2_attained

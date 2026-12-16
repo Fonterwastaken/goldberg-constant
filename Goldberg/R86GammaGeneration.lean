@@ -27,14 +27,14 @@ theorem r86_balanced_remainder (x y : ℤ) (hy : y≠0) :
   by_cases hp : 0≤y
   · have hdy : d=y := abs_of_nonneg hp
     refine ⟨-m,?_⟩
-    have hEq : x+2*(-m)*y=e-d := by rw [← hdy]; linarith only [hdiv]
+    have hEq : x+2*(-m)*y=e-d := by rw [← hdy]; linear_combination -hdiv
     rw [hEq]
     have h1 : |e-d|≤|y| := abs_le.mpr hbound
     exact_mod_cast h1
   · have hn : y≤0 := by omega
     have hdy : d= -y := abs_of_nonpos hn
     refine ⟨m,?_⟩
-    have hEq : x+2*m*y=e-d := by rw [show y= -d by omega]; linarith only [hdiv]
+    have hEq : x+2*m*y=e-d := by rw [show y= -d by omega]; linear_combination -hdiv
     rw [hEq]
     have h1 : |e-d|≤|y| := abs_le.mpr hbound
     exact_mod_cast h1
@@ -58,16 +58,12 @@ theorem r86_lower_preserves (X : Mat) (k : ℤ) (h : GammaTwo X) :
 theorem r86_upper_add (k l : ℤ) :
     mul (upperStep k) (upperStep l)=upperStep (k+l) := by
   simp only [upperStep,mul,Mat.mk.injEq]
-  constructor <;> try ring
-  constructor <;> try ring
-  constructor <;> ring
+  exact ⟨by ring,by ring,by ring,by ring⟩
 
 theorem r86_lower_add (k l : ℤ) :
     mul (lowerStep k) (lowerStep l)=lowerStep (k+l) := by
   simp only [lowerStep,mul,Mat.mk.injEq]
-  constructor <;> try ring
-  constructor <;> try ring
-  constructor <;> ring
+  exact ⟨by ring,by ring,by ring,by ring⟩
 
 /-- Every even integral elementary row operation is an actual word
 in the fixed alphabet, not an additional generator. -/
@@ -80,8 +76,7 @@ theorem r86_upper_word (k : ℤ) : ∃ w,wordMatrix w=upperStep k := by
       refine ⟨[A]++w,?_⟩
       rw [r77_wordMatrix_append,hw,show wordMatrix [A]=upperStep 1 by decide,
         r86_upper_add]
-      congr 1
-      omega
+      congr 1 <;> omega
   have hn (n : ℕ) : ∃ w,wordMatrix w=upperStep (-(n:ℤ)) := by
     induction n with
     | zero => exact ⟨[],by decide⟩
@@ -90,8 +85,7 @@ theorem r86_upper_word (k : ℤ) : ∃ w,wordMatrix w=upperStep k := by
       refine ⟨[Ai]++w,?_⟩
       rw [r77_wordMatrix_append,hw,show wordMatrix [Ai]=upperStep (-1) by decide,
         r86_upper_add]
-      congr 1
-      omega
+      congr 1 <;> omega
   cases k with
   | ofNat n => exact hp n
   | negSucc n => simpa only [Int.negSucc_eq] using hn (n+1)
@@ -105,8 +99,7 @@ theorem r86_lower_word (k : ℤ) : ∃ w,wordMatrix w=lowerStep k := by
       refine ⟨[Bi]++w,?_⟩
       rw [r77_wordMatrix_append,hw,show wordMatrix [Bi]=lowerStep 1 by decide,
         r86_lower_add]
-      congr 1
-      omega
+      congr 1 <;> omega
   have hn (n : ℕ) : ∃ w,wordMatrix w=lowerStep (-(n:ℤ)) := by
     induction n with
     | zero => exact ⟨[],by decide⟩
@@ -115,8 +108,7 @@ theorem r86_lower_word (k : ℤ) : ∃ w,wordMatrix w=lowerStep k := by
       refine ⟨[B]++w,?_⟩
       rw [r77_wordMatrix_append,hw,show wordMatrix [B]=lowerStep (-1) by decide,
         r86_lower_add]
-      congr 1
-      omega
+      congr 1 <;> omega
   cases k with
   | ofNat n => exact hp n
   | negSucc n => simpa only [Int.negSucc_eq] using hn (n+1)
@@ -182,7 +174,7 @@ theorem r86_gamma_generation (X : Mat) (hX : GammaTwo X) :
         have hZ : GammaTwo Z := r86_lower_preserves Y k ⟨hd,a,b,c,d,ha,hb,hc,he⟩
         have hs : size Z<n := by
           have hza : Z.a=Y.a := by simp [Z,mul,lowerStep]
-          have hzc : Z.c=Y.c+2*k*Y.a := by simp [Z,mul,lowerStep]; ring
+          have hzc : Z.c=Y.c+2*k*Y.a := by simp [Z,mul,lowerStep] <;> ring
           unfold size at hsize ⊢
           rw [hza,hzc,← hsize]
           omega
@@ -195,7 +187,7 @@ theorem r86_gamma_generation (X : Mat) (hX : GammaTwo X) :
         let Z := mul (upperStep k) Y
         have hZ : GammaTwo Z := r86_upper_preserves Y k ⟨hd,a,b,c,d,ha,hb,hc,he⟩
         have hs : size Z<n := by
-          have hza : Z.a=Y.a+2*k*Y.c := by simp [Z,mul,upperStep]; ring
+          have hza : Z.a=Y.a+2*k*Y.c := by simp [Z,mul,upperStep] <;> ring
           have hzc : Z.c=Y.c := by simp [Z,mul,upperStep]
           unfold size at hsize ⊢
           rw [hza,hzc,← hsize]

@@ -141,8 +141,8 @@ theorem r81_actual_smooth_straighten {k R : ℝ} (hk0 : 0≤k) (hk : k<1) :
   refine ⟨L,hL,?_⟩
   intro δ hδ0 hδ b g U hb hsupp hsm hc hg hμ hgb
   obtain ⟨f,hf,hf1,hdet,hdz⟩ := exists_contDiffOne_principalSolution b hsm hc
-  have hh := hf.isHomeomorph
-  let e : ℂ ≃ₜ ℂ := hh.homeomorph f
+  have hh : IsHomeomorph f := hf.isHomeomorph
+  let e : ℂ ≃ₜ ℂ := IsHomeomorph.homeomorph f hh
   have he : (e : ℂ → ℂ)=f := by
     funext z
     exact IsHomeomorph.homeomorph_apply f hh z

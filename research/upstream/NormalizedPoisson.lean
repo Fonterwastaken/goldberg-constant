@@ -30,7 +30,7 @@ theorem normalizedDenom_diff (c : Configuration) (R : ℝ) :
         funext z
         rw [Finset.prod_insert hi]
       rw [he]
-      exact (differentiable_const.sub (differentiable_const.mul differentiable_id)).mul ih
+      exact ((differentiable_const (1:ℂ)).sub ((differentiable_const (star (i.1/(R:ℂ)))).mul differentiable_id)).mul ih
 
 /-- The rescaled actual configuration supplies the analytic Poisson
 formula, with multiplicities, from its local HasOrder fields.
@@ -66,7 +66,8 @@ theorem configuration_poisson_at_one (c : Configuration) (r R : ℝ)
   have hmap : MapsTo (fun z : ℂ => (R:ℂ)*z) (ball (0:ℂ) (1/R)) disk := by
     intro z hz
     rw [mem_ball,dist_zero_right] at hz
-    change ‖(R:ℂ)*z‖<1
+    change (R:ℂ)*z ∈ ball (0:ℂ) 1
+    rw [mem_ball,dist_zero_right]
     rw [norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hR0]
     have hh := (lt_div_iff₀ hR0).1 hz
     simpa [mul_comm] using hh
@@ -76,8 +77,8 @@ theorem configuration_poisson_at_one (c : Configuration) (r R : ℝ)
     rw [mem_ball,dist_zero_right]
     exact hz.trans_lt ((lt_div_iff₀ hR0).2 (by simpa using hR1))
   have hGd : DifferentiableOn ℂ G (ball (0:ℂ) (1/R)) := by
-    have hd := hH.comp (differentiable_const.mul differentiable_id).differentiableOn hmap
-    exact (differentiableOn_const.mul hd).mul (normalizedDenom_diff c R).differentiableOn
+    have hd := hH.comp ((differentiable_const (R:ℂ)).mul differentiable_id).differentiableOn hmap
+    exact ((differentiableOn_const ((R:ℂ)^c.zeroMass)).mul hd).mul (normalizedDenom_diff c R).differentiableOn
   have hGa : AnalyticOnNhd ℂ G (closedBall (0:ℂ) 1) :=
     (hGd.analyticOnNhd isOpen_ball).mono hclosed
   have hden (z : ℂ) (hz : z∈closedBall (0:ℂ) 1)

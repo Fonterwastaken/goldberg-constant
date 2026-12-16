@@ -83,13 +83,14 @@ theorem r40_muBarrier_center :
     have he (y : ℝ) (hy : y≠0) : y/y^2=1/y := by field_simp [hy]; ring
     rw [he _ hm,he _ hp']
     rw [← hx2]
-    field_simp [hm,hp']
+    have hden' : b^2-x^2≠0 := by rw [hx2]; exact hden
+    field_simp [hm,hp',hden']
     <;> ring
   change (muBarrier (x:ℂ) (x:ℂ)).re = _
   unfold muBarrier
   simp only [Complex.add_re,Complex.mul_re,Complex.sub_re]
-  norm_num only [Complex.ofReal_re,Complex.ofReal_im,Complex.div_re,Complex.div_im,
-    Complex.normSq_apply,Complex.neg_re,Complex.neg_im]
+  norm_num [Complex.ofReal_re,Complex.ofReal_im,Complex.div_re,Complex.div_im,
+    Complex.normSq_apply,Complex.neg_re,Complex.neg_im,Complex.add_im]
   have h7 := hf (7/4) (by norm_num)
   have h2 := hf 2 (by norm_num)
   have h5 := hf (5/2) (by norm_num)

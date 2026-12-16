@@ -54,7 +54,12 @@ theorem next_entry (u v : List ℕ) (k : ℕ) (j : ℤ)
     apply Finset.sum_congr rfl
     intro n _
     have hi : ((n:ℤ)-3)+3=(n:ℤ) := by ring
-    simp [getU,hi]
+    have hflat (l : List ℕ) : l.flatMap (fun x => [(x:ℤ)]) = l.map (fun x => (x:ℤ)) := by
+      induction l with
+      | nil => rfl
+      | cons x l ih => simp [ih]
+    have hnon : ¬ (n:ℤ)<0 := by omega
+    simp [getU,hi,hflat,hcast,hnon]
   · intro x _ y _ h
     omega
 

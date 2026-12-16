@@ -30,13 +30,13 @@ theorem r43_perturbation_has_zero (f g : ℂ → ℂ) (R : ℝ) (m : ℂ)
     hd.diffContOnCl_ball Subset.rfl
   have hbd : ∀ z ∈ frontier (ball (0:ℂ) R), ‖F z‖ ≤ Real.exp (-(1/2:ℝ)) := by
     intro z hz
-    rw [frontier_ball (ne_of_gt hR)] at hz
+    have hzS : z ∈ sphere (0:ℂ) R := frontier_ball_subset_sphere hz
     have hz' : z∈closedBall (0:ℂ) R :=
-      mem_closedBall.mpr (mem_sphere.mp hz).le
+      mem_closedBall.mpr (mem_sphere.mp hzS).le
     have hgz := hn z hz'
     have hrat : ‖1-f z/g z‖ < ‖f z/g z‖ := by
       rw [show 1-f z/g z=(g z-f z)/g z by field_simp [hgz],norm_div,norm_div]
-      exact div_lt_div_of_pos_right (hb z hz) (norm_pos_iff.mpr hgz)
+      exact div_lt_div_of_pos_right (hb z hzS) (norm_pos_iff.mpr hgz)
     have hsq := pow_lt_pow_left₀ hrat (norm_nonneg _) (n := 2) (by decide)
     simp only [← Complex.normSq_eq_norm_sq,Complex.normSq_apply,
       Complex.sub_re,Complex.sub_im,Complex.one_re,Complex.one_im,zero_sub] at hsq
@@ -160,8 +160,9 @@ theorem r43_critical_exists (f H : ℂ → ℂ) (a b : ℂ) (R : ℝ)
     (hasDerivAt_id d).sub_const a
   have h2 : HasDerivAt (fun z : ℂ => z-b) 1 d :=
     (hasDerivAt_id d).sub_const b
-  have hlocal : f =ᶠ[nhds d] fun z => (z-a)*(z-b)*H z :=
-    (Metric.isOpen_ball.mem_nhds hdd).mono hfac
+  have hlocal : f =ᶠ[nhds d] fun z => (z-a)*(z-b)*H z := by
+    filter_upwards [Metric.isOpen_ball.mem_nhds hdd] with z hz
+    exact hfac z hz
   have hder := (((h1.mul h2).mul hHdiff.hasDerivAt).congr_of_eventuallyEq hlocal).deriv
   refine ⟨d,hd,?_⟩
   rw [hder]

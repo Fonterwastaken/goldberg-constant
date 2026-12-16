@@ -27,6 +27,7 @@ theorem r45_polynomial_log_deriv (s : Finset ℂ) (k : ℂ → ℕ) (z : ℂ)
       have h1 := (((hasDerivAt_id z).sub_const a).pow (k a))
       have h2 := (zeroPolynomial_diff s k z).hasDerivAt
       have hd := (h1.mul h2).deriv
+      simp only [id_eq,mul_one] at hd
       rw [he,hd,Finset.sum_insert ha,← ih hzs]
       have hpow : (k a:ℂ)*(z-a)^(k a-1)*(z-a) = (k a:ℂ)*(z-a)^k a := by
         cases hk : k a with
@@ -64,6 +65,7 @@ private theorem r45_reciprocal_continuous (a : ℂ) (R : ℝ)
   intro z hz
   apply sub_ne_zero.mpr
   intro he
+  change z=a at he
   subst z
   have hh : ‖a‖=R := by simpa [mem_sphere,dist_zero_right] using hz
   linarith
@@ -76,7 +78,7 @@ theorem r45_marked_sum_contour (s : Finset ℂ) (k : ℂ → ℕ) (R : ℝ)
       (2*(Real.pi:ℂ)*Complex.I)*((∑ a ∈ s,k a:ℕ):ℂ) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp
+  | empty => simp [circleIntegral]
   | insert a s ha ih =>
       have hA := hs a (Finset.mem_insert_self _ _)
       have hS : ∀ x∈s,‖x‖<R := fun x hx => hs x (Finset.mem_insert_of_mem hx)
@@ -132,12 +134,14 @@ theorem r45_configuration_zero_contour (c : Configuration) (r R : ℝ)
       have hzs : z∉c.zeros := fun h => (not_lt_of_ge hzn.ge) (hmarks z h)
       have hp := zeroPolynomial_ne c.zeros c.zeroOrder z hzs
       have hh := hH0 z hzd
-      have hlocal : c.f =ᶠ[𝓝 z] fun w => zeroPolynomial c.zeros c.zeroOrder w * H w :=
-        (isOpen_ball.mem_nhds hzd).mono hfac
+      have hlocal : c.f =ᶠ[𝓝 z] fun w => zeroPolynomial c.zeros c.zeroOrder w * H w := by
+        filter_upwards [isOpen_ball.mem_nhds hzd] with w hw
+        exact hfac w hw
       have hd := (((zeroPolynomial_diff c.zeros c.zeroOrder z).hasDerivAt.mul
         (hHd.differentiableAt (isOpen_ball.mem_nhds hzd)).hasDerivAt).congr_of_eventuallyEq hlocal).deriv
+      change deriv c.f z / c.f z = (∑ a ∈ c.zeros,(c.zeroOrder a:ℂ)/(z-a))+deriv H z/H z
       rw [hd,hfac z hzd,← r45_polynomial_log_deriv c.zeros c.zeroOrder z hzs]
-      field_simp [hp,hh]
+      field_simp [hp,hh] <;> ring
     _ = _ := by
       rw [circleIntegral.integral_add (hsumcont.circleIntegrable hR0.le)
         (hlogcont.circleIntegrable hR0.le),

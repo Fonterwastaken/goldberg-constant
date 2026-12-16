@@ -25,8 +25,7 @@ theorem r63_circle_coeff (f : ℝ → ℂ) (n : ℤ) :
     fourier_coe_apply]
   simp only [div_one,Int.cast_neg,smul_eq_mul,r55_phase]
   rw [mul_comm (Complex.exp _) (f x)]
-  congr 1
-  ring
+  congr 1 <;> norm_num <;> ring
 
 /-- Geometric decay on the two signed tails implies actual
 absolute summability on the integer lattice, including its
@@ -43,13 +42,13 @@ theorem r63_geometric_coeff (A : ℤ → ℂ) (M q : ℝ)
     apply hg.of_nonneg_of_le (fun _ => norm_nonneg _)
     intro n
     have h := hb ((n+1:ℕ):ℤ) (by exact_mod_cast Nat.succ_ne_zero n)
-    rw [Int.natAbs_ofNat] at h
+    rw [show (((n+1:ℕ):ℤ)).natAbs=n+1 from rfl] at h
     simpa using h
   · apply (summable_nat_add_iff 1).1
     apply hg.of_nonneg_of_le (fun _ => norm_nonneg _)
     intro n
     have h := hb (-((n+1:ℕ):ℤ)) (by omega)
-    rw [Int.natAbs_neg,Int.natAbs_ofNat] at h
+    rw [Int.natAbs_neg,show (((n+1:ℕ):ℤ)).natAbs=n+1 from rfl] at h
     simpa using h
 
 /-- Pointwise reconstruction of the actual function from its

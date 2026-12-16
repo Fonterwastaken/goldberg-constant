@@ -1,0 +1,60 @@
+name: Historical Goldberg 1b formal verification
+on:
+  push:
+    branches: [problem-1b]
+    paths:
+      - 'Goldberg/Problem1b.lean'
+      - '.github/workflows/problem-1b.yml'
+      - 'lean-toolchain'
+      - 'lakefile.toml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${#GITHUB_SHA}" in
+            64) object_format=sha256 ;;
+            40) object_format=sha1 ;;
+            *) exit 1 ;;
+          esac
+          git init --object-format="$object_format" .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib
+        run: |
+          lean --version
+          lake update
+          lake exe cache get
+      - name: Verify the unconditional theorem
+        shell: bash
+        run: |
+          set -euo pipefail
+          if grep -En '(^|[[:space:]])(sorry|admit|axiom)([[:space:]]|$)' Goldberg/Problem1b.lean; then exit 1; fi
+          lake env lean Goldberg/Problem1b.lean | tee problem-1b-axioms.txt
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s = Path("problem-1b-axioms.txt").read_text()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for name in ("historical_1b_unbounded", "no_finite_upper_bound"):
+              match = re.search(r"'Goldberg1b\." + name + r"' depends on axioms: \[([^\]]*)\]", s)
+              if not match:
+                  raise SystemExit("Missing axiom report for " + name)
+              deps = {x.strip() for x in match.group(1).split(",") if x.strip()}
+              if deps - allowed:
+                  raise SystemExit("Unexpected dependencies: " + str(deps - allowed))
+          PY

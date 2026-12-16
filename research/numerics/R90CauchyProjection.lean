@@ -57,7 +57,7 @@ theorem r90_kernel_average (s : ℝ) (w : ℂ) (hs : 0≤s) (hw : ‖w‖<1) :
       rw [poissonKernel_eq_re_herglotzRieszKernel]
       exact Complex.continuous_re.comp_continuousOn (continuousOn_herglotzRieszKernel_sphere hw')
     have hi : CircleIntegrable (fun z => (poissonKernel 0 w z:ℂ)) 0 1 :=
-      (Complex.continuous_ofReal.comp_continuousOn hc).circleIntegrable
+      (Complex.continuous_ofReal.comp_continuousOn hc).circleIntegrable'
     have he' := Complex.reCLM.circleAverage_comp_comm hi
     simpa [Function.comp_def] using he'.trans hh
   calc

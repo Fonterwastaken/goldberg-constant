@@ -9,7 +9,8 @@ set_option maxHeartbeats 1500000
 
 theorem extreme_delta_zero (S : ExtremeSequence) :
     Tendsto S.delta atTop (𝓝 0) := by
-  simpa [ExtremeSequence.delta] using
+  change Tendsto (fun n => 1-‖S.b n‖) atTop (𝓝 0)
+  simpa only [sub_self] using
     (tendsto_const_nhds (x:=(1:ℝ))).sub (extreme_outer_norm_tends_one S)
 
 def DiameterLift (S : ExtremeSequence) (c : ℝ) (A : CenteredMaps) : Prop :=

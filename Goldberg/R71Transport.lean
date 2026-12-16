@@ -199,8 +199,10 @@ theorem r71_realized_no_descent {ι : Type*} [Fintype ι]
   apply hn
   intro i hi
   apply hv i
-  have hnn := norm_nonneg (p 0 i)
-  nlinarith only [hi,hnn,hr,h0 i]
+  rcases (h0 i).lt_or_eq with hlt|heq
+  · have hh := pow_lt_pow_left₀ hlt (norm_nonneg (p 0 i)) (n := 2) (by decide)
+    exact False.elim ((ne_of_lt hh) hi)
+  · exact heq
 
 end
 end Goldberg

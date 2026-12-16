@@ -30,6 +30,7 @@ theorem r77_direct_poisson_gap (J A w p : ℝ)
     norm_num [E,U,R]
   linarith only [hA,hw',hp',hJ,hpi',hcap]
 
+end
 end Goldberg.R51
 
 #print axioms Goldberg.R51.r77_twoSidedP_lt

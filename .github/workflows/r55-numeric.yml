@@ -96,7 +96,7 @@ jobs:
         working-directory: /tmp/nwd-r55
         run: |
           set -euo pipefail
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ActualSample31.lean | tee /tmp/r55-actual-axioms.txt
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ActualSample31.olean ActualSample31.lean | tee /tmp/r55-actual-axioms.txt
           python3 - <<'PY'
           import re
           s=open('/tmp/r55-actual-axioms.txt').read()
@@ -105,4 +105,18 @@ jobs:
           for row in rows:
               assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
           print("PASS: kernel checked all 22 actual modular sample intervals")
+          PY
+      - name: Recover actual finite DFT and inverse coefficient boxes
+        working-directory: /tmp/nwd-r55
+        run: |
+          set -euo pipefail
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean DFT31.lean | tee /tmp/r55-dft-axioms.txt
+          python3 - <<'PY'
+          import re
+          s=open('/tmp/r55-dft-axioms.txt').read()
+          rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
+          assert len(rows)==8,rows
+          for row in rows:
+              assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
+          print("PASS: actual 22 sample DFT and inverse boxes conditional on alias and analytic inversion")
           PY

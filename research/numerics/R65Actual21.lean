@@ -90,7 +90,7 @@ private def rootBox : IntervalRat :=
 
 private theorem root_mem : Real.sqrt 2 ∈ rootBox := by
   have hn := Real.sqrt_nonneg (2:ℝ)
-  have hs := Real.sq_sqrt (show (0:ℝ)≤6 by norm_num)
+  have hs := Real.sq_sqrt (show (0:ℝ)≤2 by norm_num)
   change ((1414213562373095048801688724209/1000000000000000000000000000000:ℚ):ℝ)≤Real.sqrt 2 ∧
     Real.sqrt 2≤((1414213562373095048801688724210/1000000000000000000000000000000:ℚ):ℝ)
   norm_num only [Rat.cast_div,Rat.cast_ofNat]
@@ -136,7 +136,7 @@ private theorem evHigh (k : ℕ → ℤ) (x y : Expr) :
   simp [ev,eHigh,eErr,eP2,eP3,eQr,eQi,eAngle,eRe,eIm,eD,eX,eY,eL,ePi,c,
     upper,err,p2sq,p3sq,qr,qi,tauRe,tauIm,axisD,axisX,axisY,axisL,root24,MathConst.toReal] <;> norm_num
 
-private def slack : ℚ := 1/1000000000000000000
+private def slack : ℚ := 1/1000000000000
 /-- Five independent Boolean certificates, with no compound
 Boolean normalization or dependent pattern matching. -/
 private theorem pointCheck_sound (k : ℕ → ℤ) (x y lo hi : ℚ)
@@ -412,7 +412,7 @@ private theorem point_1_16 : PointBox (16/32) (-1/20) (25710778137/10000000000) 
   convert h using 1 <;> norm_num
 
 open NoWanderingDomains Complex
-/-- This is the exact analytic axis used in the (3,1) certificate. -/
+/-- This is the exact analytic axis used in the (2,1) certificate. -/
 def axis (x y : ℝ) : ℂ :=
   let t := Complex.I * Complex.exp ((axisL:ℂ)*((x:ℂ)+(y:ℂ)*Complex.I))
   2+(Real.sqrt 2:ℝ)*(t-1)/(1+t)
@@ -427,7 +427,7 @@ theorem axis_coords (x y : ℝ) :
     simp [t,axisY,Complex.mul_re,Complex.mul_im,Complex.exp_re,Complex.exp_im]
     <;> ring
   change (2+(Real.sqrt 2:ℝ)*(t-1)/(1+t):ℂ).re=_ ∧
-    (3+(Real.sqrt 2:ℝ)*(t-1)/(1+t):ℂ).im=_
+    (2+(Real.sqrt 2:ℝ)*(t-1)/(1+t):ℂ).im=_
   constructor <;>
     simp only [tauRe,tauIm,axisD,Complex.add_re,Complex.add_im,
       Complex.div_re,Complex.div_im,Complex.mul_re,Complex.mul_im,

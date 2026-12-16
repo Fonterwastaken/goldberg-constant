@@ -84,6 +84,8 @@ jobs:
           import re
           from pathlib import Path
           checks = {
+              'Problem1bAnalytic': ['unique_fixed_point_disk','unique_simple_one_point_disk','perturb_halfplane','perturb_real_preimage','perturb_norm_growth'],
+              'Problem1bHarnack': ['cayley_norm_lt_one','cayley_harnack_scalar','harnack_lower'],
               'Problem1bModular': ['goldberg_cyclicB_holomorphic','goldberg_cyclicB_deriv_zero','goldberg_cyclicB_nonzero','goldberg_cyclicB_one_iff','goldberg_cusp_inversion','goldberg_lambda_cusp_norm_bounds'],
               'Problem1bNomeDescent': ['periodic_nome_descent'],
               'Problem1bPeriodicLift': ['periodic_of_high','periodic_of_local_nome'],

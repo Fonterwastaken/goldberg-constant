@@ -108,7 +108,7 @@ theorem eventual_simple_zero {ι : Type*} {p : Filter ι} [p.NeBot]
     hcenter (d*‖A‖/4) (by positivity)] with i hi hdi hci
   have hval : ‖G i c‖/‖A‖ < d/2 := by
     have hh : ‖G i c‖ < d*‖A‖/4 := by simpa [dist_zero_right] using hci
-    exact (div_lt_iff₀ hA).mpr (by linarith)
+    exact (div_lt_iff₀ hA).mpr (by nlinarith [mul_pos hd hA])
   have hder' (z : ℂ) (hz : z∈closedBall c d) : ‖deriv (G i) z-A‖ ≤ ‖A‖/2 := by
     have hh : ‖deriv (G i) z-deriv g z‖ < ‖A‖/4 := by
       simpa [Function.comp_apply,dist_eq_norm,norm_sub_rev] using hdi z hz

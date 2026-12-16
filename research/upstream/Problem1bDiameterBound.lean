@@ -80,6 +80,7 @@ theorem goldberg_centered_log_bound (C : ℝ)
 
 /-- Diameter-disk estimate, evaluated at any fixed real x between c and
     the outer point radius s. No asymptotic or normal family hypothesis. -/
+set_option maxHeartbeats 2000000 in
 theorem goldberg_diameter_log_bound (C c x s : ℝ)
     (hC : ∀ q : ℂ, ‖q‖ <  1 → Real.log ‖goldbergCyclicB q‖ ≤ Real.pi^2/(1-‖q‖)+C)
     (hc : 0 < c) (hcx : c < x) (hxs : x < s) (hs : s< 1)
@@ -184,10 +185,10 @@ theorem goldberg_diameter_log_bound (C c x s : ℝ)
     have hxc : x-c≠0 := sub_ne_zero.mpr hcx.ne'
     have htm : 1-t≠0 := sub_ne_zero.mpr htup.ne'
     have hvp : 1+v≠0 := by linarith
-    have hδeq : 1-s=k*(1-t) := by nlinarith [hkt,hmk1]
-    have hxcEq : x-c=k*(1+v) := by nlinarith [hkv,hmkc]
-    have hscEq : s-c=k*(1+t) := by nlinarith [hkt,hmkc]
-    have h1xEq : 1-x=k*(1-v) := by nlinarith [hkv,hmk1]
+    have hδeq : 1-s=k*(1-t) := by linarith only [hkt,hmk1]
+    have hxcEq : x-c=k*(1+v) := by linarith only [hkv,hmkc]
+    have hscEq : s-c=k*(1+t) := by linarith only [hkt,hmkc]
+    have h1xEq : 1-x=k*(1-v) := by linarith only [hkv,hmk1]
     have hweq : 1+w=(1-t)*(1+v)/(1-t*v) := by
       dsimp [w]
       have hden' : 1-v*t ≠ 0 := by simpa [mul_comm] using hden.ne'

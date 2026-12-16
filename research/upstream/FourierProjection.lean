@@ -1,5 +1,6 @@
 import FourierReconstruction
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 namespace NoWanderingDomains
 open Complex Set MeasureTheory AddCircle
@@ -38,11 +39,13 @@ theorem r64_actual_bessel (f : ℝ → ℂ) (hf : Continuous f) (C : ℝ)
       ∑' j : ℤ, ‖r55_coeff f j‖^2 :=
     hs.summable.sum_le_tsum s (fun j _ => sq_nonneg _)
   rw [hs.tsum_eq] at hsum
+  have hconst : Continuous (fun _ : ℝ => C^2) := continuous_const
   have hi := intervalIntegral.integral_mono_on (by norm_num : (0:ℝ)≤1)
-    (hf.norm.pow 2 |>.intervalIntegrable 0 1)
-    (continuous_const.intervalIntegrable 0 1 (f := fun _ : ℝ => C^2))
+    ((hf.norm.pow 2).intervalIntegrable 0 1)
+    (hconst.intervalIntegrable 0 1)
     (fun x hx => pow_le_pow_left₀ (norm_nonneg _) (hb x hx) 2)
-  simpa using hsum.trans (by simpa using hi)
+  have hi' : (∫ x in (0:ℝ)..1, ‖f x‖^2)≤C^2 := by simpa using hi
+  exact hsum.trans hi'
 
 /-- Weighted finite Bessel projection for the actual error function.
 The set may include zero, negative modes, and positive modes with
@@ -66,9 +69,28 @@ theorem r64_weighted_projection (f : ℝ → ℂ) (hf : Continuous f) (C : ℝ)
     Finset.sum_nonneg fun j hj => mul_nonneg (hw j hj) (norm_nonneg _)
   nlinarith only [hsq,hn,hp]
 
+/-- Infinite weighted projection: both summability and the numerical
+bound follow from square summability of the weights. -/
+theorem r64_weighted_tsum (f : ℝ → ℂ) (hf : Continuous f) (C : ℝ)
+    (hC : 0≤C) (hb : ∀ x∈Icc (0:ℝ) 1, ‖f x‖≤C)
+    (w : ℤ → ℝ) (hw : ∀ j, 0≤w j)
+    (B : ℝ) (hB : 0≤B)
+    (hs : Summable (fun j => w j^2))
+    (hws : (∑' j, w j^2)≤B^2) :
+    Summable (fun j => w j*‖r55_coeff f j‖) ∧
+      (∑' j, w j*‖r55_coeff f j‖)≤C*B := by
+  have hn : 0≤(fun j => w j*‖r55_coeff f j‖) :=
+    fun j => mul_nonneg (hw j) (norm_nonneg _)
+  have hfinite (s : Finset ℤ) :
+      (∑ j∈s,w j*‖r55_coeff f j‖)≤C*B :=
+    r64_weighted_projection f hf C hC hb s w (fun j _ => hw j) B hB
+      ((hs.sum_le_tsum s (fun j _ => sq_nonneg _)).trans hws)
+  exact ⟨summable_of_sum_le hn hfinite,Real.tsum_le_of_sum_le hn hfinite⟩
+
 end
 end NoWanderingDomains
 
 #print axioms NoWanderingDomains.r64_coeffOn
 #print axioms NoWanderingDomains.r64_actual_bessel
 #print axioms NoWanderingDomains.r64_weighted_projection
+#print axioms NoWanderingDomains.r64_weighted_tsum

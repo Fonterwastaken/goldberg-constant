@@ -144,6 +144,82 @@ theorem r96_actual_source_mass (f : ℝ → ℂ) (C R : ℝ)
       (hB.sum_le_tsum _ (fun k _ => by dsimp [B]; positivity))).trans_eq
       (by simpa [B] using (r96_geometric_mass C R 0 hC hR hR1).2)
 
+/-- Actual degree-one source strip map: obtain a single normalized
+periodic perturbation, its absolute coefficient mass and the
+uniform error of its own truncation. No supplied coefficient
+sequence or source approximation is needed. -/
+theorem r96_actual_strip_source (h H E R : ℝ) (hh : 0<h)
+    (hE : H-h≤E) (hR : Real.exp (-(2*Real.pi)*h)≤R) (hR1 : R<1)
+    (F : ℂ → ℂ) (hd : DifferentiableOn ℂ F (goldberg_horizStrip h))
+    (hper : ∀ z∈goldberg_horizStrip h,F (z+1)=F z+1)
+    (hmap : ∀ z∈goldberg_horizStrip h,-H<(F z).im ∧ (F z).im<H) :
+    ∃ c : ℂ, ∃ u : ℂ → ℂ,
+      (∀ z,u z=2*(Real.pi:ℂ)*Complex.I*(F z-z-c)) ∧
+      |c.im|≤H-h ∧
+      let A := r55_coeff (fun x : ℝ => u (x:ℂ))
+      let C := 8*Real.pi*E/(1-R^4)
+      let V := fun (N : ℕ) (x : ℝ) => ∑ k∈Finset.range N,
+        (A ((k+1:ℕ):ℤ)*r55_phase (-((k+1:ℕ):ℤ)) x+
+          A (-((k+1:ℕ):ℤ))*r55_phase ((k+1:ℕ):ℤ) x)
+      Summable (fun j : ℤ => ‖A j‖) ∧
+      (∑' j : ℤ,‖A j‖)≤C*(R/(1-R)+R^3/(1-R^3)) ∧
+      ∀ N x, x∈Ico (0:ℝ) 1 →
+        ‖u (x:ℂ)-V N x‖≤C*(R^(N+1)/(1-R)+R^(3*(N+1))/(1-R^3)) ∧
+        ‖V N x‖≤C*(R/(1-R)+R^3/(1-R^3)) := by
+  obtain ⟨c,u,hu,hud,hup,hm,ht,hb⟩ :=
+    r62_normalized_strip_map hh F hd hper hmap
+  refine ⟨c,u,hu,ht,?_⟩
+  dsimp only
+  let f : ℝ → ℂ := fun x => u (x:ℂ)
+  have hc : Continuous f := by
+    simpa [f] using r62_line_continuous u hud 0 (by linarith) hh
+  have hz : (0:ℂ)∈goldberg_horizStrip h := by
+    change -h<(0:ℂ).im ∧ (0:ℂ).im<h
+    simpa using And.intro (show -h<0 by linarith) hh
+  have hp : f 0=f 1 := by simpa [f] using (hup 0 hz).symm
+  have h0 : r55_coeff f 0=0 := by
+    unfold r55_coeff r55_phase
+    simpa [f] using hm 0 (by linarith) hh
+  have hR0 : 0≤R := (Real.exp_pos _).le.trans hR
+  have hE0 : 0≤E := ((abs_nonneg _).trans ht).trans hE
+  have hdR : 0<1-R^4 := sub_pos.mpr
+    (by simpa using pow_lt_pow_left₀ hR1 hR0 (n := 4) (by decide))
+  let C := 8*Real.pi*E/(1-R^4)
+  have hC : 0≤C := by dsimp [C]; positivity
+  apply r96_actual_source_mass f C R hC hR0 hR1 hc.continuousOn hp h0
+  intro k
+  let n : ℕ := k+1
+  let q := Real.exp (-(2*Real.pi)*(n:ℝ)*h)
+  have hq : q≤R^n := by
+    have he : q=(Real.exp (-(2*Real.pi)*h))^n := by
+      dsimp [q]
+      rw [← Real.exp_nat_mul]
+      congr 1
+      ring
+    rw [he]
+    exact pow_le_pow_left₀ (Real.exp_pos _).le hR n
+  have hRn : R^n≤R := by
+    dsimp [n]
+    rw [pow_succ]
+    have h := pow_le_one₀ hR0 hR1.le (n := k)
+    simpa using mul_le_mul_of_nonneg_right h hR0
+  have hRn1 : R^n<1 := hRn.trans_lt hR1
+  have he := hb (n:ℤ) (by dsimp [n]; exact_mod_cast Nat.succ_pos k)
+  simp only [Int.cast_natCast] at he
+  have h := r96_pair_envelope _ _ q (R^n) E c.im (H-h)
+    (Real.exp_pos _).le hq hRn1 hE ht he.1 he.2
+  have hden : 0<1-(R^n)^4 := sub_pos.mpr
+    (by simpa using pow_lt_pow_left₀ hRn1 (pow_nonneg hR0 n) (n := 4) (by decide))
+  have hd := pow_le_pow_left₀ (pow_nonneg hR0 n) hRn 4
+  have h' := h.trans (div_le_div_of_nonneg_left
+    (show 0≤8*Real.pi*E*(R^n+(R^n)^3) by positivity) hdR
+    (by linarith only [hd]))
+  change _ ≤ C*(R^n+R^(3*n))
+  calc
+    _ ≤ 8*Real.pi*E*(R^n+(R^n)^3)/(1-R^4) := h'
+    _ = _ := by dsimp [C]; rw [Nat.mul_comm 3 n,pow_mul]; ring
+
+
 end
 end NoWanderingDomains
 
@@ -151,3 +227,5 @@ end NoWanderingDomains
 #print axioms NoWanderingDomains.r96_geometric_mass
 #print axioms NoWanderingDomains.r96_pair_tsum
 #print axioms NoWanderingDomains.r96_actual_source_mass
+
+#print axioms NoWanderingDomains.r96_actual_strip_source

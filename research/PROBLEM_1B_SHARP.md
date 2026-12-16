@@ -32,27 +32,36 @@ Let λ be the usual elliptic modular lambda on the upper half-plane H, normalize
 
 **Lifting lemma.** If U is a disk, f holomorphic and zero-free on U, with exactly one simple 1-point b in U, then f=B∘ω for a holomorphic map ω:U→D with ω(b)=0. Indeed U minus b has cyclic fundamental group. Its generator maps to a conjugate of a positive peripheral loop around 1, by simplicity. Choose the lift of the base point in the cyclic covering accordingly; the covering lifting criterion gives ω on U minus b, locally holomorphic since B is a covering. Equivalently start with the local inverse of B at its simple 1-point and continue along paths, with trivial monodromy in this covering. The lift is bounded and extends at b with value 0 by the removable singularity theorem and the local inverse. This also establishes uniqueness when that local inverse germ is fixed. No global univalence assumption on f is made. This is also directly a case of Nehari (1947), pp. 79–81, equations (13), (13a), after centering b by a disk automorphism and applying his subordination to 1−f, which has only the simple zero at the center and omits 1.
 
-Jacobi's products yield
+**Alternative sharp radial bound, avoiding theta products.** This is the preferred route for formalization because the pinned NoWanderingDomains library already proves the modular covering, the transformations of λ, and uniform leading q-expansion estimates.
 
-    B(q)=∏_{j≥1} [(1−q^(2j−1))/(1+q^(2j−1))]^8,
-    log B(q)=−16 Σ_{k≥1, k odd} q^k/[k(1−q^(2k))],
+Write τ=x+iy and q=exp(πiτ). The classical reduction of SL₂(Z) gives γ=(a b;c d) with τ'=γτ and Im τ'≥1/2. For every τ' with Im τ'≥1/2 we have a universal constant C≥1 such that, writing L=λ(τ'),
 
-where the logarithm is zero at q=0. Both expansions converge locally uniformly and follow by absolute convergence on |q|<1, with the log expansion obtained by summing the odd geometric powers. For t=|q|∈(0,1), h=−log t,
+    |L| ≤ C,  |1−L| ≤ C,
+    1/|L| ≤ C exp(π Im τ'),  1/|1−L| ≤ C.
 
-    log |B(q)| ≤ log B(−t)
-      ≤ 16 Σ_{k odd} t^k/[k(1−t^(2k))]
-      = 8 Σ_{k odd} 1/[k sinh(kh)]
-      ≤ π²/h ≤ π²/(1−t).
+Indeed, when Im τ'→∞, the expansion L=16 exp(πiτ')+O(exp(−2π Im τ')) is uniform in Re τ'; on the remaining closed strip 1/2≤Im τ'≤Y, use period 2 to restrict Re τ' to [0,2], compactness, and omission of 0,1. The identities λ(τ+1)=λ(τ)/(λ(τ)−1), λ(−1/τ)=1−λ(τ) imply that λ(τ) is one of the six transforms L,1−L,1/L,1/(1−L),L/(L−1),(L−1)/L. These six maps are closed under composition by the two generators and inversion. Consequently there is an absolute C1≥1 such that
 
-Here sinh x≥x and Σ_{k odd}1/k²=π²/8. At q=0 log|B|=0. Also the first inequality is attained at q=−t, and dominated convergence of the positive series gives
+    |B(q)|=|1−λ(τ)| ≤ C1 exp(π Im τ').
 
-    (1−t) log B(−t)→π².
+If y<1/2, then c≠0 (otherwise Im τ'=y), and the elementary identity
 
-**Phase gap.** If q_n→ζ on the unit circle, ζ≠−1, then
+    Im τ' = y/|cτ+d|² ≤ 1/(c² y) ≤ 1/y
 
-    limsup (1−|q_n|) log |B(q_n)| ≤ π²−8.
+gives log|B(q)|≤log C1+π/y. When y≥1/2, B is uniformly bounded already. Since −log|q|=π y≥1−|q|, after increasing the constant if necessary,
 
-To see this, the k≥3 odd terms are bounded in total by (π²−8)/(−log|q_n|), as above. The normalized k=1 term tends to zero if ζ≠±1. If ζ=1, that term is nonpositive eventually: Re(q/(1−q²)) = Re(q)(1−|q|²)/|1−q²|² ≥0. The sign in the logarithm is negative. This proves the claimed uniform sequential gap even for tangential approaches.
+    log|B(q)| ≤ π²/(1−|q|)+C2      (all |q|<1).
+
+The additive constant is harmless in the normalized asymptotic upper and rigidity arguments.
+
+**Improved phase gap.** If q_n→ζ on the unit circle, ζ≠−1, then
+
+    limsup (1−|q_n|) log|B(q_n)| ≤ π²/4.
+
+Choose τ_n=x_n+i y_n with q_n=exp(πiτ_n), x_n in a bounded interval and x_n→x with exp(πix)=ζ (use a local branch of the argument around ζ). Let γ_n be the above reductions. On subsequences with |c_n|≥2, the displayed estimate improves to Im τ_n'≤1/(4 y_n); multiplication by 1−exp(−π y_n)≤π y_n gives the bound π²/4. The case c_n=0 is eventually impossible. If |c_n|=1, replace γ_n by its negative when needed, so c_n=1. The condition Im τ_n'≥1/2 forces (x_n+d_n)²+y_n²≤2y_n. Therefore x_n+d_n→0. If x is not an integer this is impossible, and if x is an integer it is even because ζ≠−1; then d_n=−x is even eventually. Since det γ_n=1,
+
+    γ_n τ_n = a_n − 1/(τ_n+d_n).
+
+Thus Im(−1/(τ_n+d_n))≥1/2. The S identity and even-periodicity give B(q_n)=λ(−1/(τ_n+d_n)), whose modulus is bounded independently of n. The normalized logarithm has limsup at most zero on this case. This proves the claimed phase gap, without product identities.
 
 For use in the lower construction, let Q(T)=(1−T)/(1+T), Re T>0. As |T|→∞ with Re T→∞, q=Q(T)→−1 and the local branch
 
@@ -79,7 +88,7 @@ sends s_n to 1, so Q_n(z)=(1−W_n(z))/(1+W_n(z)) maps E onto D, sending s_n to 
 
     δ_n/(1−t_n) = [(s_n−c)(1−x)/(x−c)+δ_n]/2.
 
-The growth bound of §1 implies
+The growth bound of §1 (the additive constant vanishes after multiplication by δ_n) implies
 
     limsup δ_n log|f_n(x)| ≤ (π²/2)(1−c)(1−x)/(x−c).
 
@@ -154,9 +163,9 @@ Fix c∈(0,1) and the maps Q_n,ψ_n of §2 on E. For each fixed c<x<1 put q_n=Q_
     (1−t_n) log|B(p_n)| → π² k_x,
     k_x=2(x−c)/[(1−c)(1+x)],   k_x↑1 as x↑1.
 
-Indeed δ_n L_n→π² and (1−t_n)/δ_n→2(x−c)/[(1−c)(1−x)] while log|f_n(x)|/L_n→(1−x)/(1+x). Since log|B(p_n)| grows, |p_n|→1. From the global growth bound, Schwarz's lemma and positivity of log|B(p_n)| for large n,
+Indeed δ_n L_n→π² and (1−t_n)/δ_n→2(x−c)/[(1−c)(1−x)] while log|f_n(x)|/L_n→(1−x)/(1+x). Since log|B(p_n)| grows, |p_n|→1. From the global growth bound, Schwarz's lemma and positivity of log|B(p_n)|−C2 for large n,
 
-    1 ≤ (1−|p_n|)/(1−t_n) ≤ π²/[(1−t_n)log|B(p_n)|].
+    1 ≤ (1−|p_n|)/(1−t_n) ≤ π²/[(1−t_n)(log|B(p_n)|−C2)].
 
 In particular the ratio has limsup at most 1/k_x.
 
@@ -173,7 +182,7 @@ The second quotient is bounded for each fixed x since 1−|η_n(q_n)|≤1−|p_n
 
     liminf (1−|p_n|)log|B(p_n)| ≥ π² k_x.
 
-If ξ≠1, the phase gap of §1 bounds the limsup by π²−8. Choose x close enough to 1 to contradict this. Hence ξ=1, all rotations are the identity and ψ_n→id locally uniformly on D.
+If ξ≠1, the phase gap of §1 bounds the limsup by π²/4. Choose x close enough to 1 to contradict this. Hence ξ=1, all rotations are the identity and ψ_n→id locally uniformly on D.
 
 For z=1−δ_n w and compact subsets of Re w>0, z∈E eventually and W_n(z)→w uniformly. Therefore Q_n(z)→Q(w), and B(ψ_n(Q_n(z)))→B(Q(w)) locally uniformly. This proves the last assertion of Theorem B.
 
@@ -187,4 +196,29 @@ Classical facts used:
 
 On 2026-12-16 the original https://www.math.purdue.edu/~eremenko/dvi/goldconst.pdf again returned inconsistent versions: the rendered p.1 dated 2015-04-04 contains 1b, whereas its parsed text dated 2026-10-16 omits it. The project is explicitly historical. Targeted searches including recent 30-day and 2-day filters did not identify this precise restricted asymptotic or two-scale rigidity; search coverage is incomplete and does not establish priority. Classical modular extremal theory is extensive; a specialist review is required.
 
-Theorems A and B have not yet been compiled in Lean. In particular the cyclic covering/lifting, theta product, modular cusp estimate, and compactness/Rouché require formal libraries or substantial new development. The verified historical unboundedness file is logically separate. Exact maximizers at finite r, a second-order expansion and publication priority are not claimed.
+Theorems A and B have not yet been compiled in Lean. In particular the cyclic covering/lifting, modular cusp estimate and reduction, and compactness/Rouché require formal libraries or substantial new development. The verified historical unboundedness file is logically separate. Exact maximizers at finite r, a second-order expansion and publication priority are not claimed.
+
+## Appendix: equivalent earlier product-based estimate
+
+Jacobi's products yield
+
+    B(q)=∏_{j≥1} [(1−q^(2j−1))/(1+q^(2j−1))]^8,
+    log B(q)=−16 Σ_{k≥1, k odd} q^k/[k(1−q^(2k))],
+
+where the logarithm is zero at q=0. Both expansions converge locally uniformly and follow by absolute convergence on |q|<1, with the log expansion obtained by summing the odd geometric powers. For t=|q|∈(0,1), h=−log t,
+
+    log |B(q)| ≤ log B(−t)
+      ≤ 16 Σ_{k odd} t^k/[k(1−t^(2k))]
+      = 8 Σ_{k odd} 1/[k sinh(kh)]
+      ≤ π²/h ≤ π²/(1−t).
+
+Here sinh x≥x and Σ_{k odd}1/k²=π²/8. At q=0 log|B|=0. Also the first inequality is attained at q=−t, and dominated convergence of the positive series gives
+
+    (1−t) log B(−t)→π².
+
+**Phase gap.** If q_n→ζ on the unit circle, ζ≠−1, then
+
+    limsup (1−|q_n|) log |B(q_n)| ≤ π²−8.
+
+To see this, the k≥3 odd terms are bounded in total by (π²−8)/(−log|q_n|), as above. The normalized k=1 term tends to zero if ζ≠±1. If ζ=1, that term is nonpositive eventually: Re(q/(1−q²)) = Re(q)(1−|q|²)/|1−q²|² ≥0. The sign in the logarithm is negative. This proves the claimed uniform sequential gap even for tangential approaches.
+

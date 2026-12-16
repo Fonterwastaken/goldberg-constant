@@ -94,16 +94,18 @@ theorem r93_finite_budget :
 actual continuous boundary logarithm. The uniform approximation and
 coefficient mass are the remaining analytic input, not a hypothesized
 bound on the resulting derivative. -/
-theorem r93_projection_majorization (g : ℂ → ℂ) (p q : ℕ → ℂ) (c : ℂ)
-    (s : ℝ) (w : ℂ)
+theorem r94_projection_majorization_general (g : ℂ → ℂ) (p q : ℕ → ℂ) (c : ℂ)
+    (s C E : ℝ) (w : ℂ)
+    (hC : 0≤C)
+    (hbudget : C*(159688/1000000)/(1-(159688/1000000:ℝ)^2)+18*7*(159688/1000000:ℝ)^7≤E)
     (hs : 0≤s) (hsR : s≤159688/1000000)
     (hw : ‖w‖≤159688/1000000)
     (hg : ContinuousOn g (sphere (0:ℂ) 1))
-    (herr : ∀ z∈sphere (0:ℂ) 1,‖g z-r93_poly p q c z‖≤533/1000)
+    (herr : ∀ z∈sphere (0:ℂ) 1,‖g z-r93_poly p q c z‖≤C)
     (hp : (∑ j∈Finset.range 22,‖p (j+6)‖)≤18) :
     ‖Real.circleAverage (fun z => r90_kernel s w z*g z) 0 1‖≤
       (∑ j∈Finset.range 6,‖p j‖*((j+1:ℕ):ℝ)*(159688/1000000:ℝ)^(j+1))
-        +878/10000 := by
+        +E := by
   let R : ℝ := 159688/1000000
   have hR : 0≤R := by norm_num [R]
   have hR1 : R<1 := by norm_num [R]
@@ -113,8 +115,8 @@ theorem r93_projection_majorization (g : ℂ → ℂ) (p q : ℕ → ℂ) (c : �
   let e : ℂ → ℂ := fun z => g z-P z
   have hP := r93_poly_cont p q c
   have he : ContinuousOn e (sphere (0:ℂ) 1) := hg.sub hP
-  have herr' : ∀ z∈sphere (0:ℂ) 1,‖e z‖≤(533/1000:ℝ) := herr
-  have hb := r90_project_error e s (533/1000) w hs (by norm_num) hw1 he herr'
+  have herr' : ∀ z∈sphere (0:ℂ) 1,‖e z‖≤(C:ℝ) := herr
+  have hb := r90_project_error e s C w hs hC hw1 he herr'
   have hratio : s/(1-‖w‖^2)≤R/(1-R^2) := by
     have hden : 0<1-R^2 := by nlinarith only [hR,hR1]
     have hden' : 0<1-‖w‖^2 := by nlinarith [norm_nonneg w]
@@ -122,8 +124,8 @@ theorem r93_projection_majorization (g : ℂ → ℂ) (p q : ℕ → ℂ) (c : �
     exact (div_le_div_of_nonneg_right hsR hden'.le).trans
       (div_le_div_of_nonneg_left hR hden (by linarith only [hsq]))
   have hErr : ‖Real.circleAverage (fun z => r90_kernel s w z*e z) 0 1‖≤
-      (533/1000:ℝ)*R/(1-R^2) := by
-    have h := mul_le_mul_of_nonneg_left hratio (by norm_num : (0:ℝ)≤533/1000)
+      (C:ℝ)*R/(1-R^2) := by
+    have h := mul_le_mul_of_nonneg_left hratio hC
     exact hb.trans (by simpa [mul_div_assoc] using h)
   have hk : ContinuousOn (r90_kernel s w) (sphere (0:ℂ) 1) := by
     unfold r90_kernel
@@ -171,7 +173,7 @@ theorem r93_projection_majorization (g : ℂ → ℂ) (p q : ℕ → ℂ) (c : �
     apply Finset.sum_congr rfl
     intro j hj
     rw [show 6+j=j+6 by omega,show j+6+1=j+7 by omega]
-  have hbgt := r93_finite_budget
+  have hbgt := hbudget
   rw [hsplit]
   have htri := norm_add_le
     (Real.circleAverage (fun z => r90_kernel s w z*P z) 0 1)
@@ -179,6 +181,20 @@ theorem r93_projection_majorization (g : ℂ → ℂ) (p q : ℕ → ℂ) (c : �
   rw [hsum] at hpoly
   dsimp [R] at hErr hpoly
   linarith only [htri,hErr,hpoly,hTail,hbgt]
+
+
+theorem r93_projection_majorization (g : ℂ → ℂ) (p q : ℕ → ℂ) (c : ℂ)
+    (s : ℝ) (w : ℂ)
+    (hs : 0≤s) (hsR : s≤159688/1000000)
+    (hw : ‖w‖≤159688/1000000)
+    (hg : ContinuousOn g (sphere (0:ℂ) 1))
+    (herr : ∀ z∈sphere (0:ℂ) 1,‖g z-r93_poly p q c z‖≤533/1000)
+    (hp : (∑ j∈Finset.range 22,‖p (j+6)‖)≤18) :
+    ‖Real.circleAverage (fun z => r90_kernel s w z*g z) 0 1‖≤
+      (∑ j∈Finset.range 6,‖p j‖*((j+1:ℕ):ℝ)*(159688/1000000:ℝ)^(j+1))
+        +878/10000 := by
+  exact r94_projection_majorization_general g p q c s (533/1000) (878/10000) w
+    (by norm_num) r93_finite_budget.le hs hsR hw hg herr hp
 
 
 end
@@ -194,3 +210,5 @@ end Goldberg.ShortG1
 #print axioms Goldberg.ShortG1.r93_finite_budget
 
 #print axioms Goldberg.ShortG1.r93_projection_majorization
+
+#print axioms Goldberg.ShortG1.r94_projection_majorization_general

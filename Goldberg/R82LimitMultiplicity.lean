@@ -53,8 +53,7 @@ theorem r82_fibre_contour (f : ℂ → ℂ) (s : Finset ℂ) (k : ℂ → ℕ)
       rw [circleIntegral.integral_add (hsumcont.circleIntegrable hR0.le)
         (hlogcont.circleIntegrable hR0.le),
         r45_marked_sum_contour s k R hR0.le hmarks,
-        r45_zero_free_contour H R hR0.le hR1 hHd hH0,add_zero]
-      rfl
+        r45_zero_free_contour H R hR0.le hR1 hHd hH0,add_zero] <;> rfl
 
 
 /-- Nonconstant holomorphic functions have an actual positive local
@@ -131,7 +130,7 @@ theorem r82_contour_stable (f g : ℂ → ℂ) (R : ℝ)
   have ha := hgd.div hgc hg0
   have hb := hfd.div hfc hf0
   have hzero := r46_primitive_circle F G R hR.le hder (ha.sub hb)
-  change (∮ z in C(0,R),deriv g z/g z-deriv f z/f z)=0 at hzero
+  change (∮ z in C(0,R), ((fun w : ℂ => deriv g w/g w) - (fun w : ℂ => deriv f w/f w)) z)=0 at hzero
   rw [circleIntegral.integral_sub (ha.circleIntegrable hR.le)
     (hb.circleIntegrable hR.le),sub_eq_zero] at hzero
   exact hzero
@@ -185,7 +184,7 @@ theorem r82_limit_configuration (f : ℂ → ℂ) (c : Configuration)
     (henc : ∀ z∈disk,(f z=0 ∨ f z=1) → ‖z‖≤r)
     (hc : c.Encloses r)
     (hclose : ∀ z∈sphere (0:ℂ) R,
-      ‖c.f z-f z‖<min ‖f z‖ ‖f z-1‖) :
+      ‖c.f z-f z‖ < min (‖f z‖) (‖f z-1‖)) :
     ∃ d : Configuration,d.f=f ∧ d.Encloses r ∧
       d.zeroMass=c.zeroMass ∧ d.oneMass=c.oneMass := by
   classical

@@ -3,7 +3,8 @@ import Mathlib.Analysis.Complex.AbsMax
 
 namespace Goldberg
 noncomputable section
-open Metric Set
+open Metric Set Filter
+open scoped Topology
 
 /-- A zero-existence version of Rouche, derived directly from the
 maximum modulus principle. No winding number or zero count is needed. -/
@@ -164,12 +165,12 @@ theorem r43_critical_exists (f H : ℂ → ℂ) (a b : ℂ) (R : ℝ)
   have hder := (((h1.mul h2).mul hHdiff.hasDerivAt).congr_of_eventuallyEq hlocal).deriv
   refine ⟨d,hd,?_⟩
   rw [hder]
-  have hh : G d*H d=0 := by rw [hzero,zero_mul]
-  dsimp [G,P] at hh
   have hn := hH0 d hdd
-  field_simp [hn] at hh
-  apply (mul_left_cancel₀ hn)
-  linear_combination hh
+  have hh : ((1*(d-b)+(d-a)*1)*H d+(d-a)*(d-b)*deriv H d) = G d*H d := by
+    dsimp [G,P]
+    field_simp [hn]
+    <;> ring
+  rw [hh,hzero,zero_mul]
 
 end
 end Goldberg

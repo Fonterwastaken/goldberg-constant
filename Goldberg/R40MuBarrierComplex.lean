@@ -41,10 +41,10 @@ theorem r40_muF_diff (b : ℝ) (u : ℂ) (hb : 1<b)
     DifferentiableAt ℂ (muF b) u := by
   have hn := r40_muF_no_poles b u hb hu
   unfold muF
-  exact ((differentiableAt_const.div
-    (differentiableAt_const.sub differentiableAt_id) hn.1)).sub
-    (differentiableAt_const.div
-      (differentiableAt_const.add differentiableAt_id) hn.2)
+  exact ((differentiableAt_const (1:ℂ)).div
+    ((differentiableAt_const (b:ℂ)).sub differentiableAt_id) hn.1).sub
+    ((differentiableAt_const (1:ℂ)).div
+      ((differentiableAt_const (b:ℂ)).add differentiableAt_id) hn.2)
 
 theorem r40_muBarrier_outer (u v : ℂ)
     (hu : u.re=0) (hv : v.re=0) :
@@ -69,26 +69,35 @@ theorem r40_muBarrier_center :
   have hlt : (1/Real.sqrt 2:ℝ)<1 := by
     have hpos : 0≤(1/Real.sqrt 2:ℝ) := by positivity
     nlinarith
+  let x : ℝ := 1/Real.sqrt 2
+  have hx0 : 0≤x := by dsimp [x]; positivity
+  have hx1 : x<1 := hlt
+  have hx2 : x^2=1/2 := hsq
   have hf (b : ℝ) (hb : 1<b) :
-      (muF b ((1/Real.sqrt 2:ℝ):ℂ)).re =
-        (2/Real.sqrt 2)/(b^2-1/2) := by
-    unfold muF
-    simp only [Complex.ofReal_re,Complex.ofReal_im,Complex.sub_re,
-      Complex.one_re,Complex.one_im,Complex.div_re,Complex.normSq_apply,
-      Complex.sub_im,Complex.add_re,Complex.add_im,sub_zero,zero_add,
-      zero_sub,neg_zero,mul_zero,zero_mul,zero_div,add_zero,one_mul]
-    have hm : b-1/Real.sqrt 2≠0 := by linarith
-    have hp' : b+1/Real.sqrt 2≠0 := by positivity
-    have hden : b^2-1/2≠0 := by nlinarith
-    rw [← hsq]
-    field_simp [hm,hp',ne_of_gt hp,hden] <;> ring
+      (muF b (x:ℂ)).re = 2*x/(b^2-1/2) := by
+    rw [r40_muF_re]
+    simp only [Complex.ofReal_re,Complex.ofReal_im,zero_pow (by decide : (2:ℕ)≠0),add_zero]
+    have hm : b-x≠0 := by linarith only [hb,hx1]
+    have hp' : b+x≠0 := by linarith only [hb,hx0]
+    have hden : b^2-1/2≠0 := by nlinarith only [hb]
+    have he (y : ℝ) (hy : y≠0) : y/y^2=1/y := by field_simp [hy]; ring
+    rw [he _ hm,he _ hp']
+    rw [← hx2]
+    field_simp [hm,hp']
+    <;> ring
+  change (muBarrier (x:ℂ) (x:ℂ)).re = _
   unfold muBarrier
-  norm_num [Complex.add_re,Complex.mul_re,Complex.div_re,Complex.normSq_apply,
-    hf _ (by norm_num : (1:ℝ)<7/4), hf _ (by norm_num : (1:ℝ)<2),
-    hf _ (by norm_num : (1:ℝ)<5/2)]
-  rw [h1]
-  field_simp [ne_of_gt hp]
-  <;> nlinarith only [hs]
+  simp only [Complex.add_re,Complex.mul_re,Complex.sub_re]
+  norm_num only [Complex.ofReal_re,Complex.ofReal_im,Complex.div_re,Complex.div_im,
+    Complex.normSq_apply,Complex.neg_re,Complex.neg_im]
+  have h7 := hf (7/4) (by norm_num)
+  have h2 := hf 2 (by norm_num)
+  have h5 := hf (5/2) (by norm_num)
+  norm_num at h7 h2 h5
+  rw [h7,h2,h5]
+  have hx : x=Real.sqrt 2/2 := h1
+  rw [hx]
+  ring
 
 end
 end Goldberg

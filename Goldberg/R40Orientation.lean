@@ -8,7 +8,7 @@ local multiplicity. This supplies the orientation normalization used
 when the Fourier certificate counts the larger mass at zero. -/
 def Configuration.complement (c : Configuration) : Configuration where
   f := fun z => 1-c.f z
-  holomorphic := differentiableOn_const.sub c.holomorphic
+  holomorphic := (differentiableOn_const (1:ℂ)).sub c.holomorphic
   zeros := c.ones
   ones := c.zeros
   zeros_nonempty := c.ones_nonempty

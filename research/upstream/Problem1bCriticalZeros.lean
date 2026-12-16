@@ -52,7 +52,9 @@ theorem criticalLimit_hasDerivAt (w : ℂ) :
 theorem criticalLimit_deriv_zero_iff (w : ℂ) :
     deriv criticalLimit w=0 ↔ w=1/2 := by
   rw [(criticalLimit_hasDerivAt w).deriv,mul_eq_zero,or_iff_right (Complex.exp_ne_zero _)]
-  constructor <;> intro h <;> linear_combination -h/2
+  constructor
+  · intro h; linear_combination -h/2
+  · intro h; linear_combination -2*h
 
 theorem criticalLimit_deriv_simple :
     deriv (deriv criticalLimit) (1/2)≠0 := by
@@ -64,8 +66,7 @@ theorem criticalLimit_deriv_simple :
     (((hasDerivAt_id (1/2:ℂ)).const_mul (2:ℂ)).const_sub 1)
   rw [h.deriv]
   simp only [id_eq]
-  norm_num
-  exact mul_ne_zero (Complex.exp_ne_zero _) (by norm_num)
+  norm_num <;> simp [Complex.exp_ne_zero]
 
 /-- A unique simple limiting zero on a compact disk persists uniquely
     throughout that disk, not only in a local neighborhood. -/
@@ -120,6 +121,113 @@ theorem eventual_unique_critical_scaled (S : ExtremeSequence) (H : ℕ → ℂ �
     exact (not_lt_of_ge (hmK z hzK)) hh
   exact hwuniq z (ball_subset_closedBall hzball) hz0
 
+
+/-- The selected rescaled critical point is eventually the only one in
+    the fixed disk, and tends to 1/2. -/
+theorem critical_scaled_selection (S : ExtremeSequence) (H : ℕ → ℂ → ℂ)
+    (hH : LogFactor S H) :
+    ∃ w : ℕ → ℂ, Tendsto w atTop (𝓝 (1/2)) ∧
+      ∀ᶠ n in atTop, ‖w n‖≤4 ∧ deriv (criticalScaled S n) (w n)=0 ∧
+        deriv (deriv (criticalScaled S n)) (w n)≠0 ∧
+        ∀ z∈closedBall (0:ℂ) 4, deriv (criticalScaled S n) z=0 → z=w n := by
+  classical
+  let P (n : ℕ) (w : ℂ) : Prop :=
+    ‖w‖≤4 ∧ deriv (criticalScaled S n) w=0 ∧
+      deriv (deriv (criticalScaled S n)) w≠0 ∧
+      ∀ z∈closedBall (0:ℂ) 4, deriv (criticalScaled S n) z=0 → z=w
+  let w (n : ℕ) : ℂ := if h : ∃ w, P n w then Classical.choose h else 0
+  have hex : ∀ᶠ n in atTop, ∃ w, P n w := by
+    filter_upwards [eventual_unique_critical_scaled S H hH 1 one_pos] with n hn
+    obtain ⟨z,hz,_,hz0,hzd,hzu⟩ := hn
+    exact ⟨z,hz,hz0,hzd,hzu⟩
+  have hw : ∀ᶠ n in atTop, P n (w n) := by
+    filter_upwards [hex] with n hn
+    dsimp only [w]
+    rw [dif_pos hn]
+    exact Classical.choose_spec hn
+  refine ⟨w,?_,hw⟩
+  rw [Metric.tendsto_nhds]
+  intro e he
+  filter_upwards [hw,eventual_unique_critical_scaled S H hH e he] with n hn hne
+  obtain ⟨z,hz,hze,hz0,_,_⟩ := hne
+  have heq := hn.2.2.2 z (mem_closedBall_zero_iff.mpr hz) hz0
+  rw [← heq,dist_eq_norm]
+  exact hze
+
+/-- All assertions about the selected critical point in the bulk and its
+    value. The outer boundary derivative is deliberately separate. -/
+theorem extreme_critical_bulk (S : ExtremeSequence) (H : ℕ → ℂ → ℂ)
+    (hH : LogFactor S H) :
+    ∃ c : ℕ → ℂ,
+      (∀ R : ℝ, 0 < R → R < 1 → ∀ᶠ n in atTop,
+        ‖c n‖≤R ∧ deriv (S.f n) (c n)=0 ∧ deriv (deriv (S.f n)) (c n)≠0 ∧
+        ∀ z : ℂ, ‖z‖≤R → deriv (S.f n) z=0 → z=c n) ∧
+      Tendsto (fun n => (S.L n:ℂ)*c n) atTop (𝓝 (1/2)) ∧
+      Tendsto (fun n => (S.L n:ℂ)*S.f n (c n)/deriv (S.f n) 0)
+        atTop (𝓝 (1/(2*Complex.exp 1))) := by
+  obtain ⟨w,hwlim,hw⟩ := critical_scaled_selection S H hH
+  let c (n : ℕ) : ℂ := w n/(S.L n:ℂ)
+  have hcB (R : ℝ) (hR : 0 < R) : ∀ᶠ n in atTop, ‖c n‖≤R := by
+    filter_upwards [hw,(Filter.tendsto_atTop.mp (extreme_log_diverges S)) (4/R+1)] with n hn hL
+    have hLp : 0 < S.L n := by linarith [div_pos (by norm_num : (0:ℝ)<4) hR]
+    dsimp only [c]
+    rw [norm_div,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hLp]
+    apply (div_le_iff₀ hLp).mpr
+    have hh := (div_le_iff₀ hR).mp (show 4/R≤S.L n by linarith)
+    nlinarith only [hn.1,hh]
+  refine ⟨c,?_,?_,?_⟩
+  · intro R hR hR1
+    filter_upwards [hw,hcB R hR,extreme_critical_localization S H hH R hR hR1,
+      (Filter.tendsto_atTop.mp (extreme_log_diverges S)) 1] with n hn hcn hloc hL
+    have hLn : S.L n≠0 := by linarith
+    have hLC : (S.L n:ℂ)≠0 := by exact_mod_cast hLn
+    have hcU : c n∈disk := hcn.trans_lt hR1
+    have hf0 : deriv (S.f n) 0≠0 := (S.admissible n).1.2.2.1
+    have hder := (criticalScaled_hasDerivAt S n (w n) hLn hcU).deriv
+    rw [hn.2.1] at hder
+    have hc0 : deriv (S.f n) (c n)=0 :=
+      (div_eq_zero_iff.mp hder.symm).resolve_right hf0
+    have hc2 : deriv (deriv (S.f n)) (c n)≠0 := by
+      intro he
+      have hh := criticalScaled_deriv2 S n (w n) hLn hcU
+      change deriv (deriv (criticalScaled S n)) (w n)=
+        deriv (deriv (S.f n)) (c n)/((S.L n:ℂ)*deriv (S.f n) 0) at hh
+      rw [he,zero_div] at hh
+      exact hn.2.2.1 hh
+    refine ⟨hcn,hc0,hc2,?_⟩
+    intro z hz hz0
+    let u := (S.L n:ℂ)*z
+    have huB : u∈closedBall (0:ℂ) 4 :=
+      mem_closedBall_zero_iff.mpr (hloc z (mem_closedBall_zero_iff.mpr hz) hz0)
+    have huEq : u/(S.L n:ℂ)=z := by dsimp [u]; field_simp [hLC]
+    have huU : u/(S.L n:ℂ)∈disk := by rw [huEq]; exact hz.trans_lt hR1
+    have hud := (criticalScaled_hasDerivAt S n u hLn huU).deriv
+    rw [huEq,hz0,zero_div] at hud
+    have hu := hn.2.2.2 u huB hud
+    change z=w n/(S.L n:ℂ)
+    rw [← hu,huEq]
+  · apply hwlim.congr'
+    filter_upwards [(Filter.tendsto_atTop.mp (extreme_log_diverges S)) 1] with n hn
+    have hLC : (S.L n:ℂ)≠0 := by exact_mod_cast (show S.L n≠0 by linarith)
+    dsimp [c]
+    field_simp [hLC]
+  · have hcont : Continuous criticalLimit := by unfold criticalLimit; fun_prop
+    have hlim := hcont.continuousAt.tendsto.comp hwlim
+    have hvalue : criticalLimit (1/2)=1/(2*Complex.exp 1) := by
+      unfold criticalLimit
+      rw [show (-2:ℂ)*(1/2)=-1 by ring,Complex.exp_neg]
+      ring
+    rw [hvalue] at hlim
+    apply hlim.congr_dist
+    rw [Metric.tendsto_nhds]
+    intro e he
+    have hU := (tendstoLocallyUniformlyOn_iff_forall_isCompact isOpen_univ).mp
+      (criticalScaled_limit S H hH) (closedBall (0:ℂ) 4) (subset_univ _)
+      (isCompact_closedBall _ _)
+    rw [Metric.tendstoUniformlyOn_iff] at hU
+    filter_upwards [hw,hU e he] with n hn huni
+    simpa [criticalScaled,c,dist_comm] using huni (w n) (mem_closedBall_zero_iff.mpr hn.1)
+
 end Goldberg1bPortable
 
 #print axioms Goldberg1bPortable.criticalScaled_hasDerivAt
@@ -127,3 +235,6 @@ end Goldberg1bPortable
 #print axioms Goldberg1bPortable.criticalLimit_deriv_zero_iff
 #print axioms Goldberg1bPortable.criticalLimit_deriv_simple
 #print axioms Goldberg1bPortable.eventual_unique_critical_scaled
+
+#print axioms Goldberg1bPortable.critical_scaled_selection
+#print axioms Goldberg1bPortable.extreme_critical_bulk

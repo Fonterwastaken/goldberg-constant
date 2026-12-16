@@ -44,8 +44,7 @@ theorem r73_axisInv_strip (c a L : ℝ) (z : ℂ)
   have he : (r73_axisInv c a L z).im =
       (Complex.log (-Complex.I*r73_cross c a z)).im/L := by
     unfold r73_axisInv
-    rw [Complex.div_ofReal,Complex.ofReal_inv,Complex.mul_im]
-    simp
+    exact Complex.div_ofReal_im _ _
   rw [he,Complex.log_im,abs_div,abs_of_pos hL]
   have hh := div_lt_div_of_pos_right harg hL
   convert hh using 1 <;> ring

@@ -8,7 +8,7 @@ namespace Goldberg.Numerics31
 noncomputable section
 
 set_option maxHeartbeats 0
-set_option maxRecDepth 8192
+set_option maxRecDepth 100000
 
 def axisL : ℝ := 2*Real.log (5+Real.sqrt 24)
 def axisX (x y : ℝ) : ℝ := -Real.exp (axisL*x)*Real.sin (axisL*y)
@@ -135,121 +135,201 @@ private theorem pointCheck_sound (x y lo hi : ℚ)
   unfold PointBox err
   exact ⟨by linarith,by linarith,by linarith,by linarith,by linarith⟩
 
+/-- Diagnostic only; native evaluation is NOT used in proofs. The
+five entries expose any numerical/domain failure before kernel
+checking the same comparisons separately. -/
+private def pointDiagnostics (x y lo hi : ℚ) : List Bool :=
+  [checkLowerBound (eIm (c x) (c y)) zeroBox (39/100+slack) prec,
+   checkLowerBound (eP2 (eRe (c x) (c y)) (eIm (c x) (c y))) zeroBox (1/10000000+slack) prec,
+   checkLowerBound (eP3 (eRe (c x) (c y)) (eIm (c x) (c y))) zeroBox (1/10000000+slack) prec,
+   checkLowerBound (eLow (c x) (c y)) zeroBox (lo+slack) prec,
+   checkUpperBound (eHigh (c x) (c y)) zeroBox (hi-slack) prec]
+
+#eval pointDiagnostics 0 (1/20) (-69247/10000) (-69246/10000)
+#eval pointDiagnostics (1/2) (-1/20) (21382/10000) (21383/10000)
+
 theorem q_cutoff : Real.exp (-Real.pi*(39/100)) < (3/10:ℝ) := by
   have h := checkedUpper (.exp (.mul (.neg ePi) (c (39/100)))) (299/1000)
     (by decide +kernel)
   norm_num [ev,ePi,c,MathConst.toReal] at h
-  linarith
+  rw [← neg_mul] at h
+  exact h.trans_lt (by norm_num)
 
 theorem point_0_0 : PointBox (0/20) (1/20) (-69247/10000) (-69246/10000) := by
   have h := pointCheck_sound (0/20) (1/20) (-69247/10000) (-69246/10000)
-    (by decide +kernel)
-  exact_mod_cast h
+    (by
+      simp only [pointCheck,Bool.and_eq_true]
+      exact ⟨by decide +kernel,by decide +kernel,by decide +kernel,
+        by decide +kernel,by decide +kernel⟩)
+  convert h using 1 <;> norm_num
 
 theorem point_0_1 : PointBox (1/20) (1/20) (-66053/10000) (-66052/10000) := by
   have h := pointCheck_sound (1/20) (1/20) (-66053/10000) (-66052/10000)
-    (by decide +kernel)
-  exact_mod_cast h
+    (by
+      simp only [pointCheck,Bool.and_eq_true]
+      exact ⟨by decide +kernel,by decide +kernel,by decide +kernel,
+        by decide +kernel,by decide +kernel⟩)
+  convert h using 1 <;> norm_num
 
 theorem point_0_2 : PointBox (2/20) (1/20) (-57469/10000) (-57468/10000) := by
   have h := pointCheck_sound (2/20) (1/20) (-57469/10000) (-57468/10000)
-    (by decide +kernel)
-  exact_mod_cast h
+    (by
+      simp only [pointCheck,Bool.and_eq_true]
+      exact ⟨by decide +kernel,by decide +kernel,by decide +kernel,
+        by decide +kernel,by decide +kernel⟩)
+  convert h using 1 <;> norm_num
 
 theorem point_0_3 : PointBox (3/20) (1/20) (-45798/10000) (-45797/10000) := by
   have h := pointCheck_sound (3/20) (1/20) (-45798/10000) (-45797/10000)
-    (by decide +kernel)
-  exact_mod_cast h
+    (by
+      simp only [pointCheck,Bool.and_eq_true]
+      exact ⟨by decide +kernel,by decide +kernel,by decide +kernel,
+        by decide +kernel,by decide +kernel⟩)
+  convert h using 1 <;> norm_num
 
 theorem point_0_4 : PointBox (4/20) (1/20) (-33360/10000) (-33359/10000) := by
   have h := pointCheck_sound (4/20) (1/20) (-33360/10000) (-33359/10000)
-    (by decide +kernel)
-  exact_mod_cast h
+    (by
+      simp only [pointCheck,Bool.and_eq_true]
+      exact ⟨by decide +kernel,by decide +kernel,by decide +kernel,
+        by decide +kernel,by decide +kernel⟩)
+  convert h using 1 <;> norm_num
 
 theorem point_0_5 : PointBox (5/20) (1/20) (-21756/10000) (-21755/10000) := by
   have h := pointCheck_sound (5/20) (1/20) (-21756/10000) (-21755/10000)
-    (by decide +kernel)
-  exact_mod_cast h
+    (by
+      simp only [pointCheck,Bool.and_eq_true]
+      exact ⟨by decide +kernel,by decide +kernel,by decide +kernel,
+        by decide +kernel,by decide +kernel⟩)
+  convert h using 1 <;> norm_num
 
 theorem point_0_6 : PointBox (6/20) (1/20) (-11839/10000) (-11838/10000) := by
   have h := pointCheck_sound (6/20) (1/20) (-11839/10000) (-11838/10000)
-    (by decide +kernel)
-  exact_mod_cast h
+    (by
+      simp only [pointCheck,Bool.and_eq_true]
+      exact ⟨by decide +kernel,by decide +kernel,by decide +kernel,
+        by decide +kernel,by decide +kernel⟩)
+  convert h using 1 <;> norm_num
 
 theorem point_0_7 : PointBox (7/20) (1/20) (-3975/10000) (-3974/10000) := by
   have h := pointCheck_sound (7/20) (1/20) (-3975/10000) (-3974/10000)
-    (by decide +kernel)
-  exact_mod_cast h
+    (by
+      simp only [pointCheck,Bool.and_eq_true]
+      exact ⟨by decide +kernel,by decide +kernel,by decide +kernel,
+        by decide +kernel,by decide +kernel⟩)
+  convert h using 1 <;> norm_num
 
 theorem point_0_8 : PointBox (8/20) (1/20) (1712/10000) (1713/10000) := by
   have h := pointCheck_sound (8/20) (1/20) (1712/10000) (1713/10000)
-    (by decide +kernel)
-  exact_mod_cast h
+    (by
+      simp only [pointCheck,Bool.and_eq_true]
+      exact ⟨by decide +kernel,by decide +kernel,by decide +kernel,
+        by decide +kernel,by decide +kernel⟩)
+  convert h using 1 <;> norm_num
 
 theorem point_0_9 : PointBox (9/20) (1/20) (5165/10000) (5166/10000) := by
   have h := pointCheck_sound (9/20) (1/20) (5165/10000) (5166/10000)
-    (by decide +kernel)
-  exact_mod_cast h
+    (by
+      simp only [pointCheck,Bool.and_eq_true]
+      exact ⟨by decide +kernel,by decide +kernel,by decide +kernel,
+        by decide +kernel,by decide +kernel⟩)
+  convert h using 1 <;> norm_num
 
 theorem point_0_10 : PointBox (10/20) (1/20) (6326/10000) (6327/10000) := by
   have h := pointCheck_sound (10/20) (1/20) (6326/10000) (6327/10000)
-    (by decide +kernel)
-  exact_mod_cast h
+    (by
+      simp only [pointCheck,Bool.and_eq_true]
+      exact ⟨by decide +kernel,by decide +kernel,by decide +kernel,
+        by decide +kernel,by decide +kernel⟩)
+  convert h using 1 <;> norm_num
 
 theorem point_1_0 : PointBox (0/20) (-1/20) (-33159/10000) (-33158/10000) := by
   have h := pointCheck_sound (0/20) (-1/20) (-33159/10000) (-33158/10000)
-    (by decide +kernel)
-  exact_mod_cast h
+    (by
+      simp only [pointCheck,Bool.and_eq_true]
+      exact ⟨by decide +kernel,by decide +kernel,by decide +kernel,
+        by decide +kernel,by decide +kernel⟩)
+  convert h using 1 <;> norm_num
 
 theorem point_1_1 : PointBox (1/20) (-1/20) (-32023/10000) (-32022/10000) := by
   have h := pointCheck_sound (1/20) (-1/20) (-32023/10000) (-32022/10000)
-    (by decide +kernel)
-  exact_mod_cast h
+    (by
+      simp only [pointCheck,Bool.and_eq_true]
+      exact ⟨by decide +kernel,by decide +kernel,by decide +kernel,
+        by decide +kernel,by decide +kernel⟩)
+  convert h using 1 <;> norm_num
 
 theorem point_1_2 : PointBox (2/20) (-1/20) (-28709/10000) (-28708/10000) := by
   have h := pointCheck_sound (2/20) (-1/20) (-28709/10000) (-28708/10000)
-    (by decide +kernel)
-  exact_mod_cast h
+    (by
+      simp only [pointCheck,Bool.and_eq_true]
+      exact ⟨by decide +kernel,by decide +kernel,by decide +kernel,
+        by decide +kernel,by decide +kernel⟩)
+  convert h using 1 <;> norm_num
 
 theorem point_1_3 : PointBox (3/20) (-1/20) (-23508/10000) (-23507/10000) := by
   have h := pointCheck_sound (3/20) (-1/20) (-23508/10000) (-23507/10000)
-    (by decide +kernel)
-  exact_mod_cast h
+    (by
+      simp only [pointCheck,Bool.and_eq_true]
+      exact ⟨by decide +kernel,by decide +kernel,by decide +kernel,
+        by decide +kernel,by decide +kernel⟩)
+  convert h using 1 <;> norm_num
 
 theorem point_1_4 : PointBox (4/20) (-1/20) (-16853/10000) (-16852/10000) := by
   have h := pointCheck_sound (4/20) (-1/20) (-16853/10000) (-16852/10000)
-    (by decide +kernel)
-  exact_mod_cast h
+    (by
+      simp only [pointCheck,Bool.and_eq_true]
+      exact ⟨by decide +kernel,by decide +kernel,by decide +kernel,
+        by decide +kernel,by decide +kernel⟩)
+  convert h using 1 <;> norm_num
 
 theorem point_1_5 : PointBox (5/20) (-1/20) (-9215/10000) (-9214/10000) := by
   have h := pointCheck_sound (5/20) (-1/20) (-9215/10000) (-9214/10000)
-    (by decide +kernel)
-  exact_mod_cast h
+    (by
+      simp only [pointCheck,Bool.and_eq_true]
+      exact ⟨by decide +kernel,by decide +kernel,by decide +kernel,
+        by decide +kernel,by decide +kernel⟩)
+  convert h using 1 <;> norm_num
 
 theorem point_1_6 : PointBox (6/20) (-1/20) (-1050/10000) (-1049/10000) := by
   have h := pointCheck_sound (6/20) (-1/20) (-1050/10000) (-1049/10000)
-    (by decide +kernel)
-  exact_mod_cast h
+    (by
+      simp only [pointCheck,Bool.and_eq_true]
+      exact ⟨by decide +kernel,by decide +kernel,by decide +kernel,
+        by decide +kernel,by decide +kernel⟩)
+  convert h using 1 <;> norm_num
 
 theorem point_1_7 : PointBox (7/20) (-1/20) (7085/10000) (7086/10000) := by
   have h := pointCheck_sound (7/20) (-1/20) (7085/10000) (7086/10000)
-    (by decide +kernel)
-  exact_mod_cast h
+    (by
+      simp only [pointCheck,Bool.and_eq_true]
+      exact ⟨by decide +kernel,by decide +kernel,by decide +kernel,
+        by decide +kernel,by decide +kernel⟩)
+  convert h using 1 <;> norm_num
 
 theorem point_1_8 : PointBox (8/20) (-1/20) (14332/10000) (14333/10000) := by
   have h := pointCheck_sound (8/20) (-1/20) (14332/10000) (14333/10000)
-    (by decide +kernel)
-  exact_mod_cast h
+    (by
+      simp only [pointCheck,Bool.and_eq_true]
+      exact ⟨by decide +kernel,by decide +kernel,by decide +kernel,
+        by decide +kernel,by decide +kernel⟩)
+  convert h using 1 <;> norm_num
 
 theorem point_1_9 : PointBox (9/20) (-1/20) (19492/10000) (19493/10000) := by
   have h := pointCheck_sound (9/20) (-1/20) (19492/10000) (19493/10000)
-    (by decide +kernel)
-  exact_mod_cast h
+    (by
+      simp only [pointCheck,Bool.and_eq_true]
+      exact ⟨by decide +kernel,by decide +kernel,by decide +kernel,
+        by decide +kernel,by decide +kernel⟩)
+  convert h using 1 <;> norm_num
 
 theorem point_1_10 : PointBox (10/20) (-1/20) (21382/10000) (21383/10000) := by
   have h := pointCheck_sound (10/20) (-1/20) (21382/10000) (21383/10000)
-    (by decide +kernel)
-  exact_mod_cast h
+    (by
+      simp only [pointCheck,Bool.and_eq_true]
+      exact ⟨by decide +kernel,by decide +kernel,by decide +kernel,
+        by decide +kernel,by decide +kernel⟩)
+  convert h using 1 <;> norm_num
 
 
 end

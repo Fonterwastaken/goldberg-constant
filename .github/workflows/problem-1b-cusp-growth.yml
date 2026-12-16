@@ -8,7 +8,7 @@ on:
       - '.github/workflows/problem-1b-cusp-growth.yml'
   workflow_dispatch:
 concurrency:
-  group: goldberg-1b-periodic-${{ github.ref }}
+  group: goldberg-1b-cusp-growth-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read

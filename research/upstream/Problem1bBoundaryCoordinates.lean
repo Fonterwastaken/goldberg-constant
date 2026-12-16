@@ -115,10 +115,13 @@ theorem diameterQ_inverse (c s : ℝ) (hc : 0 < c) (hcs : c < s) (hs : s < 1)
     have hcross : q*((k:ℂ)+(m:ℂ)*(t:ℂ)-(t:ℂ)*z)=z-(s:ℂ) := by
       apply mul_left_cancel₀ (mul_ne_zero (by norm_num : (2:ℂ)≠0) hkC)
       linear_combination hqEq
+    change 1+(t:ℂ)*q≠0 at hden
+    have hh : (k:ℂ)*(q+(t:ℂ))/(1+(t:ℂ)*q)=z-(m:ℂ) := by
+      apply (div_eq_iff hden).mpr
+      linear_combination hcross+hkt
     unfold realDiskAut
-    apply (eq_of_sub_eq_zero)
-    field_simp [hden]
-    linear_combination hcross-hkt
+    rw [← mul_div_assoc,hh]
+    ring
   exact he
 
 /-- At the shrinking physical scale, the inverse coordinate simplifies

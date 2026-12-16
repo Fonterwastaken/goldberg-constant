@@ -164,3 +164,15 @@ The final release gate remains unchanged and CLOSED. In particular:
 2. The exact original release statements Goldberg1bRelease.rigidity_final and critical_final remain unproved in Lean.
 3. Boundary rigidity requires a strict off-cusp growth gap and the equality of the series-defined B with the concrete modular B, or a formally equivalent reformulation of the release target.
 4. Independent review and priority verification remain deferred at the author's request. No announcement or correspondence sent.
+
+
+## G14: actual-class degeneracy and diameter certificate; remaining final build
+
+- Run 49783675756 compiled the full v4.33 chain through Problem1bActualClass, including all nine audited statements on the actual class, and Problem1bStableZero. Only the downstream diameter and lower-profile modules failed.
+- Run 49786102196 reconfirmed all of these successful modules. It additionally printed only [propext, Classical.choice, Quot.sound] for goldberg_diameter_log_bound, J_one_iff and J_radial_lower. The diameter file had a doc-comment/set_option syntax error, so the module did not emit a usable olean. The proof declaration itself printed standard dependencies. This is not a successful full build.
+- The diameter syntax error was corrected in 2e7cd80c3de634e63238137bbf9db0ebacef7153085a763d97a2ce33f6bfe7b1. The two remaining lower-profile derivative elaboration errors were patched in cb1969d2e496793e8244bc9d391e06212d9bbfa40330aaa68d3590c0225d3cec using explicit function-level Mathlib derivative declarations. These fixes await compilation.
+- The exact leading-limit script already exists in Problem1bSharpFinal.lean, with no UpperInput/LowerInput premise. Problem1bOrderRelease.lean now supplies the exact current Mathlib analytic-order model, equivalence of the two models and the direct theorem sharp_final on that model. It must still compile with the actual dependencies.
+- Problem1bRigidityCore.lean implements divergence of the derivative and logarithm, escape of the two ordered roots, and the outer-radius saturation ratio. Problem1bPhaseStrip.lean implements a strict off-pole modular growth gap using SL2Z reduction. See PROBLEM_1B_RIGIDITY_REDUCTION.md for the mathematical argument. The new statements are unverified source.
+- Run 49786664515 was in progress on the older revision 07184d1624e92c3613a648937bc77c43f9cb939a717fec7d44a5d740cdfb7e23. Latest workflow trigger 88204b48f1808348a7984312334b9e0e2526eabd831e465313e0f9ccfab7bd4d includes both latest fixes. The full sharp, order-equivalence, and rigidity audit is not marked successful.
+
+Release gate CLOSED. The leading-constant theorem still requires a successful end-to-end kernel check. The full inner, bulk, boundary and critical rigidity statements remain to be formalized; the original series/modular equality is not established in Lean. No independent review, priority claim, external correspondence or announcement was made.

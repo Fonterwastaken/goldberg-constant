@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/unified-proof.yml'
+      - 'research/upstream/R83Attainment.lean'
+      - 'research/upstream/R83MontelDichotomy.lean'
   workflow_dispatch:
 permissions:
   contents: read

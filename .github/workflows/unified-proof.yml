@@ -6,6 +6,7 @@ on:
       - '.github/workflows/unified-proof.yml'
       - 'research/upstream/R83Attainment.lean'
       - 'research/upstream/R83MontelDichotomy.lean'
+      - 'research/numerics/R84FourierEnvelope.lean'
   workflow_dispatch:
 permissions:
   contents: read
@@ -79,7 +80,7 @@ jobs:
             check "Goldberg/$m"
           done < <(sed -n 's/^import Goldberg\.\([A-Za-z0-9_]*\)$/\1/p' Goldberg.lean)
           check Goldberg
-          for m in FoundationsAudit SmoothStraightening PrincipalLinearDisplacement ActualSmoothStraighten DiskReflectionCorrection R82ReflectedCoefficient UniformPrincipalCorrection AnnulusLift StripWidth PeriodicLog FourierHeight RealFourierHeight FourierReconstruction FourierProjection SourceDeficit ActualTargetHeight ThetaPairing ModularPeriodicLog FixedModularAxis AxisInverse ModularOrbit ActualFourierAlias ActualAliasError ActualInverseHeight ActualHalfGrid ActualSampleTail ActualThetaEnvelope ConfigurationLift PoissonBridge NormalizedPoisson ActualJensenLower GlobalDeck ConfigurationMontel R83MontelDichotomy R83Attainment ConfigurationLogLift ActualSourceWinding WideThetaSample R65Actual21 R65Actual32 DFT65_21 DFT65_32 ResidualFourier R55PointBounds ActualSample31 DFT31; do
+          for m in FoundationsAudit SmoothStraightening PrincipalLinearDisplacement ActualSmoothStraighten DiskReflectionCorrection R82ReflectedCoefficient UniformPrincipalCorrection AnnulusLift StripWidth PeriodicLog FourierHeight RealFourierHeight FourierReconstruction FourierProjection SourceDeficit ActualTargetHeight ThetaPairing ModularPeriodicLog FixedModularAxis AxisInverse ModularOrbit ActualFourierAlias ActualAliasError ActualInverseHeight ActualHalfGrid ActualSampleTail ActualThetaEnvelope ConfigurationLift PoissonBridge NormalizedPoisson ActualJensenLower GlobalDeck ConfigurationMontel R83MontelDichotomy R83Attainment ConfigurationLogLift ActualSourceWinding WideThetaSample R65Actual21 R65Actual32 DFT65_21 DFT65_32 ResidualFourier R84FourierEnvelope R55PointBounds ActualSample31 DFT31; do
             check "$m"
           done
           if ((${#failures[@]})); then

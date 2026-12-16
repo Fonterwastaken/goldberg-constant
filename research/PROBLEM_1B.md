@@ -28,7 +28,7 @@ The public theorem historical_1b_unbounded asserts existence for every real thre
 Run:
     lake env lean Goldberg/Problem1b.lean
 
-The dedicated workflow compiles this file and checks printed theorem dependencies. Treat it as unverified until the exact commit has passed. No A₂ theorem is used.
+The dedicated workflow compiles this file and checks printed theorem dependencies. **Passed on 2026-12-16**, at revision 9c5c3da79d20bf890432f0e5a64b917e8540e75a39815b810ef06635bdf913c7: https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49735626495 . The verified final formulation is CountedAdmissible: exact finite enumeration of all 1-points, actual Mathlib AnalyticAt.order at each one, positive multiplicity, and total multiplicity two, with the original zero and derivative conditions. The theorems counted_class_unbounded, counted_class_no_finite_upper_bound, and counted_class_no_maximizer all passed. In total the audit checks eight final theorems; each depends only on propext, Classical.choice and Quot.sound. No A₂ theorem is used.
 
 ## Further analytic results (paper proofs, not formalized in Lean)
 
@@ -39,3 +39,7 @@ Proof: take any subsequence, extract convergent 1-point locations in the closed 
 For the restricted class with both 1-points in |z|≤r<1, the above compactness argument proves a finite derivative supremum and existence of a maximizer whenever the class is nonempty: extract a locally uniformly converging maximizing subsequence, whose derivative at zero remains nonzero, and use Rouché on circles enclosing the two 1-points to preserve multiplicities and exclude any extra roots. For r≥1/2 the polynomial z(1-z)/(r(1-r)) gives the lower bound 1/(r(1-r)).
 
 These are paper arguments only; neither sharp restricted-class asymptotics nor independent originality review is claimed. No external notification was sent.
+
+## Extension results and limits
+
+See [PROBLEM_1B_EXTENSIONS.md](PROBLEM_1B_EXTENSIONS.md) for a universal rescaling limit, a rational quartic lower bound and matching exponential growth scale log M(r)=Theta(1/(1-r)), including liminf (1-r)log M(r)≥2π. These are paper proofs, not covered by the green Lean certificate. The exact coefficient and restricted extremizer remain open in this project.

@@ -7,3 +7,5 @@ R19Stationary formalizes the real-root part of the stationary shift in R17 secti
 The workflow now has a separately labeled release step, which runs the exact final theorem gate after research build steps; its failure until the theorem exists is intentional and must not be hidden. A green research build is not sufficient. No announcement of a solved problem, external submission, or social post has been made.
 
 Current research route: complete the analytic first-variation and modular Fourier/Jensen certificate soundness, the hyperbolic modulus reduction, and the exact two-point cutoff in the actual model. Independent human review should specifically examine the R17 first variation, finite-core area bound and interval bounds. A literature check found the original conjecture and no confirmed later solution in the sources examined; this does not establish priority.
+
+R19Complex extends the attempted formalization to the complex stationary equation itself: collinearity and the small normalized shift follow from the equation and norm bounds. Its CI must be checked. The quasiconformal derivation of the stationary equation remains unformalized.

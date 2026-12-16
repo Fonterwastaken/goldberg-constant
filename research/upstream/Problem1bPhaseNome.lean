@@ -22,7 +22,7 @@ theorem goldberg_phase_q_bound (κ : ℝ) (hκ : 0 < κ) :
   obtain ⟨Y,C,hY,hC,h⟩ := goldberg_phase_strip_bound κ hκ
   let t := Real.exp (-Real.pi*Y)
   have ht : 0 < t := Real.exp_pos _
-  have ht1 : t < 1 := Real.exp_lt_one_iff.mpr (neg_neg_of_pos (mul_pos Real.pi_pos hY))
+  have ht1 : t < 1 := Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr (mul_pos Real.pi_pos hY))
   refine ⟨t,C,ht,ht1,hC,?_⟩
   intro q hq hq1 harg
   have hq0 : q ≠ 0 := norm_ne_zero_iff.mp (ht.trans hq).ne'
@@ -82,7 +82,7 @@ theorem goldberg_nonpole_eventual {q : ℕ → ℂ} {ζ : ℂ}
   have harglt : |ζ.arg| < Real.pi := by
     apply abs_lt.mpr
     refine ⟨Complex.neg_pi_lt_arg _,?_⟩
-    exact (Complex.arg_lt_pi_iff).mpr (Complex.mem_slitPlane_iff.mp hslit |>.imp le_of_lt id)
+    exact (Complex.arg_lt_pi_iff).mpr ((Complex.mem_slitPlane_iff.mp hslit).imp le_of_lt id)
   let κ := (Real.pi-|ζ.arg|)/(2*Real.pi)
   have hκ : 0 < κ := div_pos (sub_pos.mpr harglt) (by positivity)
   have hgap : |ζ.arg| < (1-κ)*Real.pi := by

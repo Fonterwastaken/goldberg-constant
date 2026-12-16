@@ -210,7 +210,7 @@ theorem radial_majorant_limit :
       have hsh : 0 < Real.sinh (k n*h) :=
         Real.sinh_pos_iff.mpr (mul_pos (hk n) hh')
       dsimp [a]
-      field_simp [hh'.ne', (hk n).ne', hsh.ne']
+      field_simp [hh'.ne', (hk n).ne', hsh.ne'] <;> ring
     have hv : 8/(k n*k n) = b n := by dsimp [b]; ring
     rw [← hv]
     exact hquot'.congr' heq

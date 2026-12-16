@@ -12,7 +12,7 @@ theorem r64_grid_phase (N j : ℕ) (k n : ℤ) :
     r55_phase (-k) ((j:ℝ)/N)*r55_phase n ((j:ℝ)/N) =
       ((Complex.exp (2*(Real.pi:ℂ)*Complex.I/(N:ℂ)))^(k-n))^j := by
   unfold r55_phase
-  rw [← Complex.exp_nat_mul,← Complex.exp_int_mul,← Complex.exp_add]
+  rw [← Complex.exp_int_mul,← Complex.exp_nat_mul,← Complex.exp_add]
   congr 1
   push_cast
   ring

@@ -22,7 +22,7 @@ theorem r86_balanced_remainder (x y : ℤ) (hy : y≠0) :
   have he1 : e<2*d := Int.emod_lt_of_pos _ (by omega)
   have hdiv : e+2*d*m=x+d := by
     dsimp [e,m]
-    exact Int.emod_add_ediv _ _
+    first | exact Int.emod_add_mul_ediv _ _ | exact Int.emod_add_ediv _ _
   have hbound : -d≤e-d ∧ e-d≤d := by omega
   by_cases hp : 0≤y
   · have hdy : d=y := abs_of_nonneg hp

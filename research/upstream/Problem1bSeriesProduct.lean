@@ -22,7 +22,7 @@ theorem odd_log_hasSum (z : ℂ) (hz : ‖z‖<1) :
   rw [← he,(mul_right_injective₀ (two_ne_zero' ℕ)).hasSum_iff]
   · have h1 := (Complex.hasSum_taylorSeries_neg_log' (z:= -z) (by simpa using hz)).neg
     have h2 := Complex.hasSum_taylorSeries_neg_log' hz
-    convert h1.add h2 using 1 <;> simp [f,sub_eq_add_neg,add_comm]
+    simpa [f,sub_eq_add_neg,add_comm,Pi.add_apply] using h1.add h2
   · intro n hn
     rw [range_two_mul,Set.mem_ofPred_eq,← Nat.even_add_one] at hn
     dsimp [f]

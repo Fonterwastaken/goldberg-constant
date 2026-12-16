@@ -112,7 +112,7 @@ theorem finite_modular_orbit_unique (R : Fin 3 → ℂ → ℂ)
     change σ.im≤max Y σ.im
     exact le_max_right _ _
   obtain ⟨u,hu,humax⟩ := hK.exists_isMaxOn ⟨σ,hσK⟩ hVc.continuousOn
-  have hlarge0 := humax hσK
+  have hlarge0 : V σ ≤ V u := humax hσK
   rw [hσ] at hlarge0
   have hpos : 0<V u := hV.trans_le hlarge0
   have hglobal (v : UpperHalfPlane) : V v≤V u := by
@@ -124,9 +124,7 @@ theorem finite_modular_orbit_unique (R : Fin 3 → ℂ → ℂ)
     · have hsmall := hY w ((le_max_left _ _).trans_lt (lt_of_not_ge h))
       change V w<V τ/2 at hsmall
       rw [← hw]
-      have hlarge := humax hσK
-      rw [hσ] at hlarge
-      linarith
+      linarith only [hsmall,hlarge0,hV]
   have hreal : ∃ j : Fin 3, V u=‖R j (u:ℂ)-1‖ := by
     dsimp [V]
     by_cases h : max ‖R 0 (u:ℂ)-1‖ ‖R 1 (u:ℂ)-1‖≤‖R 2 (u:ℂ)-1‖
@@ -152,9 +150,7 @@ theorem finite_modular_orbit_unique (R : Fin 3 → ℂ → ℂ)
   change V w<V τ/2 at hsmall
   have hb := hle j w
   rw [hnorm,← hj] at hb
-  have hlarge := humax hσK
-  rw [hσ] at hlarge
-  linarith
+  linarith only [hb,hsmall,hlarge0,hV]
 
 end NoWanderingDomains
 

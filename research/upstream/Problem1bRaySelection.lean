@@ -177,7 +177,8 @@ theorem ray_pole_limit (A : CenteredMaps) (q : ℕ → ℂ) (l : ℝ)
     change (1-‖u (φ n)‖)*Real.log ‖goldbergCyclicB (u (φ n))‖≤Real.pi^2/4+e at hn
     dsimp [e] at hn hln
     linarith only [hmul,hn,hln,hl]
-  exact hh.false
+  obtain ⟨N,hN⟩ := Filter.eventually_atTop.mp hh
+  exact hN N le_rfl
 
 end Goldberg1bBoundary
 

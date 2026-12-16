@@ -17,7 +17,8 @@ theorem normalizedLog_ray_envelope (S : ExtremeSequence) (H : ℕ → ℂ → �
   have hcE : c≤e*x^2/4 := min_le_right _ _
   have hden : 0<2*x*(x-c) := by positivity
   have heq : (1-c)*(1-x)/(2*(x-c))-(1-x)/(2*x)=c*(1-x)^2/(2*x*(x-c)) := by
-    field_simp [hx.ne',hcx.ne'] <;> ring
+    have hxc : x-c ≠ 0 := sub_ne_zero.mpr (ne_of_gt hcx)
+    field_simp [hx.ne',hxc] <;> ring
   have hsq : (1-x)^2≤1 := by nlinarith [mul_nonneg hx.le (sub_nonneg.mpr hx1.le)]
   have hmul := mul_le_mul_of_nonneg_left hsq hc.le
   have hden2 : x^2≤2*x*(x-c) := by nlinarith [mul_le_mul_of_nonneg_left hcx2 hx.le]
@@ -75,8 +76,10 @@ theorem normalizedLog_eventual_bound (S : ExtremeSequence) (H : ℕ → ℂ → 
   rw [hG0,dist_zero_right,dist_zero_right] at hg
   have hGt : ‖G z‖≤t := by
     have hh := mul_le_mul_of_nonneg_left hzr (show 0≤1/R by positivity)
-    dsimp only [t]
-    linarith only [hg,hh]
+    calc
+      ‖G z‖ ≤ (1/R)*‖z‖ := hg
+      _ ≤ (1/R)*r := hh
+      _ = t := by simp [t,div_eq_mul_inv,mul_comm]
   change ‖(F z-1)/(F z+1)‖≤t at hGt
   rw [norm_div] at hGt
   have hh := (div_le_iff₀ (norm_pos_iff.mpr (hden z hzR))).mp hGt

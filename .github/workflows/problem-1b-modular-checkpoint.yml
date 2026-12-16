@@ -98,7 +98,7 @@ jobs:
               'Problem1bLowerProfile': ['J_holomorphicAt','J_nonzero','J_one_iff','J_deriv_ne','J_uniform_growth','J_radial_lower'],
               'Problem1bStableZero': ['unique_simple_zero_of_estimates','eventual_simple_zero'],
               'Problem1bLowerActual': ['lower_inner','lowerG_uniform','lower_outer','lower_eventually_admissible'],
-              'Problem1bOrderRelease': ['multiplicity_iff','admissible_iff','radius_iff','values_eq','supremum_eq','sharp_final'],
+              'Problem1bOrderRelease': ['multiplicity_iff','admissible_iff','radius_iff','values_eq','supremum_eq','sharp_final','problem1b_unbounded'],
               'Problem1bPhaseNome': ['goldberg_invQParam_re','goldberg_phase_q_bound','goldberg_nonpole_eventual'],
               'Problem1bMovingSchwarz': ['schwarz_deficit_ratio','moving_schwarz_control','factor_deficit_le','factor_schwarz_pick','factor_deficit_ratio'],
               'Problem1bBoundaryCoordinates': ['diameterA_geometry','goldberg_diameter_lift','diameterQ_inverse','diameterQ_boundary_identity'],

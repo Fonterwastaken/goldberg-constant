@@ -86,6 +86,40 @@ theorem sharp_final : SharpLimit := by
   rw [supremum_eq]
   exact h r hr hr1
 
+
+/-- The literal unrestricted Question 1(b): derivative values are unbounded
+    on the exact counted holomorphic class. This is a consequence of the
+    already established constructive lower estimate. -/
+theorem problem1b_unbounded (B : ℝ) :
+    ∃ f : ℂ → ℂ, CountedAdmissible f ∧ B < ‖deriv f 0‖ := by
+  let K := Real.pi^2 / 2
+  have hK : 0 < K := by dsimp [K]; positivity
+  obtain ⟨R,hR,hl⟩ := Goldberg1bPortable.lower_actual K hK
+  let C := max B 1
+  have hC : 1 ≤ C := le_max_right _ _
+  let L := Real.log C + 1
+  have hL : 0 < L := by
+    dsimp [L]
+    linarith [Real.log_nonneg hC]
+  let T := max R (1-K/L)
+  have hT : T < 1 := max_lt hR (by linarith [div_pos hK hL])
+  let r := (T+1)/2
+  have hTr : T < r := by dsimp [r]; linarith
+  have hr : r < 1 := by dsimp [r]; linarith
+  have hRr : R < r := (le_max_left _ _).trans_lt hTr
+  have hsmall : (1-r)*L < K := by
+    have hh : 1-K/L < r := (le_max_right _ _).trans_lt hTr
+    exact (lt_div_iff₀ hL).mp (by linarith)
+  obtain ⟨f,hf,hbound⟩ := hl r hRr hr
+  refine ⟨f,(admissible_iff f).mpr hf.1,?_⟩
+  have hpositive : 0 < ‖deriv f 0‖ := norm_pos_iff.mpr hf.1.2.2.1
+  by_contra! hbad
+  have hlog := Real.log_le_log hpositive (hbad.trans (le_max_left B 1))
+  have hlogL : Real.log ‖deriv f 0‖ < L := by dsimp [L]; linarith
+  have hmul := mul_lt_mul_of_pos_left hlogL (sub_pos.mpr hr)
+  dsimp [K] at hbound hsmall
+  linarith only [hbound,hsmall,hmul]
+
 end Goldberg1bOrderRelease
 
 #print axioms Goldberg1bOrderRelease.multiplicity_iff
@@ -95,3 +129,5 @@ end Goldberg1bOrderRelease
 #print axioms Goldberg1bOrderRelease.supremum_eq
 
 #print axioms Goldberg1bOrderRelease.sharp_final
+
+#print axioms Goldberg1bOrderRelease.problem1b_unbounded

@@ -11,6 +11,7 @@ on:
       - 'research/check_r8.py'
       - 'research/check_mu.py'
       - 'research/check_trace14.py'
+      - 'research/check_theta_coefficients.py'
       - 'research/check_layercake.py'
       - 'research/check_kernel.py'
       - 'research/check_symmetry.py'
@@ -71,6 +72,7 @@ jobs:
           python3 research/G1/check_short_kernel.py
           python3 research/round/cert_extra.py
           python3 research/round/check_extra.py
+          python3 research/check_theta_coefficients.py /tmp/g8-jensen/modular_coefficients.json
       - name: Check proof placeholders
         run: |
           if grep -En '(^|[[:space:]])(sorry|admit|axiom)([[:space:]]|$)' Goldberg.lean Goldberg/*.lean; then exit 1; fi

@@ -5,7 +5,6 @@ Pinned revision 0a6497b0cc9ed39a6a705bf013449635894b56d0.
 Retain the finite/infinite dichotomy already constructed by the original proof.
 -/
 import ConfigurationMontel
-import Goldberg.R82LimitMultiplicity
 import Mathlib.Analysis.Normed.Module.Connected
 
 namespace NoWanderingDomains
@@ -17,8 +16,8 @@ theorem r83_ball_dichotomy {f : ℕ → ℂ → ℂ} {c : ℂ} {r : ℝ}
     ∃ φ : ℕ → ℕ, StrictMono φ ∧
       (TendstoLocallyUniformlyOn (fun k z => ((f (φ k) z : ℂ̂)))
         (fun _ => (∞ : ℂ̂)) atTop (ball c r) ∨
-        ∃ g : ℂ → ℂ, TendstoLocallyUniformlyOn (fun k z => ((f (φ k) z : ℂ̂)))
-          (fun z => (g z : ℂ̂)) atTop (ball c r)) := by
+        ∃ g : ℂ → ℂ, TendstoLocallyUniformlyOn (fun k => f (φ k))
+          g atTop (ball c r)) := by
   by_cases hne : (ball c r).Nonempty
   case neg =>
     refine ⟨id, strictMono_id, Or.inl ?_⟩
@@ -248,7 +247,7 @@ theorem r83_ball_dichotomy {f : ℕ → ℂ → ℂ} {c : ℂ} {r : ℝ}
       obtain ⟨ψ, hψ, hT0⟩ :=
         key0 (fun k => f (σ k)) (fun k => hol (σ k)) (fun k => homit (σ k)) htendC
       exact ⟨σ ∘ ψ, hσ.comp hψ, Or.inr ⟨fun _ => (0 : ℂ),
-        tendstoLocallyUniformlyOn_coe hT0⟩⟩
+        hT0⟩⟩
     by_cases ha1 : a = 1
     · -- `a = 1`: apply the key-0 kernel to `1 - f`
       subst ha1
@@ -268,13 +267,13 @@ theorem r83_ball_dichotomy {f : ℕ → ℂ → ℂ} {c : ℂ} {r : ℝ}
           hurwitz4 hT0 (uniformContinuous_const.sub uniformContinuous_id)
         refine (h2.congr fun k z _ => by ring).congr_right fun z _ => by norm_num
       exact ⟨σ ∘ ψ, hσ.comp hψ, Or.inr ⟨fun _ => (1 : ℂ),
-        tendstoLocallyUniformlyOn_coe hTLU1⟩⟩
+        hTLU1⟩⟩
     · -- `a ∉ {0, 1}`: the Case-A kernel applies
       obtain ⟨ψ, hψ, G, _, _, hT⟩ :=
         caseA (fun k => f (σ k)) (fun k => hol (σ k)) (fun k => homit (σ k))
           a ha0 ha1 htendC
       exact ⟨σ ∘ ψ, hσ.comp hψ, Or.inr ⟨fun z => modularLambda (G z),
-        tendstoLocallyUniformlyOn_coe hT⟩⟩
+        hT⟩⟩
 
 
 

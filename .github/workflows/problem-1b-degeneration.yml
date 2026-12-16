@@ -1,0 +1,59 @@
+name: Goldberg 1b degeneration integration
+on:
+  push:
+    branches: [problem-1b]
+    paths:
+      - 'Goldberg/Problem1bDegeneration.lean'
+      - '.github/workflows/problem-1b-degeneration.yml'
+  workflow_dispatch:
+concurrency:
+  group: goldberg-1b-degeneration-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${#GITHUB_SHA}" in
+            64) object_format=sha256 ;;
+            40) object_format=sha1 ;;
+            *) exit 1 ;;
+          esac
+          git init --object-format="$object_format" .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib
+        run: |
+          lean --version
+          lake update
+          lake exe cache get
+      - name: Compile the actual-class degeneration bridge
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/Goldberg
+          for f in Problem1b Problem1bCount Problem1bCritical Problem1bAnalytic Problem1bDegeneration; do
+            lake env lean -o ".lake/build/lib/lean/Goldberg/$f.olean" "Goldberg/$f.lean" | tee "/tmp/$f.log"
+          done
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s=Path('/tmp/Problem1bDegeneration.log').read_text()
+          for name in ('reciprocal_factor_properties','exact_local_escape','radius_witness_of_simple'):
+              m=re.search(r"'Goldberg1bDegeneration\."+name+r"' depends on axioms: \[([^\]]*)\]",s)
+              assert m, name
+              assert {x.strip() for x in m.group(1).split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},name
+          PY

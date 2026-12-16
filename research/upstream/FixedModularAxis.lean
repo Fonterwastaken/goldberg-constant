@@ -40,7 +40,7 @@ theorem r64_axis_positive (c a L : ℝ) (w : ℂ)
     linarith
   have he : (r64_axis c a L w).im = 2*a*t.im/Complex.normSq (1+t) := by
     change ((c:ℂ)+(a:ℂ)*(t-1)/(1+t)).im=_
-    simp only [Complex.add_im,Complex.div_im,Complex.mul_re,Complex.mul_im,
+    simp only [Complex.add_re,Complex.add_im,Complex.div_im,Complex.mul_re,Complex.mul_im,
       Complex.sub_re,Complex.sub_im,Complex.ofReal_re,Complex.ofReal_im,
       Complex.one_re,Complex.one_im,zero_mul,mul_zero,zero_add,add_zero,sub_zero]
     ring
@@ -56,29 +56,50 @@ theorem r64_axis_reflect (c a L : ℝ) (w : ℂ)
   have ht0 : t≠0 := mul_ne_zero Complex.I_ne_zero (Complex.exp_ne_zero _)
   have hc0 : conj t≠0 := by simpa using ht0
   have hc : 1+conj t≠0 := by
-    have hh : conj (1+t)≠0 := by simpa using ht
-    simpa using hh
+    intro hz
+    apply ht
+    have hh := congrArg (fun z : ℂ => conj z) hz
+    simpa [t] using hh
   have htr : r64_axisT L (-conj w)=(conj t)⁻¹ := by
+    rw [← one_div]
+    apply (eq_div_iff hc0).2
     dsimp [t,r64_axisT]
-    rw [map_mul,Complex.conj_I,← Complex.exp_conj,
-      show (L:ℂ)*(-conj w) = -conj ((L:ℂ)*w) by simp; ring,
-      Complex.exp_neg]
-    rw [mul_inv_rev₀]
-    have hi : (-Complex.I)⁻¹=Complex.I := by
-      field_simp [Complex.I_ne_zero] <;>
-        simp [mul_neg,neg_mul,← pow_two,Complex.I_sq]
-    rw [hi]
-    ring
+    have harg : (L:ℂ)*(-conj w) = -conj ((L:ℂ)*w) := by
+      simp [map_mul] <;> ring
+    rw [harg,Complex.exp_neg,map_mul,Complex.conj_I,← Complex.exp_conj]
+    have hne := Complex.exp_ne_zero (conj ((L:ℂ)*w))
+    calc
+      _ = -(Complex.I*Complex.I)*((Complex.exp (conj ((L:ℂ)*w)))⁻¹ *
+          Complex.exp (conj ((L:ℂ)*w))) := by ring
+      _ = 1 := by rw [← pow_two,Complex.I_sq,inv_mul_cancel₀ hne]; norm_num
   change (c:ℂ)+(a:ℂ)*(r64_axisT L (-conj w)-1)/
       (1+r64_axisT L (-conj w))=2*(c:ℂ)-conj ((c:ℂ)+(a:ℂ)*(t-1)/(1+t))
   rw [htr]
-  simp only [map_add,map_sub,map_mul,map_div,map_one,Complex.conj_ofReal]
+  have hcform : conj ((c:ℂ)+(a:ℂ)*(t-1)/(1+t)) =
+      (c:ℂ)+(a:ℂ)*(conj t-1)/(1+conj t) := by
+    simp [map_add,map_sub,map_mul,map_div,Complex.conj_ofReal]
+  rw [hcform]
   have hi : 1+(conj t)⁻¹≠0 := by
     intro he
     apply hc
-    field_simp [hc0] at he
-    linear_combination he
-  field_simp [hc0,hc,hi] <;> ring
+    have hh := congrArg (fun z : ℂ => z*conj t) he
+    change (1+(conj t)⁻¹)*conj t=0*conj t at hh
+    rw [add_mul,one_mul,inv_mul_cancel₀ hc0,zero_mul,add_comm] at hh
+    exact hh
+  have hfrac : ((conj t)⁻¹-1)/(1+(conj t)⁻¹) =
+      -(conj t-1)/(1+conj t) := by
+    have hnum : ((conj t)⁻¹-1)*conj t=1-conj t := by
+      rw [sub_mul,inv_mul_cancel₀ hc0,one_mul]
+    have hden : (1+(conj t)⁻¹)*conj t=1+conj t := by
+      rw [add_mul,one_mul,inv_mul_cancel₀ hc0,add_comm]
+    calc
+      _ = (((conj t)⁻¹-1)*conj t)/((1+(conj t)⁻¹)*conj t) := by
+        rw [mul_div_mul_right _ _ hc0]
+      _ = _ := by rw [hnum,hden]; ring
+  -- Use the equivalent cross-multiplication directly, avoiding
+  -- simplification of inverses underneath the conjugation.
+  rw [mul_div_assoc,hfrac]
+  ring
 
 /-- Algebraic diagonalization of the deck matrix. The eigenvalues
 are k+m*a and k-m*a; their product is one. This single identity
@@ -93,7 +114,10 @@ theorem r64_axis_mobius (c a k m t : ℂ)
       (m*(c+a*(t-1)/(1+t))+k-m*c) := by
   have hp : (k+m*a)*(k-m*a)=1 := by linear_combination hdet
   apply (eq_div_iff h3).2
+  generalize hD : 1+t = D at h1 ⊢
+  generalize hE : 1+(k+m*a)^2*t = E at h2 ⊢
   field_simp [h1,h2]
+  rw [← hD,← hE]
   linear_combination (2*a*t*(a*m+k))*hdet
 
 
@@ -126,9 +150,10 @@ theorem r64_axis_differentiable (c a L : ℝ) (w : ℂ)
   have hd : 1+r64_axisT L w≠0 := r64_axisT_den L w hL hw
   change DifferentiableAt ℂ (fun z => (c:ℂ)+(a:ℂ)*
     (r64_axisT L z-1)/(1+r64_axisT L z)) w
-  exact differentiableAt_const.add
-    (((differentiableAt_const.mul (ht.sub differentiableAt_const))).div
-      (differentiableAt_const.add ht) hd)
+  have hc : DifferentiableAt ℂ (fun _ : ℂ => (c:ℂ)) w := differentiableAt_const _
+  have ha : DifferentiableAt ℂ (fun _ : ℂ => (a:ℂ)) w := differentiableAt_const _
+  have hOne : DifferentiableAt ℂ (fun _ : ℂ => (1:ℂ)) w := differentiableAt_const _
+  exact hc.add ((ha.mul (ht.sub hOne)).div (hOne.add ht) hd)
 
 /-- Translation by one period in the actual complex strip is the
 diagonal dilation in the axis coordinate. -/
@@ -159,8 +184,10 @@ theorem r64_axis_deck (c a L k m : ℝ) (w : ℂ)
     intro hz
     have hh := congrArg Complex.im hz
     have hpos := mul_pos hm (r64_axis_positive c a L w ha hL hw)
-    simp [Complex.mul_im,Complex.add_im,Complex.sub_im] at hh
-    linarith only [hh,hpos]
+    have him : (m:ℝ)*(r64_axis c a L w).im=0 := by
+      simpa only [Complex.mul_im,Complex.add_im,Complex.sub_im,Complex.ofReal_re,
+        Complex.ofReal_im,mul_zero,zero_mul,add_zero,sub_zero,zero_add,Complex.zero_im] using hh
+    linarith only [him,hpos]
   have hc : (k:ℂ)^2-(m:ℂ)^2*(a:ℂ)^2=1 := by exact_mod_cast hdet
   change (c:ℂ)+(a:ℂ)*(r64_axisT L (w+1)-1)/(1+r64_axisT L (w+1))=_
   rw [ht]
@@ -181,7 +208,7 @@ def r64_T31 : ℂ → ℂ := r64_axis 3 (Real.sqrt 6) r64_L31
 
 theorem r64_L31_pos : 0<r64_L31 := by
   unfold r64_L31
-  have hh : (1:ℝ)<5+Real.sqrt 24 := by positivity
+  have hh : (1:ℝ)<5+Real.sqrt 24 := by linarith [Real.sqrt_nonneg (24:ℝ)]
   exact mul_pos (by norm_num) (Real.log_pos hh)
 
 theorem r64_T31_deck (w : ℂ) (hw : |w.im|<r64_H31) :
@@ -190,7 +217,7 @@ theorem r64_T31_deck (w : ℂ) (hw : |w.im|<r64_H31) :
   have hs : (Real.sqrt (6:ℝ))^2=6 := Real.sq_sqrt (by norm_num)
   have hs24 : Real.sqrt (24:ℝ)=2*Real.sqrt 6 := by
     rw [show (24:ℝ)=4*6 by norm_num,Real.sqrt_mul (by norm_num)]
-    norm_num
+    rw [show Real.sqrt (4:ℝ)=2 by simpa using Real.sqrt_sq (show (0:ℝ)≤2 by norm_num)]
   have he : Real.exp r64_L31=(5+2*Real.sqrt 6)^2 := by
     unfold r64_L31
     rw [two_mul,Real.exp_add,Real.exp_log (by positivity),hs24]
@@ -200,7 +227,8 @@ theorem r64_T31_deck (w : ℂ) (hw : |w.im|<r64_H31) :
   change r64_T31 (w+1) = _ at h
   have hsc : ((Real.sqrt (6:ℝ):ℝ):ℂ)^2=6 := by exact_mod_cast hs
   norm_num at h
-  simpa [r64_T31,hsc] using h
+  norm_num [hsc] at h
+  convert h using 1 <;> unfold r64_T31 <;> ring
 
 /-- Apply the checked modular periodic-log theorem to the concrete
 axis used by the 22 actual samples. The deck relation is derived here
@@ -228,8 +256,8 @@ theorem r64_T31_log :
   apply UpperHalfPlane.ext
   rw [UpperHalfPlane.coe_specialLinearGroup_apply]
   simp only [algebraMap_int_eq,eq_intCast]
-  change (11*r64_T31 z-6)/(2*r64_T31 z-1)=r64_T31 (z+1)
-  exact (r64_T31_deck z (hstrip z hz)).symm
+  norm_num [r64_W31,Matrix.cons_val_zero,Matrix.cons_val_one]
+  simpa [sub_eq_add_neg] using (r64_T31_deck z (hstrip z hz)).symm
 
 /-- Reflection of the actual real log-lambda sample function, at any
 height in the strip, follows from the axis reflection and actual
@@ -244,7 +272,7 @@ theorem r64_T31_log_even (w : ℂ) (hw : |w.im|<r64_H31) :
   change r64_T31 (-conj w)=2*(3:ℂ)-conj (r64_T31 w) at hr
   rw [hr]
   have h := r61_lambda_reflection 3 (r64_T31 w) hp
-  norm_num at h
+  norm_num at h ⊢
   rw [h,Complex.norm_conj]
 
 end

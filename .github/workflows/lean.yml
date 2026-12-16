@@ -12,6 +12,8 @@ on:
       - 'research/check_mu.py'
       - 'research/check_trace14.py'
       - 'research/check_r66_trace.py'
+      - 'research/round/check_r74_dft_links.py'
+      - 'research/numerics/DFT65_*.lean'
       - 'research/check_r56_finite_core.py'
       - 'research/check_r49_envelope.py'
       - 'research/check_theta_coefficients.py'
@@ -88,6 +90,7 @@ jobs:
           python3 research/round/r65_point_boxes.py
           python3 research/round/check_r65_g1_boxes.py
           python3 research/round/check_r65_g8_boxes.py
+          python3 research/round/check_r74_dft_links.py
           python3 research/check_theta_coefficients.py /tmp/g8-jensen/modular_coefficients.json
           python3 research/check_theta_mathlib_replay.py /tmp/g8-jensen/modular_coefficients.json
           python3 research/check_theta_end_to_end.py /tmp/g8-jensen/modular_coefficients.json

@@ -38,14 +38,15 @@ theorem cayley_derivative {T : ℂ} (hT : 0 < T.re) :
     HasDerivAt cayley (-2/(1+T)^2) T := by
   have h := ((hasDerivAt_id T).const_sub (1:ℂ)).div
     ((hasDerivAt_id T).const_add (1:ℂ)) (cayley_den hT)
-  convert h using 1 <;> simp [cayley,id] <;> ring
+  have hnum : -1*(1+T)-(1-T)*1 = (-2:ℂ) := by ring
+  simpa [cayley,id,Pi.div_def,hnum] using h
 
 theorem perturb_hasDerivAt (β ε : ℝ) (w : ℂ) (hw : 0 ≤ w.re) :
     HasDerivAt (perturb β ε) (1+(ε:ℂ)*(1+w)⁻¹) w := by
   have hslit : 1+w∈Complex.slitPlane := Complex.mem_slitPlane_iff.mpr (Or.inl (by simp; linarith))
   have hl := (Complex.hasDerivAt_log hslit).comp w ((hasDerivAt_id w).const_add (1:ℂ))
   have h := ((hasDerivAt_id w).add_const (β:ℂ)).add (hl.const_mul (ε:ℂ))
-  simpa [perturb,id] using h
+  simpa [perturb,id,Pi.add_def] using h
 
 noncomputable def beta (v : ℝ) : ℝ := (1-v)/2
 noncomputable def epsilon (v : ℝ) : ℝ := (1-v)/(2*Real.log (1+v))

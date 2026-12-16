@@ -46,3 +46,5 @@ import Goldberg.R45WindingIntegral
 import Goldberg.R45CompactnessVariation
 import Goldberg.R46InfinityExclusion
 import Goldberg.R46WeightedSoundness
+import Goldberg.R47RoundTrace
+import Goldberg.R47ShortAssembly

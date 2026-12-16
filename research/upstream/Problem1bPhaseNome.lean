@@ -74,14 +74,19 @@ theorem goldberg_nonpole_eventual {q : ℕ → ℂ} {ζ : ℂ}
     rw [Complex.mem_slitPlane_iff]
     by_contra! hbad
     have hreal : ζ=(ζ.re:ℂ) := by apply Complex.ext <;> simp [hbad.2]
-    have hn : |ζ.re|=1 := by rw [hreal,Complex.norm_real,Real.norm_eq_abs] at hζ; exact hζ
+    have hn : |ζ.re|=1 := by
+      calc
+        |ζ.re| = ‖(ζ.re:ℂ)‖ := by rw [Complex.norm_real,Real.norm_eq_abs]
+        _ = ‖ζ‖ := congrArg norm hreal.symm
+        _ = 1 := hζ
     rw [abs_of_nonpos hbad.1] at hn
     apply hne
-    rw [hreal,show ζ.re= -1 by linarith]
-    norm_num
+    calc
+      ζ = (ζ.re:ℂ) := hreal
+      _ = -1 := by rw [show ζ.re= -1 by linarith]; norm_num
   have harglt : |ζ.arg| < Real.pi := by
     apply abs_lt.mpr
-    refine ⟨Complex.neg_pi_lt_arg _,?_⟩
+    refine ⟨(Complex.arg_mem_Ioc ζ).1,?_⟩
     exact (Complex.arg_lt_pi_iff).mpr ((Complex.mem_slitPlane_iff.mp hslit).imp le_of_lt id)
   let κ := (Real.pi-|ζ.arg|)/(2*Real.pi)
   have hκ : 0 < κ := div_pos (sub_pos.mpr harglt) (by positivity)

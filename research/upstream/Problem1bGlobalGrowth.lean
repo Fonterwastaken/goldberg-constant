@@ -51,7 +51,7 @@ theorem goldberg_lambda_T_formula {τ : ℂ} (hτ : 0 < τ.im) :
   have h1 := sub_ne_zero.mpr (modularLambdaH_ne_one hτ)
   have he : modularLambdaH τ-1 = -(theta4 τ^4/theta3 τ^4) := by
     unfold modularLambdaH
-    field_simp [h3] <;> linear_combination jacobi_identity hτ
+    field_simp [h3] <;> linear_combination (jacobi_identity hτ)
   rw [he]
   unfold modularLambdaH
   field_simp [h3,h4] <;> ring
@@ -204,6 +204,73 @@ theorem goldberg_global_height :
   exact (hfd (γ • τ) hγ).trans
     (add_le_add_right (mul_le_mul_of_nonneg_left (goldberg_height_distortion γ τ) Real.pi_pos.le) C)
 
+/-- Global logarithmic growth of the concrete q-disk function B.
+    The leading constant is exactly pi². -/
+theorem goldberg_global_q_bound :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ q : ℂ, ‖q‖ < 1 →
+      Real.log ‖goldbergCyclicB q‖ ≤ Real.pi^2/(1-‖q‖)+C := by
+  obtain ⟨C,hC,hH⟩ := goldberg_global_height
+  let t₀ := Real.exp (-Real.pi/2)
+  have ht₀ : 0 < t₀ := Real.exp_pos _
+  have ht₁ : t₀ < 1 := Real.exp_lt_one_iff.mpr (by linarith [Real.pi_pos])
+  have hsub : closedBall (0 : ℂ) t₀ ⊆ ball (0 : ℂ) 1 :=
+    closedBall_subset_ball ht₁
+  obtain ⟨D,hD⟩ := (isCompact_closedBall (0 : ℂ) t₀).exists_bound_of_continuousOn
+    (goldberg_cyclicB_holomorphic.continuousOn.mono hsub)
+  let C' := C+Real.log (max D 1)
+  have hC' : 0 ≤ C' := add_nonneg hC (Real.log_nonneg (le_max_right _ _))
+  refine ⟨C',hC',?_⟩
+  intro q hq
+  have hqδ : 0 < 1-‖q‖ := sub_pos.mpr hq
+  have hB : 0 < ‖goldbergCyclicB q‖ := norm_pos_iff.mpr (goldberg_cyclicB_nonzero hq)
+  by_cases ht : ‖q‖ ≤ t₀
+  · have hm : q ∈ closedBall (0 : ℂ) t₀ := by rwa [mem_closedBall,dist_zero_right]
+    have hb := Real.log_le_log hB ((hD q hm).trans (le_max_left D 1))
+    have hπ : 0 ≤ Real.pi^2/(1-‖q‖) := by positivity
+    dsimp [C']
+    linarith
+  · have hq0 : q ≠ 0 := by intro h; subst q; exact ht (by simpa using ht₀.le)
+    let τ : UpperHalfPlane := ⟨Function.Periodic.invQParam 2 q,
+      goldberg_invQParam_im_pos hq0 hq⟩
+    have hτ : (τ:ℂ) = Function.Periodic.invQParam 2 q := rfl
+    have him : 0 < τ.im := τ.im_pos
+    have hqEq : ‖q‖ = Real.exp (-Real.pi*τ.im) := by
+      have hh := Function.Periodic.norm_qParam (h := 2) (τ:ℂ)
+      rw [hτ,Function.Periodic.qParam_right_inv (by norm_num : (2:ℝ)≠0) hq0] at hh
+      convert hh using 1 <;> ring
+    have hy : τ.im < 1/2 := by
+      have h := lt_of_not_ge ht
+      rw [hqEq] at h
+      change Real.exp (-Real.pi/2) < Real.exp (-Real.pi*τ.im) at h
+      have hh := Real.exp_lt_exp.mp h
+      by_contra! hn
+      nlinarith [mul_nonneg Real.pi_pos.le (sub_nonneg.mpr hn)]
+    have hy' : τ.im ≤ 1/τ.im := by
+      apply (le_div_iff₀ him).mpr
+      nlinarith [mul_nonneg him.le (show 0 ≤ 1-τ.im by linarith)]
+    have hlog : Real.log ‖q‖ = -Real.pi*τ.im := by rw [hqEq,Real.log_exp]
+    have hδ : 1-‖q‖ ≤ Real.pi*τ.im := by
+      have hh := Real.log_le_sub_one_of_pos (norm_pos_iff.mpr hq0)
+      rw [hlog] at hh
+      linarith
+    have hconst : Real.pi*(1/τ.im) ≤ Real.pi^2/(1-‖q‖) := by
+      apply (le_div_iff₀ hqδ).mpr
+      have hh := mul_le_mul_of_nonneg_left hδ (div_nonneg Real.pi_pos.le him.le)
+      have he : (Real.pi/τ.im)*(Real.pi*τ.im)=Real.pi^2 := by field_simp [him.ne'] <;> ring
+      rw [he] at hh
+      simpa [div_eq_mul_inv] using hh
+    have he : goldbergCyclicB q = 1-modularLambdaH (τ:ℂ) := by
+      unfold goldbergCyclicB
+      rw [hτ,goldberg_cusp_eq_lambda hq0]
+    have hheight := hH τ
+    rw [max_eq_right hy'] at hheight
+    have hle : Real.log ‖goldbergCyclicB q‖ ≤ upperHeight τ := by
+      rw [he]
+      exact lambdaHeight_ge _
+    have hlogD : 0 ≤ Real.log (max D 1) := Real.log_nonneg (le_max_right _ _)
+    dsimp [C']
+    linarith
+
 end NoWanderingDomains
 
 #print axioms NoWanderingDomains.lambdaHeight_S
@@ -212,3 +279,5 @@ end NoWanderingDomains
 #print axioms NoWanderingDomains.upperHeight_fd_bound
 #print axioms NoWanderingDomains.goldberg_height_distortion
 #print axioms NoWanderingDomains.goldberg_global_height
+
+#print axioms NoWanderingDomains.goldberg_global_q_bound

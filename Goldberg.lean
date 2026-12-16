@@ -45,3 +45,4 @@ import Goldberg.R45ArraySoundness
 import Goldberg.R45WindingIntegral
 import Goldberg.R45CompactnessVariation
 import Goldberg.R46InfinityExclusion
+import Goldberg.R46WeightedSoundness

@@ -110,9 +110,17 @@ jobs:
         run: |
           lean --version
           lake --version
-          lake update
+          for n in 1 2 3; do
+            if lake update; then break; fi
+            test "$n" != 3
+          done
       - name: Download Mathlib compiled cache
-        run: lake exe cache get
+        run: |
+          set -euo pipefail
+          for n in 1 2 3; do
+            if lake exe cache get; then break; fi
+            test "$n" != 3
+          done
       - name: Compile active Lean library
         run: lake build
       - name: Audit active theorem dependencies

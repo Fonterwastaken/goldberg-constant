@@ -1,4 +1,3 @@
-import R85ActualComposition
 import Mathlib.Analysis.Complex.Harmonic.Poisson
 
 namespace NoWanderingDomains

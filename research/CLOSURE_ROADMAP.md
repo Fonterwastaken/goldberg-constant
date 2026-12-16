@@ -35,3 +35,7 @@ Critical path: shared actual modular/Fourier bridge plus realized extremal varia
 - Remaining: compile and audit all new modules, actual fixed-axis coefficient bounds/alias tail and DFT31 inversion, actual source and projection, G8 genuine data and finite cancellation, G1 genuine derivative, minimizer and actual realized variation, unchanged-model final theorem. R62/R63 independent review and priority not performed. No mathematical gate or acceptance criterion weakened.
 
 Core 0/8; shared analytic 0/8; unconditional 0/1; publication 0/2. Track classical arguments and checked technical submodules separately.
+
+## R65 checkpoint
+
+See [R65 actual point-box integration](R65_ACTUAL_POINT_BOXES.md). Nine SourceDeficit statements and two actual G1 critical statements were observed with standard axioms; after the terminal norm rewrite fix main 49788321124 passes compilation, further gates pending. 68 explicit G1/G8 point intervals verified by local exact Fraction/integer replay, not yet by Lean. The same point boxes give conditional G1 cap .795310688 < .8 and G8 cap 3.488124040778 < 3.49; new actual theta source and 34+34 sample sources are in strict CI. Fixed original G1 polynomial-support dictionary bug and DFT31 parser errors, latest upstream elaboration patches pending. All core/analytic/release/publication gates remain unchanged (0/8, 0/8, 0/1, 0/2). Exact arithmetic does not supply the actual analytic application, geometric reductions or realized extremal variation.

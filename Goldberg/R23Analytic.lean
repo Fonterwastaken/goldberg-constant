@@ -80,6 +80,7 @@ theorem positive_fourier_bound (p : ℝ → ℝ) (phase : ℝ → ℂ)
     _ = _ := by
       apply intervalIntegral.integral_congr
       intro x hx
+      change ‖(p x:ℂ)*phase x‖ = p x
       rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hp x hx),
         hphase x hx, mul_one]
 

@@ -124,9 +124,87 @@ theorem outer_one_point_escapes {f : ℂ → ℂ} (hf : CountedAdmissible f)
     · exact False.elim (had (order_two_deriv_zero ht))
     · exact False.elim (hne rfl)
 
+/-- A nonzero derivative at a zero of f-v gives analytic order one,
+    rather than an informal identification of the multiplicity. -/
+theorem derivative_nonzero_order_one {f : ℂ → ℂ} {a v : ℂ}
+    (hA : AnalyticAt ℂ f a) (hfv : f a = v) (hd : deriv f a ≠ 0) :
+    HasMultiplicity f v a 1 := by
+  let hG : AnalyticAt ℂ (fun z => f z-v) a := hA.sub analyticAt_const
+  have hn : hG.order ≠ ⊤ := by
+    intro ht
+    have he := hG.order_eq_top_iff.mp ht
+    have heq : f =ᶠ[𝓝 a] fun _ : ℂ => v := by
+      filter_upwards [he] with z hz
+      exact sub_eq_zero.mp hz
+    exact hd (((hasDerivAt_const a v).congr_of_eventuallyEq heq).deriv)
+  obtain ⟨g,hg,hg0,hgEq⟩ := hG.order_ne_top_iff.mp hn
+  let n := hG.order.toNat
+  have hEq : f =ᶠ[𝓝 a] fun z => v+(z-a)^n*g z := by
+    filter_upwards [hgEq] with z hz
+    simp only [smul_eq_mul] at hz
+    change f z = v+(z-a)^n*g z
+    linear_combination hz
+  have hnp : n ≠ 0 := by
+    intro hz
+    have he := hEq.self_of_nhds
+    rw [hfv,hz,pow_zero,one_mul] at he
+    exact hg0 (by linear_combination -he)
+  have hn1 : n = 1 := by
+    by_contra hne
+    have hn2 : 2 ≤ n := by omega
+    obtain ⟨k,hk⟩ := Nat.exists_eq_add_of_le hn2
+    have hh := ((((hasDerivAt_id a).sub_const a).pow n).mul hg.differentiableAt.hasDerivAt).const_add v
+    have hd0 : HasDerivAt (fun z : ℂ => v+(z-a)^n*g z) 0 a := by
+      simpa [id,hk] using hh
+    exact hd ((hd0.congr_of_eventuallyEq hEq).deriv)
+  refine ⟨hG,?_⟩
+  have hc := ENat.coe_toNat hn
+  change (n : ENat) = hG.order at hc
+  rw [← hc,hn1]
+
+/-- Every function in the simple-root version of the problem belongs to
+    the exact counted version. In particular the analytic lower-family
+    construction only needs to establish simple derivative roots. -/
+theorem simple_admissible_counted {f : ℂ → ℂ} (hf : AdmissibleSimple f) :
+    CountedAdmissible f := by
+  classical
+  rcases hf with ⟨hd,h0,hd0,hz,a,b,ha,hb,hab,he,hda,hdb⟩
+  have hOpen : IsOpen disk := by
+    have h : disk = Metric.ball (0 : ℂ) 1 := by
+      ext z
+      simp [disk,Metric.mem_ball,dist_zero_right]
+    rw [h]
+    exact Metric.isOpen_ball
+  have hAnalytic (z : ℂ) (hzmem : z ∈ disk) : AnalyticAt ℂ f z :=
+    hd.analyticAt (hOpen.mem_nhds hzmem)
+  have h0mem : (0 : ℂ) ∈ disk := by simp [disk]
+  have hma : HasMultiplicity f 1 a 1 :=
+    derivative_nonzero_order_one (hAnalytic a ha) ((he a ha).mpr (Or.inl rfl)) hda
+  have hmb : HasMultiplicity f 1 b 1 :=
+    derivative_nonzero_order_one (hAnalytic b hb) ((he b hb).mpr (Or.inr rfl)) hdb
+  refine ⟨hd,h0,hd0,derivative_nonzero_order_one (hAnalytic 0 h0mem) h0 hd0,hz,
+    {a,b},fun _ => 1,?_,?_,?_⟩
+  · intro z
+    simp only [Finset.mem_insert,Finset.mem_singleton]
+    constructor
+    · rintro (rfl | rfl)
+      · exact ⟨ha,(he a ha).mpr (Or.inl rfl)⟩
+      · exact ⟨hb,(he b hb).mpr (Or.inr rfl)⟩
+    · rintro ⟨hm,h1⟩
+      exact (he z hm).mp h1
+  · intro z hzmem
+    simp only [Finset.mem_insert,Finset.mem_singleton] at hzmem
+    rcases hzmem with rfl | rfl
+    · exact ⟨Nat.zero_lt_one,hma⟩
+    · exact ⟨Nat.zero_lt_one,hmb⟩
+  · simp [hab]
+
 end Goldberg1bCount
 
 #print axioms Goldberg1bCount.order_one_deriv_ne
 #print axioms Goldberg1bCount.order_two_deriv_zero
 #print axioms Goldberg1bCount.ordered_one_points
 #print axioms Goldberg1bCount.outer_one_point_escapes
+
+#print axioms Goldberg1bCount.derivative_nonzero_order_one
+#print axioms Goldberg1bCount.simple_admissible_counted

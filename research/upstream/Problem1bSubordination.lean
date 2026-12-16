@@ -49,7 +49,7 @@ private theorem centered_local_branch (f : ℂ → ℂ)
   have hr1 : r < 1 := lt_of_le_of_lt (min_le_right _ _) (by norm_num)
   have hmem (z : ℂ) (hz : z ∈ ball (0 : ℂ) r) :
       f z ∈ e.target ∧ V z ∈ ball (0 : ℂ) 1 :=
-    hdmem z (lt_trans hz (lt_of_le_of_lt (min_le_left _ _) (half_lt_self hdpos)))
+    hdmem (lt_trans hz (lt_of_le_of_lt (min_le_left _ _) (half_lt_self hdpos)))
   refine ⟨r,hr,hr1,e.source,e.open_source,?_,V,?_,hV0,?_⟩
   · rw [← he]
     exact e.injOn
@@ -83,9 +83,9 @@ theorem goldberg_local_chart_match {U S : Set ℂ} {B W V : ℂ → ℂ}
       change W' z = V' z at hz
       change W' z ∈ S
       rw [hz]
-      exact hm z z.property
+      exact hm z.property
     · intro hz
-      exact hinj hz (hm z z.property) (he z z.property)
+      exact hinj hz (hm z.property) (he z z.property)
   have hopen : IsOpen E := by rw [hE]; exact hS.preimage hW'
   have hclosed : IsClosed E := isClosed_eq hW' hV'
   have huniv : E = univ := (show IsClopen E from ⟨hclosed,hopen⟩).eq_univ
@@ -108,8 +108,8 @@ theorem goldberg_centered_subordination (f : ℂ → ℂ)
   classical
   obtain ⟨r,hr,hr1,S,hS,hinj,V,hV,hV0,hVprop⟩ := centered_local_branch f hd h0
   let Q : ℂ → ℂ := Function.Periodic.qParam 2
-  have hQhol : Differentiable ℂ Q := Function.Periodic.differentiable_qParam 2
-  have hQne (z : ℂ) : Q z ≠ 0 := Function.Periodic.qParam_ne_zero 2 z
+  have hQhol : Differentiable ℂ Q := fun z => Function.Periodic.differentiable_qParam (h := 2) z
+  have hQne (z : ℂ) : Q z ≠ 0 := Function.Periodic.qParam_ne_zero (h := 2) z
   have hQunit (z : ℂ) (hz : 0 < z.im) : Q z ∈ ball (0 : ℂ) 1 :=
     mem_ball_zero_iff.mpr (Function.Periodic.norm_qParam_lt_one (by norm_num : (0 : ℝ) < 2) hz)
   let A : ℝ := -Real.log r / Real.pi + 1

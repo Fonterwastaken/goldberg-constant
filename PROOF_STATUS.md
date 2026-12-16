@@ -1,3 +1,7 @@
+# R20 update
+
+The full conjecture is not kernel-verified. R20 adds a Blaschke-to-stationary algebra module, corrects the R19 parser issue, and records the independent-review readiness audit. See research/R20_REVIEW_AUDIT.md. No priority or external review confirmation.
+
 # R19 update
 
 R17 research CI passed: https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49684589514. R19 adds a formalization attempt for the stationary real quadratic and enforces the actual final theorem gate in CI. The gate is expected to fail until the unconditional theorem exists. See research/R19_AUDIT.md. No solved-problem announcement.

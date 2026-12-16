@@ -148,7 +148,7 @@ theorem r82_actual_reflected_coeff (μ : ℂ → ℂ) (a b δ : ℝ)
   have he : eLpNormEssSup ν volume≤ENNReal.ofReal δ :=
     eLpNormEssSup_le_of_ae_bound (Filter.Eventually.of_forall (r82_reflectCoeff_bound μ δ hbound))
   let B : BeltramiCoeff := ⟨ν,hs.continuous.measurable,
-    he.trans_lt (by simpa using ENNReal.ofReal_lt_ofReal_iff.mpr ⟨by norm_num,hδ⟩)⟩
+    he.trans_lt (ENNReal.ofReal_lt_one.mpr hδ)⟩
   have hcompact : HasCompactSupport ν := by
     apply HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall (0:ℂ) (max 1 a⁻¹))
     intro z hz

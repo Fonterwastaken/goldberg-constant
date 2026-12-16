@@ -183,9 +183,14 @@ theorem upper_actual (e : ℝ) (he : 0 < e) :
         div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (by linarith) h1x) hxc.le
       change (1-s)*Real.log ‖f (u*(x:ℂ))‖ ≤ K*((s-c)*(1-x)/(x-c)+(1-s))/2+(1-s)*C at hdiam
       have hh := mul_le_mul_of_nonneg_left hsc (show 0≤K/2 by positivity)
-      have hP : P = K/2*((1-c)*(1-x)/(x-c)) := by dsimp [P]; ring
-      rw [hP]
-      linarith only [hdiam,hh]
+      have hP : P = K/2*((1-c)*(1-x)/(x-c)) := by
+        dsimp only [P]
+        field_simp [hxc.ne'] <;> ring
+      calc
+        _ ≤ K*((s-c)*(1-x)/(x-c)+(1-s))/2+(1-s)*C := hdiam
+        _ = K/2*((s-c)*(1-x)/(x-c))+(1-s)*(K/2+C) := by ring
+        _ ≤ K/2*((1-c)*(1-x)/(x-c))+(1-s)*(K/2+C) := add_le_add_right hh _
+        _ = P+(1-s)*(K/2+C) := by rw [hP]
     have hscaled := mul_le_mul_of_nonneg_left hh hsδ.le
     have hlog := Real.log_nonneg (by linarith : 1 ≤ ‖deriv f 0‖)
     have hsr : s ≤ r := hf.2 b hbU hb1

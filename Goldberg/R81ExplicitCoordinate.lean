@@ -3,6 +3,7 @@ import Mathlib.Topology.MetricSpace.Contracting
 
 namespace Goldberg
 open Complex Metric
+open scoped ComplexConjugate NNReal
 noncomputable section
 
 def r81_cayleyStep (z W : ℂ) (t : ℝ) : ℂ :=
@@ -32,14 +33,21 @@ theorem r81_cayley_error_identity (z W : ℂ) (t : ℝ)
     (hd : 1-(t:ℂ)*W/2≠0) :
     r81_cayleyStep z W t-z-(t:ℂ)*(z*W)=
       ((t:ℂ)^2*z*W^2)/(2*(1-(t:ℂ)*W/2)) := by
-  unfold r81_cayleyStep
-  field_simp [hd] <;> ring
+  let v : ℂ := (t:ℂ)*W/2
+  have hv : 1-v≠0 := hd
+  have h2 : (t:ℂ)*W=2*v := by dsimp [v]; ring
+  have hsq : (t:ℂ)^2*z*W^2=4*z*v^2 := by dsimp [v]; ring
+  change z*(1+v)/(1-v)-z-(t:ℂ)*(z*W)=_ 
+  rw [show (t:ℂ)*(z*W)=z*(2*v) by rw [← h2]; ring,hsq]
+  change _=4*z*v^2/(2*(1-v))
+  field_simp [hv] <;> ring
 
 /-- A Lipschitz perturbation of the identity with constant below one
 is a global bijection, not merely a local change of coordinate. -/
 theorem r81_small_lipschitz_bijective (E : ℂ → ℂ) (K : ℝ≥0)
     (hK : K<1) (hE : LipschitzWith K E) :
     Function.Bijective (fun z => z+E z) := by
+  classical
   constructor
   · intro x y he
     have hh : x-y=E y-E x := by linear_combination he
@@ -85,6 +93,7 @@ theorem r81_radial_descent (p v q : ℂ) (r t C : ℝ)
     ring
   have hCt : 0≤C*t^2 := by positivity
   have hpr : ‖p+(t:ℂ)*v‖<r := by
+    classical
     have h := mul_nonneg (show 0≤2*r by positivity) hCt
     have hsq' := sq_nonneg (C*t^2)
     by_contra! hbad
@@ -101,6 +110,7 @@ theorem r81_radial_descent (p v q : ℂ) (r t C : ℝ)
   have hq2 := pow_le_pow_left₀ hq htriangle 2
   have hc := mul_le_mul_of_nonneg_right hpr.le hCt
   have hlt : ‖q‖^2<r^2 := by nlinarith only [hq2,hc,hsq,hsmall]
+  classical
   by_contra! hbad
   have hh := pow_le_pow_left₀ hr.le hbad 2
   linarith

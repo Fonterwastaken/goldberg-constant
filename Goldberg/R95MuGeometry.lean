@@ -134,6 +134,58 @@ theorem r95_left_boundary (z : ℂ) (hm : z≠-1)
   apply (div_eq_iff hd).2
   linarith
 
+/-- Each real reciprocal term is bounded directly on the strip;
+the imaginary parts of the Cayley coordinates can be unbounded.
+This bound suffices at the two exceptional tangencies. -/
+theorem r95_muF_bounded (b : ℝ) (u : ℂ)
+    (hb : 7/4≤b) (hu : 0≤u.re ∧ u.re≤1) :
+    |(muF b u).re|≤4/3 := by
+  have hterm (a y : ℝ) (ha : 3/4≤a) : 0≤a/(a^2+y^2) ∧ a/(a^2+y^2)≤4/3 := by
+    have hp : 0<a := by linarith
+    have hd : 0<a^2+y^2 := by positivity
+    refine ⟨div_nonneg hp.le hd.le,(div_le_iff₀ hd).2 ?_⟩
+    have hh := mul_nonneg hp.le (show 0≤(4/3:ℝ)*a-1 by linarith)
+    nlinarith only [hh,sq_nonneg y]
+  obtain ⟨h0,h1⟩ := hterm (b-u.re) u.im (by linarith [hu.2])
+  obtain ⟨h2,h3⟩ := hterm (b+u.re) u.im (by linarith [hu.1])
+  rw [r40_muF_re,abs_le]
+  constructor <;> linarith
+
+/-- Rationalized BE formulas (7.3), (7.5), (8.3). Instead of a
+half-angle/tan identity, bound directly in the complementary angle.
+No numerical evaluation of a conformal map is assumed. -/
+theorem r95_BE_scalar_cutoff (H x : ℝ)
+    (hH : (96757/100000:ℝ)<H) (hH1 : H≤1)
+    (hx : x=Real.cos (Real.pi*H/2)/
+      (1+Real.sqrt (1-Real.cos (Real.pi*H/2)^2))) :
+    x<(51/2000:ℝ) := by
+  let d : ℝ := Real.pi*(1-H)/2
+  let B : ℝ := (35673/700000:ℝ)
+  have hd0 : 0≤d := by dsimp [d]; positivity
+  have hp : Real.pi<(22/7:ℝ) := by linarith only [Real.pi_lt_d4]
+  have hdB : d<B := by
+    dsimp [d,B]
+    have h := mul_le_mul_of_nonneg_right hp.le (sub_nonneg.mpr hH1)
+    linarith only [h,hH]
+  have hB0 : 0<B := by norm_num [B]
+  have hsq := pow_le_pow_left₀ hd0 hdB.le 2
+  have hc : 1-B^2/2≤Real.cos d :=
+    (sub_le_sub_left (div_le_div_of_nonneg_right hsq (by norm_num : (0:ℝ)≤2)) 1).trans
+      Real.one_sub_sq_div_two_le_cos
+  have hcp : 0<Real.cos d := (by norm_num [B] : 0<1-B^2/2).trans_le hc
+  have hsin : Real.sin d≤d := Real.sin_le hd0
+  have hangle : Real.pi*H/2=Real.pi/2-d := by dsimp [d]; ring
+  have he : Real.cos (Real.pi*H/2)=Real.sin d := by rw [hangle,Real.cos_pi_div_two_sub]
+  have hsqrt : Real.sqrt (1-Real.sin d^2)=Real.cos d := by
+    rw [show 1-Real.sin d^2=Real.cos d^2 by linarith only [Real.sin_sq_add_cos_sq d],
+      Real.sqrt_sq_eq_abs,abs_of_pos hcp]
+  have hrat : B<(51/2000:ℝ)*(2-B^2/2) := by norm_num [B]
+  rw [hx,he,hsqrt]
+  apply (div_lt_iff₀ (by linarith only [hcp] : 0<1+Real.cos d)).2
+  have h := mul_le_mul_of_nonneg_left hc (by norm_num : (0:ℝ)≤51/2000)
+  linarith only [hsin,hdB,hrat,h]
+
+
 end
 end Goldberg
 
@@ -144,3 +196,6 @@ end Goldberg
 #print axioms Goldberg.r95_reciprocal_coordinates
 #print axioms Goldberg.r95_outer_coordinate
 #print axioms Goldberg.r95_left_boundary
+
+#print axioms Goldberg.r95_muF_bounded
+#print axioms Goldberg.r95_BE_scalar_cutoff

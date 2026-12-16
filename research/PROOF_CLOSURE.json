@@ -475,5 +475,98 @@
     }
   ],
   "latest_iteration": "R46",
-  "latest_source_revision": "116b5f506409f16ac1fa858655b7690aba0ad03be6caf072bba141c6dcdb4bb8"
+  "latest_source_revision": "116b5f506409f16ac1fa858655b7690aba0ad03be6caf072bba141c6dcdb4bb8",
+  "readiness_snapshots": [
+    {
+      "id": "R46-readiness",
+      "date": "2026-12-16",
+      "source_revision": "5d28b0dfb9a99b607bdcc44ab9c14fc440a396f515f9e02273f8273c457e8827",
+      "decision": "NOT READY for submission as a proved solution. Candidate may be shared for critical review only, clearly labelled incomplete.",
+      "metrics": {
+        "core_closed": 0,
+        "core_total": 8,
+        "dependency_closed": 0,
+        "dependency_total": 8,
+        "formal_release_closed": 0,
+        "formal_release_total": 1,
+        "publication_closed": 0,
+        "publication_total": 2
+      },
+      "dependencies": [
+        {
+          "id": "D01",
+          "status": "partial",
+          "verified": "Scalar cutoff implication, rational barrier certificate and muF local analytic lemmas.",
+          "missing": "Actual conformal two-point witness, boundary comparison, reflection and exact fibre orders."
+        },
+        {
+          "id": "D02",
+          "status": "partial",
+          "verified": "Global deck relation in separate upstream toolchain; fibre swap and elementary contour lemmas in main toolchain.",
+          "missing": "Full contour formulas pending CI; relate winding to deck word exponents and exclude peripheral cases."
+        },
+        {
+          "id": "D03",
+          "status": "partial",
+          "verified": "Finite word enumeration and scalar trace estimates.",
+          "missing": "Derive trace/word length bounds and normal forms for actual deck element, not supplied abstract word."
+        },
+        {
+          "id": "D04",
+          "status": "partial",
+          "verified": "Theta tails, DFT aliasing and height scaling (upstream).",
+          "missing": "Actual lambda-to-theta series identity, analytic envelope and Fourier/Laurent coefficient identification, negative moments."
+        },
+        {
+          "id": "D05",
+          "status": "partial",
+          "verified": "165 coefficient comparisons and interval hull downstream arithmetic PASS; abstract convolution and Poisson-Jensen lemma.",
+          "missing": "Array/weighted bounds and normalized Poisson pending CI; prove actual coefficient intervals, remainder estimates and all analytic Jensen/derivative conclusions in kernel."
+        },
+        {
+          "id": "D06",
+          "status": "partial",
+          "verified": "Uniform exclusion of finite constant limits.",
+          "missing": "Infinity exclusion pending CI; actual Montel subsequence, extension, multiplicity preservation, collision analysis and attained minimum."
+        },
+        {
+          "id": "D07",
+          "status": "partial",
+          "verified": "Quadratic logarithmic-derivative lower estimate and simple mark noncritical lemma.",
+          "missing": "Maximum-modulus existence proof pending CI; apply proved Fourier bound to actual G1 configuration."
+        },
+        {
+          "id": "D08",
+          "status": "partial",
+          "verified": "No-descent, local surgery quotient, Neumann quadratic estimate and stationary algebra.",
+          "missing": "Construct and straighten actual reflected Beltrami family, derive transported marks and stationary data from actual minimizer."
+        }
+      ],
+      "release_evidence": {
+        "conditional_theorem": "Goldberg.r21_goldberg_round_assembly",
+        "premises": [
+          "RoundAnalyticInputs",
+          "G1AnalyticInputs"
+        ],
+        "release_gate": "research/lean_release_gate.sh",
+        "latest_completed_main": {
+          "run": 49749895309,
+          "conclusion": "failure"
+        },
+        "pending": [
+          49755205879,
+          49755101070,
+          49754869279,
+          49754869208
+        ],
+        "verified_upstream": {
+          "run": 49746174583,
+          "conclusion": "success",
+          "scope": "separate toolchain, global deck relation"
+        }
+      },
+      "new_verified_since_R46": 0
+    }
+  ],
+  "latest_readiness": "R46-readiness"
 }

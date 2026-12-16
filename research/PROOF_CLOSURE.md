@@ -177,3 +177,20 @@ If |f|>1 on the enclosing circle, 1-1/f belongs to the right half-plane there. T
 5. D01: construct actual conformal witness and harmonic boundary comparison. D07: integrate R43 with actual G1 Fourier bound.
 
 No unconditional proof, independent review or release. All core gates remain open.
+
+## R46 — submission readiness checkpoint (2026-12-16)
+
+**NOT READY as a solved conjecture.** The current assembly theorem still requires `RoundAnalyticInputs` and `G1AnalyticInputs`. The release gate requires the exact unconditional statement. Core 0/8, dependency groups 0/8, formal release 0/1, publication 0/2. No new verified results since R46. No change in proof status is inferred from queued CI.
+
+| ID | Verified partial result | Actual remaining obligation |
+|---|---|---|
+| D01 | Scalar cutoff implication, rational barrier certificate and muF local analytic lemmas. | Actual conformal two-point witness, boundary comparison, reflection and exact fibre orders. |
+| D02 | Global deck relation in separate upstream toolchain; fibre swap and elementary contour lemmas in main toolchain. | Full contour formulas pending CI; relate winding to deck word exponents and exclude peripheral cases. |
+| D03 | Finite word enumeration and scalar trace estimates. | Derive trace/word length bounds and normal forms for actual deck element, not supplied abstract word. |
+| D04 | Theta tails, DFT aliasing and height scaling (upstream). | Actual lambda-to-theta series identity, analytic envelope and Fourier/Laurent coefficient identification, negative moments. |
+| D05 | 165 coefficient comparisons and interval hull downstream arithmetic PASS; abstract convolution and Poisson-Jensen lemma. | Array/weighted bounds and normalized Poisson pending CI; prove actual coefficient intervals, remainder estimates and all analytic Jensen/derivative conclusions in kernel. |
+| D06 | Uniform exclusion of finite constant limits. | Infinity exclusion pending CI; actual Montel subsequence, extension, multiplicity preservation, collision analysis and attained minimum. |
+| D07 | Quadratic logarithmic-derivative lower estimate and simple mark noncritical lemma. | Maximum-modulus existence proof pending CI; apply proved Fourier bound to actual G1 configuration. |
+| D08 | No-descent, local surgery quotient, Neumann quadratic estimate and stationary algebra. | Construct and straighten actual reflected Beltrami family, derive transported marks and stationary data from actual minimizer. |
+
+Last observed completed main run: [49749895309](https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49749895309), failed. R46 runs 49755205879, 49755101070, 49754869279 and 49754869208 were queued at this checkpoint. The successful separate upstream audit [49746174583](https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49746174583) is not a proof of the final conjecture. Independent review and priority verification remain open. No release criteria weakened.

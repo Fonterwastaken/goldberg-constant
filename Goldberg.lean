@@ -65,3 +65,4 @@ import Goldberg.R77WordConjugacy
 import Goldberg.R77DirectPoisson
 import Goldberg.R80SecondOrder
 import Goldberg.R81ExplicitCoordinate
+import Goldberg.R82LimitMultiplicity

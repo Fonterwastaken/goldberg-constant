@@ -227,6 +227,160 @@ theorem r62_actual_deficit {h : ℝ} (hh : 0<h) (u : ℂ → ℂ)
   exact ⟨ha.trans (div_le_div_of_nonneg_right (by linarith only [h1,h2]) hd0),
     hb.trans (div_le_div_of_nonneg_right (by linarith only [h3,h4]) hd0)⟩
 
+/-- Passing to the edge of the strip uses continuity only of the
+explicit scalar majorant, not of the unknown holomorphic map. -/
+theorem r62_deficit_edge (h H t : ℝ) (hh : 0<h)
+    (n : ℤ) (hn : 0<n) (a b : ℝ)
+    (hb : ∀ y : ℝ, 0<y → y<h →
+      let q := Real.exp (-(2*Real.pi)*(n:ℝ)*y)
+      a≤4*Real.pi*(q*(H-y+t)+q^3*(H-y-t))/(1-q^4) ∧
+      b≤4*Real.pi*(q*(H-y-t)+q^3*(H-y+t))/(1-q^4)) :
+    let q := Real.exp (-(2*Real.pi)*(n:ℝ)*h)
+    a≤4*Real.pi*(q*(H-h+t)+q^3*(H-h-t))/(1-q^4) ∧
+    b≤4*Real.pi*(q*(H-h-t)+q^3*(H-h+t))/(1-q^4) := by
+  dsimp only
+  let q : ℝ → ℝ := fun y => Real.exp (-(2*Real.pi)*(n:ℝ)*y)
+  have hnR : (0:ℝ)<(n:ℝ) := by exact_mod_cast hn
+  have harg : -(2*Real.pi)*(n:ℝ)*h<0 := by
+    have hh' := mul_pos (mul_pos (by positivity : 0<2*Real.pi) hnR) hh
+    linarith only [hh']
+  have hq : q h<1 := Real.exp_lt_one_iff.mpr harg
+  have hqp : 0<q h := Real.exp_pos _
+  have hden : 1-q h^4≠0 := by
+    have hp := pow_lt_pow_left₀ hq hqp.le (n := 4) (by decide)
+    norm_num at hp
+    linarith only [hp]
+  have hcl : h∈closure (Ioo (0:ℝ) h) := by
+    rw [closure_Ioo hh.ne']
+    exact ⟨hh.le,le_rfl⟩
+  let fa : ℝ → ℝ := fun y => 4*Real.pi*(q y*(H-y+t)+q y^3*(H-y-t))/(1-q y^4)
+  let fb : ℝ → ℝ := fun y => 4*Real.pi*(q y*(H-y-t)+q y^3*(H-y+t))/(1-q y^4)
+  have hqc : Continuous q := by unfold q; fun_prop
+  have hca : ContinuousAt fa h := by unfold fa; fun_prop
+  have hcb : ContinuousAt fb h := by unfold fb; fun_prop
+  change a≤fa h ∧ b≤fb h
+  constructor
+  · exact ContinuousWithinAt.closure_le hcl continuous_const.continuousWithinAt
+      hca.continuousWithinAt (fun y hy => (hb y hy.1 hy.2).1)
+  · exact ContinuousWithinAt.closure_le hcl continuous_const.continuousWithinAt
+      hcb.continuousWithinAt (fun y hy => (hb y hy.1 hy.2).2)
+
+/-- The actual degree-one map of strips yields its normalized
+periodic perturbation, its mean shift bound, and the complete
+two-sided coefficient majorant on the center circle. -/
+theorem r62_normalized_strip_map {h H : ℝ} (hh : 0<h) (F : ℂ → ℂ)
+    (hd : DifferentiableOn ℂ F (goldberg_horizStrip h))
+    (hper : ∀ z∈goldberg_horizStrip h,F (z+1)=F z+1)
+    (hmap : ∀ z∈goldberg_horizStrip h,-H<(F z).im ∧ (F z).im<H) :
+    ∃ c : ℂ, ∃ u : ℂ → ℂ,
+      (∀ z : ℂ,u z=2*(Real.pi:ℂ)*Complex.I*(F z-z-c)) ∧
+      DifferentiableOn ℂ u (goldberg_horizStrip h) ∧
+      (∀ z∈goldberg_horizStrip h,u (z+1)=u z) ∧
+      (∀ y : ℝ,-h<y → y<h →
+        (∫ x in (0:ℝ)..1,u ((x:ℂ)+(y:ℂ)*Complex.I))=0) ∧
+      |c.im|≤H-h ∧
+      ∀ n : ℤ, 0<n →
+        let q := Real.exp (-(2*Real.pi)*(n:ℝ)*h)
+        ‖r55_coeff (fun x => u (x:ℂ)) n‖≤
+          4*Real.pi*(q*(H-h+c.im)+q^3*(H-h-c.im))/(1-q^4) ∧
+        ‖r55_coeff (fun x => u (x:ℂ)) (-n)‖≤
+          4*Real.pi*(q*(H-h-c.im)+q^3*(H-h+c.im))/(1-q^4) := by
+  let g : ℂ → ℂ := fun z => F z-z
+  have hgd : DifferentiableOn ℂ g (goldberg_horizStrip h) := hd.sub differentiableOn_id
+  have hgp : ∀ z∈goldberg_horizStrip h,g (z+1)=g z := by
+    intro z hz
+    simp only [g,hper z hz]
+    ring
+  obtain ⟨c,hc⟩ := goldberg_periodic_mean hh hgd hgp
+  let u : ℂ → ℂ := fun z => (2*(Real.pi:ℂ)*Complex.I)*(g z-c)
+  have hud : DifferentiableOn ℂ u (goldberg_horizStrip h) :=
+    (differentiableOn_const _).mul (hgd.sub_const c)
+  have hup : ∀ z∈goldberg_horizStrip h,u (z+1)=u z := by
+    intro z hz
+    simp only [u,hgp z hz]
+  have hmean (y : ℝ) (hy0 : -h<y) (hy1 : y<h) :
+      (∫ x in (0:ℝ)..1,u ((x:ℂ)+(y:ℂ)*Complex.I))=0 := by
+    have hgcont := r62_line_continuous g hgd y hy0 hy1
+    change (∫ x in (0:ℝ)..1,(2*(Real.pi:ℂ)*Complex.I)*
+      (g ((x:ℂ)+(y:ℂ)*Complex.I)-c))=0
+    rw [intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_sub (hgcont.intervalIntegrable _ _)
+        (continuous_const.intervalIntegrable _ _),hc y hy0 hy1]
+    simp
+  have hrealmean (y : ℝ) (hy0 : -h<y) (hy1 : y<h) :
+      (∫ x in (0:ℝ)..1,(u ((x:ℂ)+(y:ℂ)*Complex.I)).re)=0 := by
+    have hint := (r62_line_continuous u hud y hy0 hy1).intervalIntegrable (μ := volume) 0 1
+    have h := Complex.reCLM.intervalIntegral_comp_comm hint
+    simp only [Complex.reCLM_apply] at h
+    simpa [hmean y hy0 hy1] using h
+  have hline (x y : ℝ) : ((x:ℂ)+(y:ℂ)*Complex.I).im=y := by simp [Complex.mul_im]
+  have hre (x y : ℝ) :
+      (u ((x:ℂ)+(y:ℂ)*Complex.I)).re=
+        -(2*Real.pi)*((F ((x:ℂ)+(y:ℂ)*Complex.I)).im-y-c.im) := by
+    simp [u,g,Complex.mul_re,Complex.mul_im,Complex.sub_im,hline] <;> ring
+  have hplus (y : ℝ) (hy0 : 0<y) (hy1 : y<h) (x : ℝ) :
+      -2*Real.pi*(H-y-c.im)≤(u ((x:ℂ)+(y:ℂ)*Complex.I)).re := by
+    have hz : ((x:ℂ)+(y:ℂ)*Complex.I)∈goldberg_horizStrip h := by
+      change -h<((x:ℂ)+(y:ℂ)*Complex.I).im ∧
+        ((x:ℂ)+(y:ℂ)*Complex.I).im<h
+      rw [hline]
+      exact ⟨by linarith,hy1⟩
+    rw [hre]
+    have hm := mul_le_mul_of_nonneg_left (hmap _ hz).2.le
+      (show 0≤2*Real.pi by positivity)
+    linarith only [hm]
+  have hminus (y : ℝ) (hy0 : 0<y) (hy1 : y<h) (x : ℝ) :
+      (u ((x:ℂ)+((-y:ℝ):ℂ)*Complex.I)).re≤2*Real.pi*(H-y+c.im) := by
+    have hz : ((x:ℂ)+((-y:ℝ):ℂ)*Complex.I)∈goldberg_horizStrip h := by
+      change -h<((x:ℂ)+((-y:ℝ):ℂ)*Complex.I).im ∧
+        ((x:ℂ)+((-y:ℝ):ℂ)*Complex.I).im<h
+      rw [hline]
+      constructor <;> linarith
+    rw [hre]
+    have hm := mul_le_mul_of_nonneg_left (hmap _ hz).1.le
+      (show 0≤2*Real.pi by positivity)
+    linarith only [hm]
+  have htinside (y : ℝ) (hy0 : 0<y) (hy1 : y<h) : |c.im|≤H-y := by
+    have hp : IntervalIntegrable
+        (fun x : ℝ => (u ((x:ℂ)+(y:ℂ)*Complex.I)).re) volume 0 1 :=
+      (Complex.continuous_re.comp (r62_line_continuous u hud y (by linarith) hy1)).intervalIntegrable _ _
+    have hm : IntervalIntegrable
+        (fun x : ℝ => (u ((x:ℂ)+((-y:ℝ):ℂ)*Complex.I)).re) volume 0 1 :=
+      (Complex.continuous_re.comp (r62_line_continuous u hud (-y) (by linarith) (by linarith))).intervalIntegrable _ _
+    have h1 := intervalIntegral.integral_mono_on (by norm_num : (0:ℝ)≤1)
+      (continuous_const.intervalIntegrable _ _) hp (fun x _ => hplus y hy0 hy1 x)
+    have h2 := intervalIntegral.integral_mono_on (by norm_num : (0:ℝ)≤1)
+      hm (continuous_const.intervalIntegrable _ _) (fun x _ => hminus y hy0 hy1 x)
+    rw [hrealmean y (by linarith) hy1] at h1
+    rw [hrealmean (-y) (by linarith) (by linarith)] at h2
+    norm_num at h1 h2
+    apply abs_le.mpr
+    constructor
+    · by_contra! hb
+      have hh' := mul_pos (by positivity : 0<2*Real.pi) (show 0< -(H-y+c.im) by linarith)
+      linarith only [h2,hh']
+    · by_contra! hb
+      have hh' := mul_pos (by positivity : 0<2*Real.pi) (show 0< -(H-y-c.im) by linarith)
+      linarith only [h1,hh']
+  have hcl : h∈closure (Ioo (0:ℝ) h) := by
+    rw [closure_Ioo hh.ne']
+    exact ⟨hh.le,le_rfl⟩
+  have ht : |c.im|≤H-h :=
+    ContinuousWithinAt.closure_le hcl continuous_const.continuousWithinAt
+      ((continuous_const.sub continuous_id).continuousWithinAt)
+      (fun y hy => htinside y hy.1 hy.2)
+  refine ⟨c,u,fun z => rfl,hud,hup,hmean,ht,?_⟩
+  intro n hn
+  apply r62_deficit_edge h H c.im hh n hn
+  intro y hy0 hy1
+  have hb := r62_actual_deficit hh u hud hup n hn y
+    (2*Real.pi*(H-y-c.im)) (2*Real.pi*(H-y+c.im)) hy0 hy1
+    (by intro x hx; have hh := hplus y hy0 hy1 x; linarith only [hh])
+    (fun x _ => hminus y hy0 hy1 x)
+    (hrealmean y (by linarith) hy1)
+    (hrealmean (-y) (by linarith) (by linarith))
+  convert hb using 1 <;> ring
+
 end
 end NoWanderingDomains
 
@@ -237,3 +391,5 @@ end NoWanderingDomains
 #print axioms NoWanderingDomains.r62_center_height
 #print axioms NoWanderingDomains.r62_line_continuous
 #print axioms NoWanderingDomains.r62_actual_deficit
+#print axioms NoWanderingDomains.r62_deficit_edge
+#print axioms NoWanderingDomains.r62_normalized_strip_map

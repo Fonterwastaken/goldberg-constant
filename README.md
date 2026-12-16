@@ -1,3 +1,13 @@
+## G11C–G13 update — 2026-12-16
+
+- [Critical-scale rigidity and exact finite-radius subclasses](research/PROBLEM_1B_CRITICAL.md): paper arguments, dependent on the sharp analytic rigidity theorem where indicated.
+- [Local factorization and quadratic Lean proofs](Goldberg/Problem1bCritical.lean): eight theorem dependency reports passed in [run 49741864620](https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49741864620).
+- [Expanded radius/scalar CI](https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49741198448): 21 theorem reports passed, including conditional sharp-limit reduction.
+- [Exact release targets](Goldberg/Problem1bReleaseTargets.lean) and [fail-closed release test](research/check_problem1b_release.sh): final proofs are not yet present.
+- [Prepublication audit](research/PROBLEM_1B_PREPUBLICATION.md): 29 distinct verified theorem reports, remaining obligations, and independent-review criteria.
+
+The full sharp asymptotic and rigidity statements are **not yet kernel-certified**. Do not equate the green component CI with publication clearance.
+
 # Historical problem 1b — verified unboundedness and sharp research candidate
 
 **Unboundedness of the derivative in the 2015 formulation is kernel-checked.** This is a separate result, not a proof of A₂.

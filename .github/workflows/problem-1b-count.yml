@@ -56,7 +56,7 @@ jobs:
           from pathlib import Path
           s=Path('/tmp/1b-count.txt').read_text()
           allowed={'propext','Classical.choice','Quot.sound'}
-          for name in ('order_one_deriv_ne','order_two_deriv_zero','ordered_one_points','outer_one_point_escapes'):
+          for name in ('order_one_deriv_ne','order_two_deriv_zero','ordered_one_points','outer_one_point_escapes','derivative_nonzero_order_one','simple_admissible_counted'):
               match=re.search(r"'Goldberg1bCount\."+name+r"' depends on axioms: \[([^\]]*)\]",s)
               assert match, name
               assert {x.strip() for x in match.group(1).split(',') if x.strip()} <= allowed, name

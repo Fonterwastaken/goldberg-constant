@@ -51,7 +51,7 @@ theorem center_phase_limit (A : CenteredMaps) (q : ℕ → ℂ) (l : ℝ)
     have hh := moving_schwarz_control (G n (q n)) (G n 0) ‖q n‖ D
       (norm_nonneg _) ht hD.le hGn hG0 hsp hdef'
     rw [dist_zero_right]
-    exact lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _) (hh.trans_lt hsmall)
+    exact lt_of_pow_lt_pow_left₀ 2 he.le (hh.trans_lt hsmall)
   have hh := hGq.sub hdist
   simp only [sub_zero] at hh
   apply hh.congr'
@@ -68,7 +68,9 @@ theorem maps_identity_limit (A : CenteredMaps)
   rw [tendstoLocallyUniformlyOn_iff_forall_isCompact (show IsOpen diskU from isOpen_ball)]
   intro K hKU hK
   rcases K.eq_empty_or_nonempty with hE|hN
-  · simp [hE,tendstoUniformlyOn_iff_tendstoUniformlyOnFilter]
+  · rw [Metric.tendstoUniformlyOn_iff]
+    intro e he
+    exact Eventually.of_forall (by simp [hE])
   obtain ⟨z₀,hz₀,hmax⟩ := hK.exists_isMaxOn hN continuous_norm.continuousOn
   let r := ‖z₀‖
   have hr : 0≤r := norm_nonneg _
@@ -100,7 +102,7 @@ theorem maps_identity_limit (A : CenteredMaps)
     linarith [norm_nonneg u]
   have hsp := factor_schwarz_pick (A.ω n) (A.hol n) (A.maps n) (A.zero n) z hzU
   have hcontrol := moving_schwarz_control u v ‖z‖ C (norm_nonneg _) hzn hC.le hu hv hsp hdef
-  have huv : ‖u-v‖<e/2 := lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _) (hcontrol.trans_lt hsmall)
+  have huv : ‖u-v‖<e/2 := lt_of_pow_lt_pow_left₀ 2 (half_pos he).le (hcontrol.trans_lt hsmall)
   have hv1 : ‖v-1‖<e/2 := by simpa [dist_eq_norm,v] using hn
   have hu1 : ‖u-1‖<e := by
     have hh := norm_add_le (u-v) (v-1)

@@ -26,8 +26,9 @@ theorem deltaComplex_T (z : ℂ) (hz : 0<z.im) :
   have h : ((ModularGroup.T • τ : UpperHalfPlane):ℂ)=z+1 := by
     rw [sl2z_smul_coe]
     simp [ModularGroup.coe_T,τ]
-  rw [← deltaComplex_eq,← deltaComplex_eq,h] at hh
-  exact hh
+  rw [← deltaComplex_eq,← deltaComplex_eq] at hh
+  change deltaComplex ((ModularGroup.T • τ : UpperHalfPlane):ℂ) = deltaComplex z at hh
+  rwa [h] at hh
 
 theorem deltaComplex_S (z : ℂ) (hz : 0<z.im) :
     deltaComplex (-1/z)=z^12*deltaComplex z := by

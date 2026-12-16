@@ -14,8 +14,12 @@ theorem criticalScaled_hasDerivAt (S : ExtremeSequence) (n : ℕ) (w : ℂ)
   have hW : HasDerivAt (fun z : ℂ => z/(S.L n:ℂ)) (1/(S.L n:ℂ)) w :=
     (hasDerivAt_id w).div_const _
   have h := ((hf.comp w hW).const_mul (S.L n:ℂ)).div_const (deriv (S.f n) 0)
-  convert h using 1 <;> simp only [criticalScaled,Function.comp_def,id_eq]
-  field_simp [hLC] <;> ring
+  change HasDerivAt (criticalScaled S n)
+    ((S.L n:ℂ)*(deriv (S.f n) (w/(S.L n:ℂ))*(1/(S.L n:ℂ)))/deriv (S.f n) 0) w at h
+  have he : (S.L n:ℂ)*(deriv (S.f n) (w/(S.L n:ℂ))*(1/(S.L n:ℂ))) = deriv (S.f n) (w/(S.L n:ℂ)) := by
+    field_simp [hLC] <;> ring
+  rw [he] at h
+  exact h
 
 theorem criticalScaled_deriv2 (S : ExtremeSequence) (n : ℕ) (w : ℂ)
     (hL : S.L n≠0) (hw : w/(S.L n:ℂ)∈disk) :
@@ -47,7 +51,8 @@ theorem criticalScaled_eventual_holomorphic (S : ExtremeSequence) (R : ℝ) :
 theorem criticalLimit_hasDerivAt (w : ℂ) :
     HasDerivAt criticalLimit (Complex.exp (-2*w)*(1-2*w)) w := by
   have h := (hasDerivAt_id w).mul (((hasDerivAt_id w).const_mul (-2:ℂ)).cexp)
-  convert h using 1 <;> simp [criticalLimit] <;> ring
+  change HasDerivAt criticalLimit (1*Complex.exp (-2*w)+w*(Complex.exp (-2*w)*(-2*1))) w at h
+  convert h using 1 <;> ring
 
 theorem criticalLimit_deriv_zero_iff (w : ℂ) :
     deriv criticalLimit w=0 ↔ w=1/2 := by
@@ -64,9 +69,9 @@ theorem criticalLimit_deriv_simple :
   rw [he]
   have h := (((hasDerivAt_id (1/2:ℂ)).const_mul (-2:ℂ)).cexp).mul
     (((hasDerivAt_id (1/2:ℂ)).const_mul (2:ℂ)).const_sub 1)
+  change HasDerivAt (fun w : ℂ => Complex.exp (-2*w)*(1-2*w)) _ (1/2) at h
   rw [h.deriv]
-  simp only [id_eq]
-  norm_num <;> simp [Complex.exp_ne_zero]
+  norm_num [id_eq, Complex.exp_ne_zero]
 
 /-- A unique simple limiting zero on a compact disk persists uniquely
     throughout that disk, not only in a local neighborhood. -/
@@ -117,6 +122,7 @@ theorem eventual_unique_critical_scaled (S : ExtremeSequence) (H : ℕ → ℂ �
     by_contra hb
     have hzK : z∈K := ⟨hz,hb⟩
     have hh := huni z hzK
+    change dist (deriv criticalLimit z) (deriv (criticalScaled S n) z) < m at hh
     rw [hz0,dist_zero_right] at hh
     exact (not_lt_of_ge (hmK z hzK)) hh
   exact hwuniq z (ball_subset_closedBall hzball) hz0

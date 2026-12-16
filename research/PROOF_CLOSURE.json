@@ -352,8 +352,128 @@
         "result": "full build failed; the four listed previously pending scalar statements now printed only standard axioms. R37Barycenter has parser error at the unspaced <m token; orientation and barrier errors occurred at an older revision and fixes are already queued."
       },
       "decision": "No full G or D gate has closed. Keep 0/8, 0/8, 0/1, 0/2. Do not equate 11 new source statements with checked theorems."
+    },
+    {
+      "id": "R46",
+      "date": "2026-12-16",
+      "source_revision": "116b5f506409f16ac1fa858655b7690aba0ad03be6caf072bba141c6dcdb4bb8",
+      "metrics_before": {
+        "core_closed": 0,
+        "core_total": 8,
+        "dependency_closed": 0,
+        "dependency_total": 8,
+        "formal_release_closed": 0,
+        "formal_release_total": 1,
+        "publication_closed": 0,
+        "publication_total": 2
+      },
+      "metrics_after": {
+        "core_closed": 0,
+        "core_total": 8,
+        "dependency_closed": 0,
+        "dependency_total": 8,
+        "formal_release_closed": 0,
+        "formal_release_total": 1,
+        "publication_closed": 0,
+        "publication_total": 2
+      },
+      "dependency_groups_advanced": [
+        "D01",
+        "D02",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08"
+      ],
+      "new_theorem_sources": 6,
+      "new_theorem_sources_verified": 0,
+      "previous_theorems_newly_observed_verified": [
+        "Goldberg.ShortG1.shortSupport_bound",
+        "NoWanderingDomains.goldberg_fourier_height",
+        "Goldberg.r45_zero_free_contour",
+        "Goldberg.r45_mark_contour",
+        "Goldberg.r45_boundary_nonconstant",
+        "Goldberg.r45_neumann_quadratic",
+        "Goldberg.Configuration.complement",
+        "Goldberg.Configuration.complement_encloses",
+        "Goldberg.Configuration.complement_profile",
+        "Goldberg.Configuration.orient_larger_zero",
+        "Goldberg.r37_three_barycenter_norm",
+        "Goldberg.r43_quadratic_log_lower",
+        "Goldberg.r43_simple_mark_deriv",
+        "Goldberg.r40_muF_diff",
+        "Goldberg.normalizedZeroIndex_mem",
+        "Goldberg.configuration_modular_deck_global"
+      ],
+      "r45_theorem_source_verified": 6,
+      "r45_theorem_source_total": 11,
+      "work": [
+        {
+          "id": "R46A",
+          "groups": [
+            "D01",
+            "D02",
+            "D05",
+            "D07"
+          ],
+          "commit": "c11f22cbf248060f02ad046834738d3fc16a3a0e6a79fc134e11347f16142cd7",
+          "runs": [
+            49754869208,
+            49754869279
+          ],
+          "state": "queued",
+          "remaining": "Verify corrected elaboration; no presumption of success."
+        },
+        {
+          "id": "R46B",
+          "groups": [
+            "D02",
+            "D06"
+          ],
+          "commit": "fa84a6c15e5db5f01abe386563cebaf246862db6b3d10b806077f3c8119b1543",
+          "run": 49755101070,
+          "state": "queued",
+          "theorems": [
+            "r46_configuration_one_contour",
+            "r46_primitive_circle",
+            "r46_boundary_not_infinity"
+          ],
+          "remaining": "Check CI; connect uniform boundary estimates to spherical Montel and preserve fibre orders."
+        },
+        {
+          "id": "R46C",
+          "groups": [
+            "D05"
+          ],
+          "commit": "116b5f506409f16ac1fa858655b7690aba0ad03be6caf072bba141c6dcdb4bb8",
+          "run": 49755205879,
+          "state": "queued",
+          "theorems": [
+            "ShortG1.r46_scaled_mul",
+            "ShortG1.r46_coeff_sound",
+            "ShortG1.r46_weight_sound"
+          ],
+          "remaining": "Check CI; connect finite sum, base and upper fold, then actual analytic Taylor and interval bounds."
+        }
+      ],
+      "observed": [
+        {
+          "run": 49746174583,
+          "result": "Upstream audit success, global deck theorem standard axioms."
+        },
+        {
+          "run": 49749146070,
+          "result": "FourierHeight and normalizedZeroIndex_mem standard axioms; upstream audit failed in NormalizedPoisson."
+        },
+        {
+          "run": 49749895309,
+          "result": "Exact arithmetic passed; 13 newly observed main-toolchain statements printed only standard axioms; whole build failed in R43CriticalExistence, R45WindingIntegral, R45ArraySoundness and R40MuBarrierComplex."
+        }
+      ],
+      "decision": "No full G or D gate closed. New six statements pending. Earlier R45 verification is 6/11, not a percent-complete estimate. No release criteria weakened."
     }
   ],
-  "latest_iteration": "R45",
-  "latest_source_revision": "76be9af38a0f227a29fa977c1a81fa3e4d8ff5fac9876493622ee14ce9d9ab0d"
+  "latest_iteration": "R46",
+  "latest_source_revision": "116b5f506409f16ac1fa858655b7690aba0ad03be6caf072bba141c6dcdb4bb8"
 }

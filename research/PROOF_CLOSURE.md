@@ -145,3 +145,35 @@ Observed [R43A run 49747621583](https://github.com/Fonterwastaken/goldberg-const
 - D08: check quadratic estimate and realize compactly supported perturbations using the pinned MRMT solution, then derive stationary weights and normal form.
 
 Unconditional theorem, unified toolchain and external review still missing. No release criteria weakened.
+
+## R46 — progress update (2026-12-16)
+
+**Metrics unchanged:** core 0/8, shared dependencies 0/8, integrated proof 0/1, publication 0/2. Observed verification of six of eleven R45 theorem sources and ten earlier statements (16 newly observed standard-axiom statements total). Six new R46 theorem sources are pending CI; none are counted as verified. D03 unchanged.
+
+### Observed evidence
+
+- [49746174583](https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49746174583): upstream audit success, including global deck theorem. The main and upstream toolchains are still separate.
+- [49749146070](https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49749146070): FourierHeight and normalizedZeroIndex_mem printed standard axioms. NormalizedPoisson failed, so overall upstream run failed.
+- [49749895309](https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49749895309): orientation (4), compactness/Neumann (2), barycenter (1), critical quadratic/simple mark (2), contour lemmas (2), support bound (1), muF differentiability (1) printed standard axioms. Overall library build failed.
+
+### Source changes
+
+| Work | Gate IDs | Result | CI |
+|---|---|---|---|
+| R46A | D01,D02,D05,D07 | Repair reported elaboration errors in five files, including normalized Poisson and actual convolution array | [main](https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49754869208), [upstream](https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49754869279), queued |
+| R46B | D02,D06 | Companion contour formula at one, primitive contour integral and uniform exclusion of infinity via log(1-1/f) | [49755101070](https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49755101070), queued |
+| R46C | D05 | Scaled multiplication, actual coeff and derivative weight soundness | [49755205879](https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49755205879), queued |
+
+### Mathematical details and remaining assumptions
+
+If |f|>1 on the enclosing circle, 1-1/f belongs to the right half-plane there. The principal logarithm is single-valued and holomorphic on a neighborhood of the circle; its derivative is f'/(f-1)-f'/f. Integrating gives zero, whereas the two fibre contour formulas give 2πi(oneMass-zeroMass), a contradiction. This excludes uniform spherical convergence to infinity on that circle; finite constants were excluded by R45D. Formal contour lemmas still need to compile and actual Montel/limit and collision arguments remain. The new weighted bounds apply to concrete coefficient and weight entries under explicit input norm bounds; they do not prove that the analytic coefficient inputs satisfy these bounds or that the full fold output is sound.
+
+### R47 priorities
+
+1. Observe all R46 CI logs and repair failures before adding more source claims. Verify R45 next_entry/iter_sound, actual contour formula, nonmarked critical point and normalized Poisson.
+2. D05: base/upper fold soundness, actual interval replay in Lean, analytic remainder estimates. D04: paired theta series and analytic Fourier coefficient identifications.
+3. D02/D03: relate two winding integrals to deck word abelianization and actual hyperbolic trace/word length; global deck is now checked in upstream environment.
+4. D06/D08: actual normal-family convergence, multiplicity preservation, collisions and realized disk surgery; scalar estimates alone are insufficient.
+5. D01: construct actual conformal witness and harmonic boundary comparison. D07: integrate R43 with actual G1 Fourier bound.
+
+No unconditional proof, independent review or release. All core gates remain open.

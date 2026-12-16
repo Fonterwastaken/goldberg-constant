@@ -281,8 +281,8 @@ theorem counted_class_unbounded :
   · intro z hzmem
     simp only [Finset.mem_insert, Finset.mem_singleton] at hzmem
     rcases hzmem with rfl | rfl
-    · exact ⟨by decide, p_order_one_a _ _ haC hbC habC⟩
-    · exact ⟨by decide, p_order_one_b _ _ haC hbC habC⟩
+    · exact ⟨Nat.zero_lt_one, p_order_one_a _ _ haC hbC habC⟩
+    · exact ⟨Nat.zero_lt_one, p_order_one_b _ _ haC hbC habC⟩
   · simp [habC]
 
 theorem counted_class_no_finite_upper_bound :

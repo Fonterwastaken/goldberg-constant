@@ -1,3 +1,16 @@
+# Historical problem 1b — verified on this branch
+
+**Unboundedness of the derivative in the 2015 formulation is kernel-checked.** This is a separate result, not a proof of A₂.
+
+- [Formal proof (Lean 4.19.0 / Mathlib)](Goldberg/Problem1b.lean)
+- [Proof and source caveat](research/PROBLEM_1B.md)
+- [Analytic extensions, not formalized](research/PROBLEM_1B_EXTENSIONS.md)
+- [Successful exact-revision CI and eight-theorem dependency audit](https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49735626495)
+
+The source retrieved on 2026-12-16 is inconsistent between rendered 2015 page and parsed 2026 text. Scientific priority and current open status are not confirmed. No claim is made that the independent A₂ conjecture is solved.
+
+---
+
 # Goldberg constant A₂ — research candidate
 
 The R17 manuscript is a **candidate** proof of A₂ = μ. It has not been independently reviewed or fully formalized in Lean. Do not claim a solved problem or scientific priority based on conditional CI.

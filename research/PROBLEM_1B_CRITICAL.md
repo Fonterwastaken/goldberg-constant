@@ -25,7 +25,7 @@ By local uniform convergence of holomorphic functions, h_n'→h'=−2/(1+z)^2 lo
 
     C_n(w)=1+w h_n'(w/L_n)=0
 
-converges locally uniformly to 1−2w. Choose a fixed W>max(1/m_R,1). On |w|=W, the limit has strictly positive modulus; Rouché yields exactly one zero in |w|<W, counted with multiplicity. For large n the inverse image of that disk lies inside |z|≤R, and every critical point in |z|≤R lies in that disk. The unique zero is simple and tends to 1/2 by uniform convergence and compactness (or Rouché on arbitrarily small circles around 1/2). This proves the claimed classification on each compact subdisk, and the same c_n works for all fixed R by uniqueness on nested disks.
+converges locally uniformly to 1−2w. Choose a fixed W>max(1/m_R,1). On |w|=W, the limit has strictly positive modulus; Rouché yields exactly one zero in |w|<W, counted with multiplicity. Equivalently, to avoid Rouché, use the contraction K_n(w)=w+C_n(w)/2: on the closed W-disk it converges uniformly to the constant 1/2 and its derivative converges uniformly to zero (by Cauchy on a larger disk). Thus it maps that disk strictly into itself and has Lipschitz constant below 1/2 for large n. Banach gives a unique fixed point, precisely a zero of C_n, which is simple because C_n'→−2 uniformly. For large n the inverse image of that disk lies inside |z|≤R, and every critical point in |z|≤R lies in that disk. The unique zero tends to 1/2 by uniform convergence and compactness. This proves the claimed classification on each compact subdisk, and the same c_n works for all fixed R by uniqueness on nested disks.
 
 For bounded w, integrate h_n' along the straight segment from 0 to w/L_n:
 
@@ -82,6 +82,29 @@ Equality forces y=1−x, then x∈{r,1−r}. Equality in the complex triangle in
 
 The quadratic result is an exact finite-radius extremal classification only within degree two. It is not a classification of all holomorphic maximizers. Indeed the full-class exponential asymptotic, if the sharp manuscript is accepted, greatly exceeds this quadratic value near 1.
 
-## 4. Dependency and publication caution
+## 4. Exact double-1-point subclass for every radius
+
+Let h=h_{2,1} be the locally extremal covering function of Bergweiler and Eremenko, *Goldberg's constants* (2013), §6, Theorem 6.1 (p. 21 of the author's manuscript), with unique double zero at −μ and unique simple 1-point at μ. The published value is μ≈0.0252896. This theorem concerns the two marked points with multiplicities (2,1), and is independent of the conjecture A₂.
+
+Let M_double(r) denote the derivative supremum when the two 1-points coincide. If f is in this subclass with 1-point a, apply the published subordination theorem to 1−f. There is a holomorphic ω:D→D such that
+
+    f=1−h∘ω,   ω(0)=μ,  ω(a)=−μ.
+
+The locations follow from uniqueness of the two relevant fibres. Set A(z)=(z−μ)/(1−μz), a disk automorphism. Then A∘ω fixes 0, and Schwarz gives
+
+    2μ/(1+μ²)=|A(−μ)|≤|a|≤r.
+
+Consequently the class is empty for r<d:=2μ/(1+μ²)≈0.05055. If r≥d, Schwarz at 0 gives
+
+    |ω'(0)|/(1−μ²) ≤1,
+    |f'(0)| ≤ (1−μ²)|h'(μ)|.
+
+Equality is attained by ω(z)=(μ+ξ z)/(1+μ ξ z), |ξ|=1: this automorphism takes 0 to μ and a=−d/ξ to −μ, preserving the exact multiplicities and all fibre conditions. Conversely equality in Schwarz forces A∘ω(z)=ξ z, so these are precisely all maximizers. In particular for every r≥d,
+
+    M_double(r)=(1−μ²)|h'(μ)|,
+
+and the value is attained uniquely up to rotations of the argument. This is an exact finite-radius classification of the double-point branch, including the feasibility threshold. It is not a new proof of the published two-point subordination theorem, nor a proof that this branch dominates for any r in the unrestricted problem. Its bounded derivative is eventually strictly smaller than the quadratic lower bound for M(r), hence asymptotic maximizers must have two distinct simple 1-points.
+
+## 5. Dependency and publication caution
 
 Theorem C and its corollaries depend on the analytic proof of Theorem B. The local argument is rigorous using standard analytic tools; no numerics and no A₂ premise occur. The exact quadratic classification is independent of Theorems A/B. The real subclass and double-root exclusion follow from the lower construction and degeneration, respectively. Independent review and complete formalization of the main modular and normal-family inputs are still required before describing the broader results as kernel-certified.

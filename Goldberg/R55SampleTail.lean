@@ -32,7 +32,7 @@ theorem r55_S2_truncation (q : ℂ) (hq : ‖q‖ ≤ 3/10) :
         fun n : ℕ => q^((3+1+n)*(3+2+n)) := by
       funext n
       simp only [f]
-      congr 1 <;> omega
+      congr 1 <;> ring
     rw [hfun]
     ring
   rw [hid]
@@ -62,7 +62,7 @@ theorem r55_S3_truncation (q : ℂ) (hq : ‖q‖ ≤ 3/10) :
         fun n : ℕ => (2:ℂ)*q^((3+1+n)^2) := by
       funext n
       simp only [f]
-      congr 2 <;> omega
+      congr 2 <;> ring
     rw [hfun]
     ring
   rw [hid]

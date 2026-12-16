@@ -20,7 +20,7 @@ theorem r53_two_barycenter (u v : ℂ) (l m : ℝ)
   refine ⟨hL,hM,?_⟩
   rw [hL,hM] at h
   push_cast at h
-  linear_combination -2*h
+  linear_combination 2*h
 
 /-- The two-support obstruction with arbitrary nonnegative normalized
 weights, rather than an assumed antipodal equal-weight pair. -/
@@ -62,7 +62,7 @@ theorem r53_three_positive (x y z t s : ℂ) (l m n : ℝ)
     (h4 : 1-s*t*x≠0) (h5 : 1-s*t*y≠0) (h6 : 1-s*t*z≠0)
     (hQ : (l:ℂ)*x^2/(1-t*x)+(m:ℂ)*y^2/(1-t*y)+(n:ℂ)*z^2/(1-t*z)=
       s^2*((l:ℂ)*x^2/(1-s*t*x)+(m:ℂ)*y^2/(1-s*t*y)+(n:ℂ)*z^2/(1-s*t*z))) :
-    0<l ∧ 0<m ∧ 0<n := by
+    0 < l ∧ 0 < m ∧ 0 < n := by
   refine ⟨?_,?_,?_⟩
   · by_contra! h
     have he : l=0 := le_antisymm h hl

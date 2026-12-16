@@ -43,6 +43,7 @@ jobs:
           cp research/upstream/AnnulusLift.lean /tmp/nwd/AnnulusLift.lean
           cp research/upstream/StripWidth.lean /tmp/nwd/StripWidth.lean
           cp research/upstream/FourierHeight.lean /tmp/nwd/FourierHeight.lean
+          cp research/upstream/RealFourierHeight.lean /tmp/nwd/RealFourierHeight.lean
           cp research/upstream/ThetaPairing.lean /tmp/nwd/ThetaPairing.lean
           cp research/upstream/ModularOrbit.lean /tmp/nwd/ModularOrbit.lean
           cp research/upstream/ActualThetaEnvelope.lean /tmp/nwd/ActualThetaEnvelope.lean
@@ -81,7 +82,8 @@ jobs:
           lake env lean FoundationsAudit.lean | tee /tmp/foundations-audit.txt
           lake env lean -o AnnulusLift.olean AnnulusLift.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o StripWidth.olean StripWidth.lean | tee -a /tmp/foundations-audit.txt
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean FourierHeight.lean | tee -a /tmp/foundations-audit.txt
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o FourierHeight.olean FourierHeight.lean | tee -a /tmp/foundations-audit.txt
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean RealFourierHeight.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ThetaPairing.olean ThetaPairing.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ModularOrbit.olean ModularOrbit.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R35ThetaTail.olean Goldberg/R35ThetaTail.lean | tee -a /tmp/foundations-audit.txt
@@ -101,8 +103,8 @@ jobs:
           import re
           s=open('/tmp/foundations-audit.txt').read()
           rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
-          assert len(rows)==70,rows
+          assert len(rows)==75,rows
           for row in rows:
               assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
-          print('PASS: eight upstream statements and sixty-two Goldberg analytic bridge statements checked')
+          print('PASS: eight upstream statements and sixty-seven Goldberg analytic bridge statements checked')
           PY

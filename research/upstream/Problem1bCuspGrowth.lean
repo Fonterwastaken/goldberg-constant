@@ -114,8 +114,121 @@ theorem goldberg_radial_log_limit :
   · linarith
   · linarith [mul_nonneg hy.le h8]
 
+/-- Quantitative first-order logarithmic estimate in the cusp coordinate.
+    A bounded reciprocal error is enough for the lower-family root count,
+    even for tangential approaches to the modular cusp. -/
+theorem goldberg_log_reciprocal_error (u : ℂ) (hu : u ≠ 0)
+    (hs : ‖u‖ ≤ 1/4) :
+    Complex.log (1+u) ≠ 0 ∧
+    ‖(Complex.log (1+u))⁻¹-u⁻¹‖ ≤ 2 := by
+  let l := Complex.log (1+u)
+  have ht : 0 < ‖u‖ := norm_pos_iff.mpr hu
+  have ht1 : ‖u‖ < 1 := by linarith
+  have he := Complex.norm_log_one_add_sub_self_le ht1
+  change ‖l-u‖ ≤ _ at he
+  have hden : 0 < 1-‖u‖ := sub_pos.mpr ht1
+  have hrec : (1-‖u‖)⁻¹ ≤ 2 := by
+    rw [← one_div]
+    exact (div_le_iff₀ hden).mpr (by linarith)
+  have herror : ‖l-u‖ ≤ ‖u‖^2 := by
+    apply he.trans
+    have hh := mul_le_mul_of_nonneg_left hrec (sq_nonneg ‖u‖)
+    linarith
+  have hlower : ‖u‖/2 ≤ ‖l‖ := by
+    have hh := norm_sub_norm_le u l
+    rw [norm_sub_rev] at hh
+    nlinarith [mul_nonneg ht.le (show 0 ≤ 1/2-‖u‖ by linarith)]
+  have hl : l ≠ 0 := norm_pos_iff.mp (by linarith : 0 < ‖l‖)
+  refine ⟨hl,?_⟩
+  change ‖l⁻¹-u⁻¹‖ ≤ 2
+  have hfrac : l⁻¹-u⁻¹ = (u-l)/(l*u) := by
+    field_simp [hu,hl] <;> ring
+  rw [hfrac,norm_div,norm_mul,norm_sub_rev]
+  apply (div_le_iff₀ (mul_pos (norm_pos_iff.mpr hl) ht)).mpr
+  nlinarith [mul_le_mul_of_nonneg_right hlower ht.le]
+
+/-- The Cayley map takes the right half-plane into the unit disk. -/
+theorem goldberg_cayley_norm_lt (T : ℂ) (hT : 0 < T.re) :
+    ‖(T-1)/(T+1)‖ < 1 := by
+  have hn : T+1 ≠ 0 := by
+    intro h
+    have hh := congrArg Complex.re h
+    simp at hh
+    linarith
+  rw [norm_div,div_lt_one (norm_pos_iff.mpr hn)]
+  have hs : ‖T-1‖^2 < ‖T+1‖^2 := by
+    rw [← Complex.normSq_eq_norm_sq,← Complex.normSq_eq_norm_sq]
+    simp [Complex.normSq_apply,Complex.sub_re,Complex.add_re,Complex.sub_im,Complex.add_im]
+    nlinarith
+  nlinarith [norm_nonneg (T-1),norm_nonneg (T+1)]
+
+/-- A uniform bounded error in the transformed imaginary coordinate,
+    obtained from the logarithm estimate rather than a Taylor remainder
+    of order three. This is precisely the tangential control needed by the
+    logarithmically perturbed lower construction. -/
+theorem goldberg_cayley_cusp_height (T : ℂ) (hT : 0 < T.re)
+    (hsize : 8 ≤ ‖T+1‖) :
+    let τ := Function.Periodic.invQParam 2 ((T-1)/(T+1))
+    0 < τ.im ∧
+      |(-1/τ).im - Real.pi/2*T.re| ≤ 3*Real.pi := by
+  let u := (-2:ℂ)/(T+1)
+  have hd : T+1 ≠ 0 := norm_pos_iff.mp (by linarith : 0 < ‖T+1‖)
+  have hu : u ≠ 0 := div_ne_zero (by norm_num) hd
+  have hs : ‖u‖ ≤ 1/4 := by
+    dsimp [u]
+    rw [norm_div]
+    norm_num
+    exact (div_le_iff₀ (norm_pos_iff.mpr hd)).mpr (by linarith)
+  have hq : (T-1)/(T+1) = 1+u := by dsimp [u]; field_simp [hd] <;> ring
+  have hqne : (T-1)/(T+1) ≠ 0 := by
+    intro h
+    have he := (div_eq_zero_iff).mp h
+    rcases he with he | he
+    · have hT1 : T=1 := sub_eq_zero.mp he
+      rw [hT1] at hsize
+      norm_num at hsize
+    · exact hd he
+  let τ := Function.Periodic.invQParam 2 ((T-1)/(T+1))
+  have hτ : 0 < τ.im :=
+    goldberg_invQParam_im_pos hqne (goldberg_cayley_norm_lt T hT)
+  have ⟨hl,he⟩ := goldberg_log_reciprocal_error u hu hs
+  have hπ : (Real.pi:ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+  have hτEq : τ = Complex.log (1+u)/((Real.pi:ℂ)*Complex.I) := by
+    dsimp [τ,Function.Periodic.invQParam]
+    rw [hq]
+    field_simp [hπ,Complex.I_ne_zero] <;> ring
+  have htransform : -1/τ = -(Real.pi:ℂ)*Complex.I*(Complex.log (1+u))⁻¹ := by
+    rw [hτEq]
+    field_simp [hπ,Complex.I_ne_zero,hl] <;> ring
+  have huEq : -(Real.pi:ℂ)*Complex.I*u⁻¹ =
+      (Real.pi:ℂ)*Complex.I*(T+1)/2 := by
+    dsimp [u]
+    field_simp [hd] <;> ring
+  have hdiff : -1/τ-(Real.pi:ℂ)*Complex.I*(T+1)/2 =
+      -(Real.pi:ℂ)*Complex.I*((Complex.log (1+u))⁻¹-u⁻¹) := by
+    rw [htransform,← huEq]
+    ring
+  have hnorm : ‖-1/τ-(Real.pi:ℂ)*Complex.I*(T+1)/2‖ ≤ 2*Real.pi := by
+    rw [hdiff,norm_mul,norm_mul,norm_neg,Complex.norm_real,Real.norm_eq_abs,
+      abs_of_pos Real.pi_pos,Complex.norm_I,mul_one]
+    linarith [mul_le_mul_of_nonneg_left he Real.pi_pos.le]
+  have him := Complex.abs_im_le_norm (-1/τ-(Real.pi:ℂ)*Complex.I*(T+1)/2)
+  have himEq : ((Real.pi:ℂ)*Complex.I*(T+1)/2).im = Real.pi/2*(T.re+1) := by
+    simp [Complex.mul_im,Complex.mul_re,Complex.div_im,Complex.add_re] <;> ring
+  rw [Complex.sub_im,himEq] at him
+  change 0 < τ.im ∧ |(-1/τ).im-Real.pi/2*T.re| ≤ 3*Real.pi
+  refine ⟨hτ,?_⟩
+  have hbound := abs_le.mp (him.trans hnorm)
+  apply abs_le.mpr
+  constructor <;> linarith [Real.pi_pos]
+
+
 end NoWanderingDomains
 
 #print axioms NoWanderingDomains.goldberg_cusp_log_bounds
 #print axioms NoWanderingDomains.goldberg_radial_log_bounds
 #print axioms NoWanderingDomains.goldberg_radial_log_limit
+
+#print axioms NoWanderingDomains.goldberg_log_reciprocal_error
+#print axioms NoWanderingDomains.goldberg_cayley_norm_lt
+#print axioms NoWanderingDomains.goldberg_cayley_cusp_height

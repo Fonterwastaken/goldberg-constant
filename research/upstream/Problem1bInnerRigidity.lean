@@ -174,7 +174,8 @@ theorem extreme_inner_profile (S : ExtremeSequence) (K : Set ℂ)
   have hdiff : ‖g (a*w)-a‖≤t*‖a‖*(M+1) := by
     have hh := norm_sub_le w (1:ℂ)
     rw [norm_one] at hh
-    have hh' := mul_le_mul_of_nonneg_left (hh.trans (by linarith only [hMb w hw]))
+    have hww : ‖w-1‖≤M+1 := hh.trans (add_le_add (hMb w hw) le_rfl)
+    have hh' := mul_le_mul_of_nonneg_left hww
       (mul_nonneg ht.le (norm_nonneg a))
     exact (by simpa only [mul_assoc] using h : ‖g (a*w)-a‖≤t*‖a‖*‖w-1‖).trans hh'
   have hab : 0<‖a‖ := norm_pos_iff.mpr ha0

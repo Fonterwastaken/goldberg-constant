@@ -173,6 +173,72 @@ theorem r81_normalized_commutes (e : ℂ ≃ₜ ℂ) (μ : ℂ → ℂ)
   have hh' := congrArg r81_J heq
   simpa only [r81_J_involution] using hh'
 
+
+theorem r81_J_fixed_circle (z : ℂ) (hz : z≠0) :
+    r81_J z=z ↔ ‖z‖=1 := by
+  constructor
+  · intro h
+    have hh := congrArg (fun w : ℂ => ‖w‖) h
+    rw [r81_J_norm] at hh
+    have hn : 0<‖z‖ := norm_pos_iff.mpr hz
+    have hsq : ‖z‖^2=1 := by
+      calc
+        ‖z‖^2=‖z‖*‖z‖ := by ring
+        _=‖z‖⁻¹*‖z‖ := by rw [hh]
+        _=1 := inv_mul_cancel₀ hn.ne'
+    have hprod : (‖z‖-1)*(‖z‖+1)=0 := by nlinarith only [hsq]
+    rcases mul_eq_zero.mp hprod with h|h <;> linarith only [h,hn]
+  · intro hn
+    have hc : conj z≠0 := by simpa using hz
+    have he : z*conj z=1 := by
+      rw [Complex.mul_conj,Complex.normSq_eq_norm_sq,hn]
+      norm_num
+    unfold r81_J
+    rw [map_inv₀]
+    have hh : (1:ℂ)/conj z=z := by
+      apply (div_eq_iff hc).2
+      exact he.symm
+    simpa only [one_div] using hh
+
+/-- Circle commutation and a fixed origin force the entire disk
+to be preserved, not just its boundary. -/
+theorem r81_disk_of_commutes (e : ℂ ≃ₜ ℂ) (h0 : e 0=0)
+    (hc : ∀ z,e (r81_J z)=r81_J (e z)) :
+    ∀ z,‖e z‖<1 ↔ ‖z‖<1 := by
+  have forward (E : ℂ ≃ₜ ℂ) (hE0 : E 0=0)
+      (hEc : ∀ z,E (r81_J z)=r81_J (E z)) (z : ℂ)
+      (hz : ‖z‖<1) : ‖E z‖<1 := by
+    by_contra! hbad
+    let F : ℝ → ℝ := fun s => ‖E ((s:ℂ)*z)‖
+    have hF : Continuous F :=
+      (E.continuous.comp (Complex.continuous_ofReal.mul continuous_const)).norm
+    have hF0 : F 0=0 := by simp [F,hE0]
+    have hF1 : F 1=‖E z‖ := by simp [F]
+    have hmem : (1:ℝ)∈Icc (F 0) (F 1) := by rw [hF0,hF1]; exact ⟨by norm_num,hbad⟩
+    obtain ⟨s,hs,hs1⟩ := intermediate_value_Icc (by norm_num : (0:ℝ)≤1) hF.continuousOn hmem
+    let w : ℂ := (s:ℂ)*z
+    have hw : ‖w‖<1 := by
+      dsimp [w]
+      rw [norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg hs.1]
+      exact (mul_le_of_le_one_left (norm_nonneg z) hs.2).trans_lt hz
+    have hEw : ‖E w‖=1 := hs1
+    have hEw0 : E w≠0 := by
+      intro h; rw [h,norm_zero] at hEw; norm_num at hEw
+    have hw0 : w≠0 := by
+      intro h; exact hEw0 (by rw [h,hE0])
+    have hj := (r81_J_fixed_circle (E w) hEw0).2 hEw
+    have hj' : r81_J w=w := E.injective ((hEc w).trans hj)
+    exact (ne_of_lt hw) ((r81_J_fixed_circle w hw0).1 hj')
+  have hi0 : e.symm 0=0 := by rw [← h0,e.symm_apply_apply]
+  have hic (z : ℂ) : e.symm (r81_J z)=r81_J (e.symm z) := by
+    apply e.injective
+    rw [e.apply_symm_apply,hc,e.apply_symm_apply]
+  intro z
+  constructor
+  · intro hz
+    simpa using forward e.symm hi0 hic (e z) hz
+  · exact forward e h0 hc z
+
 end
 end NoWanderingDomains
 
@@ -184,3 +250,6 @@ end NoWanderingDomains
 #print axioms NoWanderingDomains.r81_reflected_equation
 #print axioms NoWanderingDomains.r81_reflected_continuous_zero
 #print axioms NoWanderingDomains.r81_normalized_commutes
+
+#print axioms NoWanderingDomains.r81_J_fixed_circle
+#print axioms NoWanderingDomains.r81_disk_of_commutes

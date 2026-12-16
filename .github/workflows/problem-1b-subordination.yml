@@ -1,0 +1,71 @@
+name: Goldberg 1b actual cyclic subordination
+on:
+  push:
+    branches: [problem-1b]
+    paths:
+      - 'research/upstream/Problem1bSubordination.lean'
+      - 'research/upstream/Problem1bModular.lean'
+      - 'research/upstream/Problem1bNomeDescent.lean'
+      - 'research/upstream/Problem1bPeriodicLift.lean'
+      - 'research/upstream/AnnulusLift.lean'
+      - '.github/workflows/problem-1b-subordination.yml'
+  workflow_dispatch:
+concurrency:
+  group: goldberg-1b-periodic-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  periodic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout exact revision
+        run: |
+          set -euo pipefail
+          case "${#GITHUB_SHA}" in
+            64) object_format=sha256 ;;
+            40) object_format=sha1 ;;
+            *) exit 1 ;;
+          esac
+          git init --object-format="$object_format" .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Fetch pinned upstream library
+        run: |
+          git init --object-format=sha1 /tmp/nwd
+          git -C /tmp/nwd remote add origin https://github.com/will1491/no-wandering-domains.git
+          git -C /tmp/nwd fetch --no-tags --depth=1 origin 0a6497b0cc9ed39a6a705bf013449635894b56d0
+          git -C /tmp/nwd checkout --detach FETCH_HEAD
+          test "$(git -C /tmp/nwd rev-parse HEAD)" = 0a6497b0cc9ed39a6a705bf013449635894b56d0
+          for f in Problem1bModular Problem1bNomeDescent Problem1bPeriodicLift AnnulusLift Problem1bSubordination; do cp "research/upstream/$f.lean" /tmp/nwd/; done
+      - name: Install upstream toolchain separately
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/upstream-elan.sh
+          sh /tmp/upstream-elan.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile pinned upstream dependencies
+        working-directory: /tmp/nwd
+        run: |
+          lean --version
+          lake update
+          lake exe cache get
+      - name: Verify actual subordination on the centered disk
+        working-directory: /tmp/nwd
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build NoWanderingDomains.NormalFamilies.StrongMontel.SphereMontel NoWanderingDomains.NormalFamilies.StrongMontel.ModularLift NoWanderingDomains.Hyperbolic.ModularLambda.TriplyPunctured
+          export LEAN_PATH="/tmp/nwd:${LEAN_PATH:-}"
+          for f in Problem1bModular Problem1bNomeDescent Problem1bPeriodicLift AnnulusLift; do lake env lean -o "$f.olean" "$f.lean"; done
+          lake env lean Problem1bSubordination.lean | tee /tmp/subordination.log
+          python3 - <<'PY'
+          import re
+          for path,count in [('/tmp/subordination.log',2)]:
+              rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",open(path).read())
+              assert len(rows)==count,rows
+              for row in rows:
+                  assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
+          PY

@@ -21,8 +21,10 @@ theorem r55_phase_conj (n : ℤ) (x : ℝ) :
   unfold r55_phase
   rw [← Complex.exp_conj]
   congr 1
+  have htwo : conj (2:ℂ)=2 := by
+    apply Complex.ext <;> norm_num
   push_cast
-  simp <;> ring
+  simp [htwo] <;> ring
 
 /-- No Fourier series convergence premise: take the Fourier
 coefficient of the real part directly in the defining integral. -/
@@ -44,6 +46,8 @@ theorem r55_real_coeff (f : ℝ → ℂ) (hf : Continuous f) (n : ℤ) :
   intro x hx
   have he : (2:ℂ)*((f x).re:ℂ)=f x+conj (f x) := by
     apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im] <;> ring
+  change (2:ℂ)*(((f x).re:ℂ)*r55_phase n x) =
+    f x*r55_phase n x+conj (f x*r55_phase (-n) x)
   rw [← mul_assoc,he,map_mul,r55_phase_conj,add_mul]
 
 /-- Uniform errors give actual coefficient errors by the elementary
@@ -73,13 +77,16 @@ theorem r55_real_height {h : ℝ} (hh : 0<h) (g : ℂ → ℂ)
   refine ⟨A,?_⟩
   intro n y hlo hhi
   let f : ℝ → ℂ := fun x => g ((x:ℂ)+(y:ℂ)*Complex.I)
+  have hline : Continuous (fun x : ℝ => (x:ℂ)+(y:ℂ)*Complex.I) := by fun_prop
   have hc : Continuous f := by
-    apply ContinuousOn.continuousOn_univ.mp
-    apply hd.continuousOn.comp (by fun_prop)
-    intro x hx
-    change -h<((x:ℂ)+(y:ℂ)*Complex.I).im ∧
-      ((x:ℂ)+(y:ℂ)*Complex.I).im<h
-    simpa [Complex.add_im,Complex.mul_im] using And.intro hlo hhi
+    refine continuous_iff_continuousAt.mpr ?_
+    intro x
+    have hz : ((x:ℂ)+(y:ℂ)*Complex.I)∈goldberg_horizStrip h := by
+      change -h<((x:ℂ)+(y:ℂ)*Complex.I).im ∧
+        ((x:ℂ)+(y:ℂ)*Complex.I).im<h
+      simpa [Complex.add_im,Complex.mul_im] using And.intro hlo hhi
+    exact (hd.continuousOn.continuousAt
+      ((goldberg_horizStrip_open h).mem_nhds hz)).comp hline.continuousAt
   have h1 : r55_coeff f n =
       Complex.exp (-(2*(Real.pi:ℂ))*(n:ℂ)*(y:ℂ))*A n := hA n y hlo hhi
   have h2 : r55_coeff f (-n) =

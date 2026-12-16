@@ -193,9 +193,78 @@ theorem extreme_boundary_concrete (S : ExtremeSequence) (H : ℕ → ℂ → ℂ
   rw [hEq]
   exact hn w hw
 
+
+theorem extreme_boundary_domain (S : ExtremeSequence) (K : Set ℂ)
+    (hK : IsCompact K) (hKU : K⊆halfU) :
+    ∀ᶠ n in atTop, ∀ w∈K, boundaryPhysical S n w∈disk := by
+  obtain ⟨r,hr,hr1,hK'⟩ := boundary_coordinate_compact S K hK hKU
+  filter_upwards [hK',boundary_physical_inverse S,
+    extreme_ordered_escape S (1/2) (by norm_num) (by norm_num)] with n hn hInv hesc
+  intro w hw
+  have hq : boundaryCoordinate S n w∈diskU := (closedBall_subset_ball hr1) (hn w hw)
+  have he := hInv w (hKU hw) hq
+  have hmap := (diameterA_geometry (1/2) ‖S.b n‖ (by norm_num) hesc.2 (S.b_mem n)).2.2.1
+  rw [← he,disk_eq_ball]
+  exact (hmap _ hq).1
+
+theorem extreme_outer_one_derivative (S : ExtremeSequence) (H : ℕ → ℂ → ℂ)
+    (hH : LogFactor S H) :
+    Tendsto (fun n => (S.delta n:ℂ)*deriv (S.f n) (S.b n)) atTop (𝓝 (-8)) := by
+  let U := ball (1:ℂ) (1/2)
+  have hU : IsOpen U := isOpen_ball
+  have hK : IsCompact (closedBall (1:ℂ) (1/2)) := isCompact_closedBall _ _
+  have hKU : closedBall (1:ℂ) (1/2)⊆halfU := by
+    intro w hw
+    have hh := Complex.abs_re_le_norm (w-1)
+    have hnorm : ‖w-1‖≤1/2 := by simpa [mem_closedBall,dist_eq_norm] using hw
+    have h := (le_abs_self (-(w-1).re)).trans (by simpa only [abs_neg] using hh)
+    change 0<w.re
+    simp only [Complex.sub_re,Complex.one_re] at h
+    linarith
+  have hsub : U⊆halfU := fun w hw => hKU (ball_subset_closedBall hw)
+  let F (n : ℕ) (w : ℂ) := S.f n (boundaryPhysical S n w)
+  have hconv := (extreme_boundary_concrete S H hH).mono hsub
+  have hhol : ∀ᶠ n in atTop, DifferentiableOn ℂ (F n) U := by
+    filter_upwards [extreme_boundary_domain S _ hK hKU] with n hn
+    intro w hw
+    have hwU := hn w (ball_subset_closedBall hw)
+    have hd := ((S.admissible n).1.1.differentiableAt (disk_open.mem_nhds hwU))
+    exact (hd.comp w (by unfold boundaryPhysical; fun_prop)).differentiableWithinAt
+  have h1U : (1:ℂ)∈U := mem_ball_self (by norm_num)
+  have hder := (hconv.deriv hhol hU).tendsto_at h1U
+  have hB : HasDerivAt boundaryLimit 8 1 := by
+    have hq := Goldberg1bLower.cayley_derivative (T:=(1:ℂ)) (by norm_num)
+    have hq0 : Goldberg1bLower.cayley 1=0 := by norm_num [Goldberg1bLower.cayley]
+    have hb : HasDerivAt goldbergCyclicB (-16) (Goldberg1bLower.cayley 1) := by
+      rw [hq0]
+      exact goldberg_cyclicB_deriv_zero
+    convert hb.comp 1 hq using 1 <;> norm_num [boundaryLimit,Goldberg1bLower.cayley,Function.comp_def]
+  rw [hB.deriv] at hder
+  have hneg := hder.neg
+  apply hneg.congr'
+  filter_upwards [extreme_boundary_domain S _ hK hKU] with n hn
+  have hp : boundaryPhysical S n 1=S.b n := by
+    unfold boundaryPhysical ExtremeSequence.delta
+    rw [S.rotated n]
+    push_cast
+    ring
+  have hdom := hn 1 (mem_closedBall_self (by norm_num))
+  have h := ((S.admissible n).1.1.differentiableAt
+    (disk_open.mem_nhds hdom)).hasDerivAt
+  have hw : HasDerivAt (boundaryPhysical S n) (-(S.delta n:ℂ)) 1 := by
+    unfold boundaryPhysical
+    exact ((hasDerivAt_id (1:ℂ)).const_mul (S.delta n:ℂ)).const_sub 1
+  have hF := h.comp 1 hw
+  change -deriv (F n) 1=(S.delta n:ℂ)*deriv (S.f n) (S.b n)
+  rw [show deriv (F n) 1=_ from hF.deriv,hp]
+  ring
+
 end Goldberg1bPortable
 
 #print axioms Goldberg1bPortable.boundary_coordinate_limit
 #print axioms Goldberg1bPortable.boundary_coordinate_compact
 #print axioms Goldberg1bPortable.boundary_physical_inverse
 #print axioms Goldberg1bPortable.extreme_boundary_concrete
+
+#print axioms Goldberg1bPortable.extreme_boundary_domain
+#print axioms Goldberg1bPortable.extreme_outer_one_derivative

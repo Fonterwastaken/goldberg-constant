@@ -193,14 +193,13 @@ theorem r49_mobius_height (x y c d : ℝ) (hy : 0<y)
     y/((c*x+d)^2+(c*y)^2)≤ max y (1/y) := by
   rcases hrow with ⟨hc,hd⟩|hc
   · simp [hc,hd]
-    exact le_max_left _ _
   · have hyy : 0<y^2 := by positivity
     have hh := mul_le_mul_of_nonneg_right hc (sq_nonneg y)
     have hden : y^2≤(c*x+d)^2+(c*y)^2 := by
       nlinarith only [hh,sq_nonneg (c*x+d)]
     calc
       _ ≤ y/y^2 := div_le_div_of_nonneg_left hy.le hyy hden
-      _ = 1/y := by field_simp [ne_of_gt hy]
+      _ = 1/y := by field_simp [ne_of_gt hy] <;> ring
       _ ≤ _ := le_max_right _ _
 
 /-- End of the pointwise envelope derivation, for any of the six

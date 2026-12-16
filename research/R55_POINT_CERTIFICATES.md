@@ -14,3 +14,5 @@ R55PointBounds.lean contains 22 concrete point-box declarations plus q cutoff us
 
 ## R55C/R55D/R56
 The local coarse numerical DFT uses the same cosine symmetry and analytic alias premise as R50, not a proof of Fourier representation. R55C still needs actual periodic log, real symmetry and summable Laurent expansion plus the alias relation to the point table. R55D requires the source-strip deficit and Wiener majorization; R56 also needs monodromy classification. No unconditional profile elimination or global conjecture claim. Gates unchanged 0/8, 0/8, 0/1, 0/2.
+
+R54D: newer main CI 49765289476 confirms all 6 R47 accumulation and all 3 R46 infinity statements with standard dependencies; original R45 winding version builds again. New R48 diagnostic is the numeral normalization 1000000000 vs 10^9, and R49 diagnostic is a solved first branch followed by redundant tactic and y*y=y^2. Patch precisely those diagnostics. R52/R53 repairs in prior commit pending. No new complete gate. R55 numeric workflow first run 49766603277 started for 47c2df49. No kernel result for point bounds yet.

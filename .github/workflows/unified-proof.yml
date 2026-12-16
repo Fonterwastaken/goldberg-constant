@@ -1,0 +1,121 @@
+name: Goldberg unified proof integration (strict)
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/unified-proof.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unified:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Fetch exact Goldberg revision and one upstream toolchain
+        run: |
+          set -euo pipefail
+          case "${#GITHUB_SHA}" in
+            64) fmt=sha256 ;;
+            40) fmt=sha1 ;;
+            *) exit 1 ;;
+          esac
+          git init --object-format="$fmt" .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git init --object-format=sha1 /tmp/goldberg-unified
+          git -C /tmp/goldberg-unified remote add origin https://github.com/will1491/no-wandering-domains.git
+          git -C /tmp/goldberg-unified fetch --no-tags --depth=1 origin 0a6497b0cc9ed39a6a705bf013449635894b56d0
+          git -C /tmp/goldberg-unified checkout --detach FETCH_HEAD
+          test "$(git -C /tmp/goldberg-unified rev-parse HEAD)" = 0a6497b0cc9ed39a6a705bf013449635894b56d0
+          cat >> /tmp/goldberg-unified/lakefile.toml <<'TOML'
+
+          [[require]]
+          name = "leancert"
+          git = "https://github.com/alerad/leancert.git"
+          rev = "7486c107f7c2ce814d0914a5f82f7f157ff8bb57"
+          TOML
+          # Original sources, not rewritten imports or replacement interfaces.
+          cp -r Goldberg Goldberg.lean /tmp/goldberg-unified/
+          cp research/upstream/*.lean research/numerics/*.lean /tmp/goldberg-unified/
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --retry 4 --retry-all-errors -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/unified-elan.sh
+          for n in 1 2 3; do
+            if sh /tmp/unified-elan.sh -y --default-toolchain none; then break; fi
+            test "$n" != 3
+          done
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve and build exactly one dependency environment
+        working-directory: /tmp/goldberg-unified
+        run: |
+          set -euo pipefail
+          lean --version
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = db584cd6d46c92f209a44c0f1c829460d327499d
+          test "$(git -C .lake/packages/leancert rev-parse HEAD)" = 7486c107f7c2ce814d0914a5f82f7f157ff8bb57
+          lake exe cache get
+          lake build LeanCert.API.Bounds NoWanderingDomains.QC.MRMT.AnalyticDependence NoWanderingDomains.QC.MRMT.Existence NoWanderingDomains.QC.MRMT.Uniqueness NoWanderingDomains.NormalFamilies.StrongMontel.SphereMontel NoWanderingDomains.NormalFamilies.StrongMontel.ModularLift NoWanderingDomains.Hyperbolic.ModularLambda.TriplyPunctured
+      - name: Compile unchanged active, analytic and numerical proof sources
+        working-directory: /tmp/goldberg-unified
+        run: |
+          set -euo pipefail
+          export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
+          mkdir -p /tmp/unified-axioms
+          failures=()
+          check() {
+            local m="$1"
+            echo "=== Unified audit: $m ==="
+            if ! lake env lean -o "$m.olean" "$m.lean" 2>&1 | tee "/tmp/unified-axioms/${m//\//_}.txt"; then
+              failures+=("$m")
+            fi
+          }
+          while IFS= read -r m; do
+            check "Goldberg/$m"
+          done < <(sed -n 's/^import Goldberg\.\([A-Za-z0-9_]*\)$/\1/p' Goldberg.lean)
+          check Goldberg
+          for m in FoundationsAudit SmoothStraightening AnnulusLift StripWidth PeriodicLog FourierHeight RealFourierHeight FourierReconstruction FourierProjection SourceDeficit ActualTargetHeight ThetaPairing ModularPeriodicLog FixedModularAxis AxisInverse ModularOrbit ActualFourierAlias ActualAliasError ActualInverseHeight ActualSampleTail ActualThetaEnvelope ConfigurationLift PoissonBridge NormalizedPoisson ActualJensenLower GlobalDeck ConfigurationMontel ConfigurationLogLift ActualSourceWinding WideThetaSample R65Actual21 R65Actual32 DFT65_21 DFT65_32 ActualSample31 DFT31; do
+            check "$m"
+          done
+          if ((${#failures[@]})); then
+            printf 'FAILED unified source: %s\n' "${failures[@]}"
+            exit 1
+          fi
+          python3 - <<'PY'
+          import pathlib,re
+          allow={'propext','Classical.choice','Quot.sound'}
+          count=0
+          for p in pathlib.Path('/tmp/unified-axioms').glob('*.txt'):
+              src=pathlib.Path(p.stem.replace('Goldberg_','Goldberg/')+'.lean')
+              expected=len(re.findall(r'^\s*#print axioms\s+',src.read_text(),re.M))
+              s=p.read_text()
+              rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
+              empty=len(re.findall(r"does not depend on any axioms",s))
+              assert len(rows)+empty==expected,(p,expected,len(rows),empty)
+              for row in rows:
+                  assert {x.strip() for x in row.split(',') if x.strip()} <= allow,(p,row)
+              count+=len(rows)+empty
+          print("PASS unified audited declarations:",count)
+          PY
+      - name: Unchanged final theorem and dependency gate
+        working-directory: /tmp/goldberg-unified
+        run: |
+          set -euo pipefail
+          export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
+          cat > UnifiedFinalAudit.lean <<'LEAN'
+          import Goldberg
+          example : Goldberg.A₂=Goldberg.μ := Goldberg.goldberg_final
+          #print axioms Goldberg.goldberg_final
+          LEAN
+          lake env lean UnifiedFinalAudit.lean | tee /tmp/unified-final.txt
+          python3 - <<'PY'
+          import re
+          s=open('/tmp/unified-final.txt').read()
+          rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
+          assert len(rows)+len(re.findall(r"does not depend on any axioms",s))==1,s
+          for row in rows:
+              assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
+          PY

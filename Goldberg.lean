@@ -41,3 +41,4 @@ import Goldberg.R40Orientation
 import Goldberg.R40MuBarrierComplex
 import Goldberg.R42AliasTail
 import Goldberg.R43CriticalExistence
+import Goldberg.R45ArraySoundness

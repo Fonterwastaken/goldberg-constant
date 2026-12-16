@@ -91,15 +91,13 @@ Finally let x↑1 with c fixed. This proves the sequence upper bound π², witho
 
 ## 3. Lower construction
 
-Fix β>0 and ε>0 so β+ε√β<1. On the closed right half-plane define
+Fix β∈(0,1) and ε>0. Use the simpler logarithmic perturbation
 
-    T(w)=w+β+ε√(w+β),
+    T(w)=w+β+ε log(1+w),  Re w≥0,
 
-using the principal analytic square root on Re(w+β)>0. It has Re T>0, real symmetry, and Re T'(w)>0 there; indeed Re(1/√(w+β))>0. Integrating T' along line segments in the closed convex half-plane proves injectivity there. On the positive real axis T strictly increases from β+ε√β<1 to infinity, giving a unique v>0 with T(v)=1, and v<1. This root tends to 1 as β,ε→0. In fact every v∈(0,1) is realized: take β=(1−v)/2 and ε=(1−v−β)/√(v+β), so T(v)=1 and, by strict increase, T(0)<1. Set
+where log is the principal branch on Re(1+w)>0. Then Re T(w)≥β>0, since |1+w|≥1. Moreover Re T(w)→∞ uniformly as |w|→∞ on the closed half-plane, since |1+w|²≥1+|w|². If Im w≠0, Im log(1+w) has the same sign as Im w, so T(w) cannot be real. On the nonnegative real axis T is strictly increasing with T(0)=β<1 and T(x)→∞. Hence T(w)=1 has exactly one solution v in the closed half-plane; it is real and lies in (0,1). It is simple because T'(v)=1+ε/(1+v)>0. In fact every v∈(0,1) is realized by β=(1−v)/2 and ε=(1−v−β)/log(1+v)>0.
 
-    J(w)=B(Q(T(w))).
-
-It is holomorphic near every finite point of the closed right half-plane (since Re T>0), zero-free there, with J(w)=1 exactly at v, simple. Also J(w)→∞ in modulus uniformly as |w|→∞ with Re w≥0: Re√(w+β)≥√(|w+β|/2) there, hence Re T→∞ and the uniform modular cusp estimate applies. Along positive real s, log J(s)/s→π²/2.
+Set J(w)=B(Q(T(w))). It is holomorphic near each finite point of the closed right half-plane, zero-free there, with J(w)=1 exactly at v, simple. The uniform cusp estimate gives |J(w)|→∞ uniformly as |w|→∞ on this half-plane. Along the positive real axis T(s)/s→1, so log J(s)/s→π²/2. This replaces the earlier square-root construction, without any need to prove global injectivity of T.
 
 For s>0 define
 
@@ -118,7 +116,7 @@ For 0<η<1, take s=(1−η)v(1+r)/(1−r) as r↑1. Eventually v_s≥(1−η)v, 
     liminf (1−r)log M(r) ≥ lim (1−r)log J(s)
                            = π²(1−η)v.
 
-First let η↓0, then β,ε↓0 (v→1), obtaining liminf≥π². Combined with §2 this proves Theorem A. Every choice in the lower construction is inside the original holomorphic disk class. The square-root perturbation is essential to justify uniform control near tangential approaches to the modular cusp; simply multiplying the unperturbed cyclic cover by z would not justify the global 1-point count.
+First let η↓0, then v↑1 using the explicit parameter realization, obtaining liminf≥π². Combined with §2 this proves Theorem A. Every choice in the lower construction is inside the original holomorphic disk class. The logarithmic perturbation justifies uniform control near tangential approaches to the modular cusp; simply multiplying the unperturbed cyclic cover by z would not justify the global 1-point count.
 
 ## 4. Bulk rigidity
 
@@ -128,11 +126,24 @@ Set h_n(z)=[log(f_n(z)/z)−i Im log(f_n'(0))]/L_n. On each fixed smaller disk t
 
     u(x)≤(1−c)(1−x)/[2(x−c)].
 
-Let c↓0. Then u(x)/(1−x)≤1/(2x). By Herglotz representation u(z)=∫ P_z(ζ)dμ(ζ) for a probability measure on the unit circle. Fatou's lemma as x↑1 gives
+Let c↓0. Then u(x)/(1−x)≤1/(2x). There is a direct Schwarz–Pick proof of equality, avoiding Herglotz representation and Fatou's lemma. Put φ=(1−h)/(1+h), so φ:D→D and φ(0)=0. Write p=|φ'(0)|≤1. Applying Schwarz–Pick to φ(z)/z gives
 
-    ∫ 2/|ζ−1|² dμ(ζ) ≤ 1/2,
+    |φ(x)| ≤ x(p+x)/(1+px),
+    (1−|φ(x)|)/(1−x) ≥ (1+x)/(1+px).
 
-with infinite value at ζ=1. The integrand is at least 1/2 everywhere, with equality only at ζ=−1. Therefore μ is the point mass at −1, u=Re((1−z)/(1+z)), and h(0)=1 fixes the imaginary constant. All subsequential limits coincide; this proves the bulk convergence.
+But
+
+    1−|φ(x)|² = 4u(x)/|1+h(x)|² ≤ 4u(x)
+
+because Re h>0 implies |1+h|≥1. In particular |φ(x)|→1 as x↑1. Dividing by 1−x and passing to liminf and limsup gives
+
+    4/(1+p) ≤ 2,
+
+so p≥1. Hence p=1, and Schwarz equality gives φ(z)=ξ z, |ξ|=1. Therefore h(z)=(1−ξ z)/(1+ξ z), and
+
+    u(x)/(1−x)=(1+x)/|1+ξ x|²≤1/(2x).
+
+Taking x↑1 forces |1+ξ|²≥4; the triangle inequality gives equality, hence ξ=1. Every subsequential limit of h_n is the same. This proves the claimed bulk convergence with only Schwarz–Pick and its equality case, not a measure representation theorem.
 
 ## 5. Boundary-layer rigidity
 
@@ -170,8 +181,8 @@ Classical facts used:
 - Z. Nehari, The Elliptic Modular Function and a Class of Analytic Functions First Considered by Hurwitz, Amer. J. Math. 69 (1947), 70–86, pp. 79–81, equations (13), (13a) and the radial growth analysis: https://www.math.purdue.edu/~eremenko/Pdf/nehari.pdf . The omitted-value subordination and sharp radial growth of the classical covering function itself are not novel claims here.
 - W. Bergweiler and A. Eremenko, Goldberg's constants, J. d'Analyse Math. 119 (2013), 365–402, §1 (Hurwitz–Nehari function), §2 (Γ(2) uniformization), §6 (covering subordination); arXiv:1111.2296; https://www.math.purdue.edu/~eremenko/dvi/goldbergconst.pdf .
 - NIST DLMF §20.5, Jacobi products; §23.15 and §23.18, lambda and modular transformations: https://dlmf.nist.gov/20.5 ; https://dlmf.nist.gov/23.15 ; https://dlmf.nist.gov/23.18 .
-- Classical Rouché, Montel, Harnack, Schwarz–Pick, Herglotz and Fatou theorems. No unproved A₂ hypothesis.
+- Classical Rouché, Montel, Harnack and Schwarz–Pick theorems. No unproved A₂ hypothesis.
 
 On 2026-12-16 the original https://www.math.purdue.edu/~eremenko/dvi/goldconst.pdf again returned inconsistent versions: the rendered p.1 dated 2015-04-04 contains 1b, whereas its parsed text dated 2026-10-16 omits it. The project is explicitly historical. Targeted searches including recent 30-day and 2-day filters did not identify this precise restricted asymptotic or two-scale rigidity; search coverage is incomplete and does not establish priority. Classical modular extremal theory is extensive; a specialist review is required.
 
-Theorems A and B have not yet been compiled in Lean. In particular the cyclic covering/lifting, theta product, modular cusp estimate, compactness/Rouché, and Herglotz proof require formal libraries or substantial new development. The verified historical unboundedness file is logically separate. Exact maximizers at finite r, a second-order expansion and publication priority are not claimed.
+Theorems A and B have not yet been compiled in Lean. In particular the cyclic covering/lifting, theta product, modular cusp estimate, and compactness/Rouché require formal libraries or substantial new development. The verified historical unboundedness file is logically separate. Exact maximizers at finite r, a second-order expansion and publication priority are not claimed.

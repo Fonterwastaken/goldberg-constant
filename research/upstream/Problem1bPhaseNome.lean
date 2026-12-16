@@ -22,7 +22,7 @@ theorem goldberg_phase_q_bound (κ : ℝ) (hκ : 0 < κ) :
   obtain ⟨Y,C,hY,hC,h⟩ := goldberg_phase_strip_bound κ hκ
   let t := Real.exp (-Real.pi*Y)
   have ht : 0 < t := Real.exp_pos _
-  have ht1 : t < 1 := Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr (mul_pos Real.pi_pos hY))
+  have ht1 : t < 1 := Real.exp_lt_one_iff.mpr (mul_neg_of_neg_of_pos (neg_lt_zero.mpr Real.pi_pos) hY)
   refine ⟨t,C,ht,ht1,hC,?_⟩
   intro q hq hq1 harg
   have hq0 : q ≠ 0 := norm_ne_zero_iff.mp (ht.trans hq).ne'
@@ -101,7 +101,7 @@ theorem goldberg_nonpole_eventual {q : ℕ → ℂ} {ζ : ℂ}
   have ha := ((Complex.continuousAt_arg hslit).tendsto.comp hlim).abs
   have hag := (tendsto_order.mp ha).2 _ hgap
   have hCzero : Tendsto (fun n => (1-‖q n‖)*C) atTop (𝓝 0) := by
-    simpa using (tendsto_const_nhds.sub hnorm).mul (tendsto_const_nhds (x:=C))
+    simpa using ((tendsto_const_nhds (x:=(1:ℝ))).sub hnorm).mul (tendsto_const_nhds (x:=C))
   have herr := (tendsto_order.mp hCzero).2 e he
   filter_upwards [hq,ht',hag,herr] with n hn htn han hen
   exact (hb (q n) htn hn han.le).trans (by linarith)

@@ -45,9 +45,10 @@ theorem periodic_nome_descent (W : ℂ → ℂ)
       MapsTo ω (ball (0 : ℂ) 1) (ball (0 : ℂ) 1) ∧ ω 0 = 0 ∧
       ∀ z ∈ U, ω (Function.Periodic.qParam 2 z) = W z := by
   let ω := Function.Periodic.cuspFunction 2 W
+  have hp' : Function.Periodic W ((2 : ℝ) : ℂ) := by simpa using hp
   have hhol : ∀ᶠ z : ℂ in Iinf, DifferentiableAt ℂ W z := by
     have hpos : ∀ᶠ z : ℂ in Iinf, 0 < z.im :=
-      eventually_comap.mpr ⟨{t : ℝ | 0 < t},eventually_gt_atTop 0,fun _ h => h⟩
+      eventually_comap.mpr ((eventually_gt_atTop (0 : ℝ)).mono (by rintro t ht z rfl; exact ht))
     filter_upwards [hpos] with z h
     exact hd.differentiableAt (upper_open.mem_nhds h)
   have hz' : ZeroAtFilter Iinf W := hz
@@ -55,19 +56,19 @@ theorem periodic_nome_descent (W : ℂ → ℂ)
   have h0 : ω 0 = 0 :=
     Function.Periodic.cuspFunction_zero_of_zero_at_inf (by norm_num : (0 : ℝ) < 2) hz'
   have hEq (z : ℂ) : ω (Function.Periodic.qParam 2 z) = W z :=
-    Function.Periodic.eq_cuspFunction (by norm_num : (2 : ℝ) ≠ 0) hp z
+    Function.Periodic.eq_cuspFunction (by norm_num : (2 : ℝ) ≠ 0) hp' z
   refine ⟨ω,?_,?_,h0,fun z _ => hEq z⟩
   · intro q hq
     by_cases hq0 : q = 0
     · subst q
       exact (Function.Periodic.differentiableAt_cuspFunction_zero
-        (by norm_num : (0 : ℝ) < 2) hp hhol hb).differentiableWithinAt
+        (by norm_num : (0 : ℝ) < 2) hp' hhol hb).differentiableWithinAt
     · have hqnorm : ‖q‖ < 1 := mem_ball_zero_iff.mp hq
       let z := Function.Periodic.invQParam 2 q
       have hzU : z ∈ U :=
         Function.Periodic.im_invQParam_pos_of_norm_lt_one (by norm_num : (0 : ℝ) < 2) hqnorm hq0
       have hd' := Function.Periodic.differentiableAt_cuspFunction
-        (by norm_num : (2 : ℝ) ≠ 0) hp (hd.differentiableAt (upper_open.mem_nhds hzU))
+        (by norm_num : (2 : ℝ) ≠ 0) hp' (hd.differentiableAt (upper_open.mem_nhds hzU))
       rw [Function.Periodic.qParam_right_inv (by norm_num : (2 : ℝ) ≠ 0) hq0] at hd'
       exact hd'.differentiableWithinAt
   · intro q hq

@@ -172,9 +172,54 @@ theorem r43_critical_exists (f H : ℂ → ℂ) (a b : ℂ) (R : ℝ)
     <;> ring
   rw [hh,hzero,zero_mul]
 
+/-- Simple marked fibres contain no critical points. This follows
+from the actual local HasOrder witness, not a separate assumption. -/
+theorem r43_simple_mark_deriv (f : ℂ → ℂ) (v a : ℂ)
+    (h : HasOrder f v a 1) : deriv f a≠0 := by
+  obtain ⟨_,e,he,_,H,hH,hH0,hEq⟩ := h
+  have ha : a∈ball a e := mem_ball_self he
+  have hd := hH.differentiableAt (isOpen_ball.mem_nhds ha)
+  have hlocal : f =ᶠ[𝓝 a] fun z => (z-a)*H z+v := by
+    filter_upwards [isOpen_ball.mem_nhds ha] with z hz
+    have hh := hEq z hz
+    simp only [pow_one] at hh
+    linear_combination hh
+  have h1 : HasDerivAt (fun z : ℂ => z-a) 1 a :=
+    (hasDerivAt_id a).sub_const a
+  have h2 := ((h1.mul hd.hasDerivAt).add_const v).congr_of_eventuallyEq hlocal
+  have h3 := h2.deriv
+  simp only [one_mul,sub_self,zero_mul,add_zero] at h3
+  rw [h3]
+  exact hH0
+
+/-- Under the actual simple-fibre hypotheses, the critical point
+constructed by the maximum-modulus proof is outside both fibres. -/
+theorem r43_critical_unmarked (c : Configuration) (H : ℂ → ℂ)
+    (a b : ℂ) (R : ℝ)
+    (hR : 0<R) (hR1 : R<1) (ha : ‖a‖<R) (hb : ‖b‖<R)
+    (hH : DifferentiableOn ℂ H disk) (hH0 : ∀ z∈disk,H z≠0)
+    (hfac : ∀ z∈disk,c.f z=(z-a)*(z-b)*H z)
+    (hbound : ∀ z∈sphere (0:ℂ) R, R*‖deriv H z/H z‖<1)
+    (hzero : ∀ z∈c.zeros,c.zeroOrder z=1)
+    (hone : ∀ z∈c.ones,c.oneOrder z=1) :
+    ∃ d ∈ ball (0:ℂ) R, deriv c.f d=0 ∧ d∉c.zeros ∧ d∉c.ones := by
+  obtain ⟨d,hd,hc⟩ := r43_critical_exists c.f H a b R hR hR1 ha hb hH hH0 hfac hbound
+  refine ⟨d,hd,hc,?_,?_⟩
+  · intro hm
+    have h := c.zero_order d hm
+    rw [hzero d hm] at h
+    exact (r43_simple_mark_deriv c.f 0 d h) hc
+  · intro hm
+    have h := c.one_order d hm
+    rw [hone d hm] at h
+    exact (r43_simple_mark_deriv c.f 1 d h) hc
+
 end
 end Goldberg
 
 #print axioms Goldberg.r43_perturbation_has_zero
 #print axioms Goldberg.r43_quadratic_log_lower
 #print axioms Goldberg.r43_critical_exists
+
+#print axioms Goldberg.r43_simple_mark_deriv
+#print axioms Goldberg.r43_critical_unmarked

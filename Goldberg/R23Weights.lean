@@ -11,8 +11,8 @@ This theorem does not assume the weights exist. -/
 theorem stationary_dual_weights {ι : Type*} [Fintype ι] [DecidableEq ι]
     (V : Submodule ℝ (ι → ℝ))
     (hno : ∀ v ∈ V, ¬ ∀ i, v i < 0) :
-    ∃ λ : ι → ℝ, (∀ i, 0 ≤ λ i) ∧ (∑ i, λ i)=1 ∧
-      ∀ v ∈ V, (∑ i, λ i*v i)=0 := by
+    ∃ lam : ι → ℝ, (∀ i, 0 ≤ lam i) ∧ (∑ i, lam i)=1 ∧
+      ∀ v ∈ V, (∑ i, lam i*v i)=0 := by
   classical
   let N : Set (ι → ℝ) := {v | ∀ i, v i < 0}
   have hNopen : IsOpen N := by

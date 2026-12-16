@@ -2,7 +2,7 @@ import Goldberg.R23Analytic
 
 namespace Goldberg
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators Topology
 open Filter
 
 /-- Removal of the two simple zero factors using the actual local

@@ -56,7 +56,7 @@ jobs:
           cp research/upstream/ModularOrbit.lean /tmp/nwd/ModularOrbit.lean
           cp research/upstream/ActualThetaEnvelope.lean /tmp/nwd/ActualThetaEnvelope.lean
           cp research/upstream/ActualSampleTail.lean /tmp/nwd/ActualSampleTail.lean
-          cp research/upstream/ConfigurationMontel.lean /tmp/nwd/ConfigurationMontel.lean
+          cp research/upstream/ConfigurationMontel.lean research/upstream/R83MontelDichotomy.lean /tmp/nwd/
           cp research/upstream/ConfigurationLogLift.lean research/upstream/ActualSourceWinding.lean /tmp/nwd/
           mkdir -p /tmp/nwd/Goldberg
           cp Goldberg/Model.lean /tmp/nwd/Goldberg/Model.lean
@@ -138,7 +138,8 @@ jobs:
           check_module "NormalizedPoisson.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o NormalizedPoisson.olean NormalizedPoisson.lean
           check_module "ActualJensenLower.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ActualJensenLower.lean
           check_module "GlobalDeck.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean GlobalDeck.lean
-          check_module "ConfigurationMontel.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ConfigurationMontel.lean
+          check_module "ConfigurationMontel.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ConfigurationMontel.olean ConfigurationMontel.lean
+          check_module "R83MontelDichotomy.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o R83MontelDichotomy.olean R83MontelDichotomy.lean
           check_module "ConfigurationLogLift.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ConfigurationLogLift.olean ConfigurationLogLift.lean
           check_module "ActualSourceWinding.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ActualSourceWinding.lean
           if ((${#failures[@]})); then
@@ -149,7 +150,7 @@ jobs:
           import re
           s=open('/tmp/foundations-audit.txt').read()
           rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
-          assert len(rows)+len(re.findall(r'does not depend on any axioms',s))==197,rows
+          assert len(rows)+len(re.findall(r'does not depend on any axioms',s))==200,rows
           for row in rows:
               assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
           print('PASS: 189 pinned analytic declarations checked')

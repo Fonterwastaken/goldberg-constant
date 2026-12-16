@@ -31,3 +31,4 @@ import Goldberg.R35JensenLower
 import Goldberg.R35ThetaTail
 import Goldberg.R36StationaryKernel
 import Goldberg.R36FourierAlias
+import Goldberg.R36StationaryInterior

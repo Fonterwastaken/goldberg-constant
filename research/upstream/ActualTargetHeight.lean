@@ -129,11 +129,11 @@ theorem r70_target_height {h : ℝ} (hh : 0<h) (g : ℂ → ℂ)
     (q:ℂ)^2*A+conj B=2*(q:ℂ)*P ∧
     A+(q:ℂ)^2*conj B=2*(q:ℂ)*M := by
   have hline (z : ℝ) (hz0 : -h<z) (hz1 : z<h) :
-      r55_coeff (fun x => ((g ((x:ℂ)+(z:ℂ)*Complex.I)).re:ℂ)) n =
+      r55_coeff (fun x : ℝ => ((g ((x:ℂ)+(z:ℂ)*Complex.I)).re:ℂ)) n =
         r55_coeff (fun x => (U x z:ℂ)) n := by
     have hc : Continuous (fun x => (U x z:ℂ)) := by
       have he : (fun x => (U x z:ℂ)) =
-          fun x => ((g ((x:ℂ)+(z:ℂ)*Complex.I)).re:ℂ)-(c z:ℂ) := by
+          fun x : ℝ => ((g ((x:ℂ)+(z:ℂ)*Complex.I)).re:ℂ)-(c z:ℂ) := by
         funext x
         rw [hrel x z hz0 hz1,Complex.ofReal_add]
         ring
@@ -141,7 +141,7 @@ theorem r70_target_height {h : ℝ} (hh : 0<h) (g : ℂ → ℂ)
       exact (Complex.continuous_ofReal.comp
         (Complex.continuous_re.comp (r62_line_continuous g hd z hz0 hz1))).sub
           continuous_const
-    have he : (fun x => ((g ((x:ℂ)+(z:ℂ)*Complex.I)).re:ℂ)) =
+    have he : (fun x : ℝ => ((g ((x:ℂ)+(z:ℂ)*Complex.I)).re:ℂ)) =
         fun x => (U x z:ℂ)+(c z:ℂ) := by
       funext x
       rw [hrel x z hz0 hz1,Complex.ofReal_add]

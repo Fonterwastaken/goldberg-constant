@@ -20,6 +20,7 @@ theorem r63_circle_coeff (f : ℝ → ℂ) (n : ℤ) :
   unfold r55_coeff
   apply intervalIntegral.integral_congr_Ioo_of_le (by norm_num)
   intro x hx
+  change fourier (-n) (x : AddCircle (1:ℝ)) • AddCircle.liftIco 1 0 f (x : AddCircle (1:ℝ)) = f x*r55_phase n x
   rw [AddCircle.liftIco_zero_coe_apply (Ioo_subset_Ico_self hx),
     fourier_coe_apply]
   simp only [div_one,Int.cast_neg,smul_eq_mul,r55_phase]
@@ -42,11 +43,13 @@ theorem r63_geometric_coeff (A : ℤ → ℂ) (M q : ℝ)
     apply hg.of_nonneg_of_le (fun _ => norm_nonneg _)
     intro n
     have h := hb ((n+1:ℕ):ℤ) (by exact_mod_cast Nat.succ_ne_zero n)
+    rw [Int.natAbs_ofNat] at h
     simpa using h
   · apply (summable_nat_add_iff 1).1
     apply hg.of_nonneg_of_le (fun _ => norm_nonneg _)
     intro n
     have h := hb (-((n+1:ℕ):ℤ)) (by omega)
+    rw [Int.natAbs_neg,Int.natAbs_ofNat] at h
     simpa using h
 
 /-- Pointwise reconstruction of the actual function from its

@@ -169,7 +169,7 @@ theorem extreme_bulk_profile (S : ExtremeSequence) (H : ℕ → ℂ → ℂ)
     (fun n => ⟨normalizedLog S H (j n),⟨j n,rfl⟩⟩)
   change TendstoLocallyUniformlyOn (fun n => normalizedLog S H (j (φ n))) g atTop disk at hg
   have hι : Tendsto (fun n => j (φ n)) atTop atTop := by
-    apply tendsto_atTop.mpr
+    apply Filter.tendsto_atTop.mpr
     intro N
     filter_upwards [eventually_ge_atTop N] with n hn
     exact hn.trans ((hφ.id_le n).trans (hj (φ n)))

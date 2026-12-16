@@ -26,7 +26,10 @@ theorem r96_log21_lower : (1762747/1000000:ℝ)<Real.log (3+Real.sqrt 8) := by
   have hs : (28284271/10000000:ℝ)<Real.sqrt 8 := by
     have hh := Real.sq_sqrt (show (0:ℝ)≤8 by norm_num)
     have h0 := Real.sqrt_nonneg (8:ℝ)
-    nlinarith only [hh,h0]
+    by_contra! hbad
+    have hsq := pow_le_pow_left₀ h0 hbad 2
+    norm_num at hsq
+    linarith only [hh,hsq]
   have h := r96_exp_upper4 (1762747/1000000) (by norm_num) (by norm_num)
   exact h.trans_lt ((by norm_num [r96_expUpper,Finset.sum_range_succ,Nat.factorial] :
     (r96_expUpper ((1762747/1000000:ℝ)/4))^4<3+28284271/10000000).trans
@@ -37,7 +40,10 @@ theorem r96_log32_lower : (2292431/1000000:ℝ)<Real.log (5+Real.sqrt 24) := by
   have hs : (48989794/10000000:ℝ)<Real.sqrt 24 := by
     have hh := Real.sq_sqrt (show (0:ℝ)≤24 by norm_num)
     have h0 := Real.sqrt_nonneg (24:ℝ)
-    nlinarith only [hh,h0]
+    by_contra! hbad
+    have hsq := pow_le_pow_left₀ h0 hbad 2
+    norm_num at hsq
+    linarith only [hh,hsq]
   have h := r96_exp_upper4 (2292431/1000000) (by norm_num) (by norm_num)
   exact h.trans_lt ((by norm_num [r96_expUpper,Finset.sum_range_succ,Nat.factorial] :
     (r96_expUpper ((2292431/1000000:ℝ)/4))^4<5+48989794/10000000).trans
@@ -95,9 +101,12 @@ theorem r96_source_radius :
     rw [ha,Real.exp_log (by norm_num)]
   change q≤_
   change 0<q at hp
-  nlinarith only [he,hp]
+  by_contra! hbad
+  have hsq := pow_lt_pow_left₀ hbad (by norm_num : (0:ℝ)≤159688/1000000) (n := 2) (by decide)
+  norm_num at hsq
+  linarith only [hsq,he]
 
-private def r96_mass (E R : ℝ) (N : ℕ) : ℝ :=
+def r96_mass (E R : ℝ) (N : ℕ) : ℝ :=
   8*Real.pi*E/(1-R^4)*(R^(N+1)/(1-R)+R^(3*(N+1))/(1-R^3))
 
 private theorem r96_mass_bound (E R : ℝ) (N : ℕ)
@@ -110,7 +119,10 @@ private theorem r96_mass_bound (E R : ℝ) (N : ℕ)
     (by simpa using pow_lt_pow_left₀ hR1 hR (n := 4) (by decide))
   have hd3 : 0<1-R^3 := sub_pos.mpr
     (by simpa using pow_lt_pow_left₀ hR1 hR (n := 3) (by decide))
-  gcongr
+  have h := mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left hp (by norm_num : (0:ℝ)≤8)) hE
+  have h' := div_le_div_of_nonneg_right h hd4.le
+  exact mul_le_mul_of_nonneg_right h' (by positivity)
 
 theorem r96_G1_mass :
     r96_mass (15359/100000) (159688/1000000) 0<76/100 ∧

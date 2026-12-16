@@ -85,8 +85,11 @@ theorem r55_real_height {h : ℝ} (hh : 0<h) (g : ℂ → ℂ)
       change -h<((x:ℂ)+(y:ℂ)*Complex.I).im ∧
         ((x:ℂ)+(y:ℂ)*Complex.I).im<h
       simpa [Complex.add_im,Complex.mul_im] using And.intro hlo hhi
-    exact (hd.continuousOn.continuousAt
-      ((goldberg_horizStrip_open h).mem_nhds hz)).comp hline.continuousAt
+    have hg : ContinuousAt g ((x:ℂ)+(y:ℂ)*Complex.I) :=
+      hd.continuousOn.continuousAt ((goldberg_horizStrip_open h).mem_nhds hz)
+    have hlineAt : ContinuousAt (fun z : ℝ => (z:ℂ)+(y:ℂ)*Complex.I) x :=
+      hline.continuousAt
+    exact ContinuousAt.comp' hg hlineAt
   have h1 : r55_coeff f n =
       Complex.exp (-(2*(Real.pi:ℂ))*(n:ℂ)*(y:ℂ))*A n := hA n y hlo hhi
   have h2 : r55_coeff f (-n) =

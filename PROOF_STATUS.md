@@ -1,3 +1,7 @@
+# R23–R24 update
+
+The eight upstream foundation theorems passed (49688482653), and R21B arithmetic/build/dependency audit passed (49689408192; release gate failed as intended because the theorem is missing). R22 parser and annulus specialization failures corrected. R23 replaces the nonlinear differentiable-dependence invocation by an explicit compact-support Neumann/Cauchy first-variation argument and adds formal norm, finite-separation and Jensen/Fourier lemmas. See research/R23_VARIATION.md. The new modules require actual CI; the full proof is not kernel-verified, and no independent referee report exists.
+
 # R22 update
 
 Added a direct kernel reduction attempt for the finite five-word classification (R22Words), with a coverage proof and multiplicity bridge. The analytic existence of the word witness remains to be proved. Check actual CI. No final unconditional theorem or independent review.

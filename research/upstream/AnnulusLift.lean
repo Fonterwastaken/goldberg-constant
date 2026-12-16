@@ -162,8 +162,7 @@ theorem goldberg_round_annulus_lift {r : ℝ} (hr : 0 < r) (hr1 : r < 1)
   have hc : c ∈ goldberg_logStrip r := by
     change Real.log r < c.re ∧ c.re < 0
     have hl := Real.log_neg hr hr1
-    dsimp [c]
-    simp only [Complex.ofReal_re]
+    change Real.log r < Real.log r / 2 ∧ Real.log r / 2 < 0
     constructor <;> linarith
   have hd' : DifferentiableOn ℂ (fun w => f (Complex.exp w)) (goldberg_logStrip r) :=
     hd.comp Complex.differentiable_exp.differentiableOn

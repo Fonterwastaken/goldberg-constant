@@ -110,9 +110,9 @@ theorem checkTree_sound (n : ℕ) (p w : List Letter)
       | B => simpa [List.append_assoc] using ih (p++[B]) w hsplit.2.2.2.1 hw'
       | Bi => simpa [List.append_assoc] using ih (p++[Bi]) w hsplit.2.2.2.2 hw'
 
-/-- The finite computation is checked by reduction, not native_decide. -/
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
+/-- The finite computation is checked by reduction, not native_decide. -/
 theorem all_small_words_checked : checkTree 7 [] = true := by decide
 
 theorem classify (w : List Letter) (hlen : w.length ≤ 7)

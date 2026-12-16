@@ -19,3 +19,5 @@ import Goldberg.R20Blaschke
 import Goldberg.R21Foundations
 import Goldberg.R21Round
 import Goldberg.R22Words
+import Goldberg.R23Analytic
+import Goldberg.R23Weights

@@ -46,6 +46,7 @@ jobs:
           cp research/upstream/StripWidth.lean /tmp/nwd/StripWidth.lean
           cp research/upstream/PeriodicLog.lean /tmp/nwd/PeriodicLog.lean
           cp research/upstream/ModularPeriodicLog.lean /tmp/nwd/ModularPeriodicLog.lean
+          cp research/upstream/FixedModularAxis.lean /tmp/nwd/FixedModularAxis.lean
           cp research/upstream/FourierHeight.lean /tmp/nwd/FourierHeight.lean
           cp research/upstream/RealFourierHeight.lean /tmp/nwd/RealFourierHeight.lean
           cp research/upstream/FourierReconstruction.lean /tmp/nwd/FourierReconstruction.lean
@@ -109,7 +110,8 @@ jobs:
           check_module "FourierProjection.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean FourierProjection.lean
           check_module "SourceDeficit.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean SourceDeficit.lean
           check_module "ThetaPairing.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ThetaPairing.olean ThetaPairing.lean
-          check_module "ModularPeriodicLog.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ModularPeriodicLog.lean
+          check_module "ModularPeriodicLog.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ModularPeriodicLog.olean ModularPeriodicLog.lean
+          check_module "FixedModularAxis.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o FixedModularAxis.olean FixedModularAxis.lean
           check_module "ModularOrbit.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ModularOrbit.olean ModularOrbit.lean
           check_module "Goldberg/R35ThetaTail.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R35ThetaTail.olean Goldberg/R35ThetaTail.lean
           check_module "Goldberg/R36FourierAlias.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R36FourierAlias.olean Goldberg/R36FourierAlias.lean
@@ -134,8 +136,8 @@ jobs:
           import re
           s=open('/tmp/foundations-audit.txt').read()
           rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
-          assert len(rows)==106,rows
+          assert len(rows)+len(re.findall(r'does not depend on any axioms',s))==120,rows
           for row in rows:
               assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
-          print('PASS: eight upstream statements and ninety-eight additional analytic statements checked')
+          print('PASS: eight upstream statements and one hundred twelve additional analytic statements checked')
           PY

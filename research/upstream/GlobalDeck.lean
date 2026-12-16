@@ -31,7 +31,7 @@ theorem configuration_modular_deck_global (c : Configuration) (r : ℝ)
   have hU : IsOpen U := goldberg_logStrip_open r
   have hconv : Convex ℝ U := goldberg_logStrip_convex r
   have : LocallyPathConnectedSpace U := hU.locallyPathConnectedSpace
-  have : ContractibleSpace U := hconv.contractibleSpace b0
+  have : ContractibleSpace U := hconv.contractibleSpace ⟨z0,hz0⟩
   have hs : ∀ z∈U, z+p∈U := by
     intro z hz
     change Real.log r < z.re ∧ z.re < 0 at hz

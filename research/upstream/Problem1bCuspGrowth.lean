@@ -40,8 +40,10 @@ theorem goldberg_im_radial_inversion (y : ℝ) (hy : 0 < y) :
     (-1/((y : ℂ)*Complex.I)).im = 1/y := by
   have hny : (y : ℂ) ≠ 0 := by exact_mod_cast hy.ne'
   have he : (-1:ℂ)/((y:ℂ)*Complex.I) = Complex.I/(y:ℂ) := by
-    field_simp [hny,Complex.I_ne_zero]
-    <;> simp [Complex.I_mul_I]
+    apply (div_eq_div_iff (mul_ne_zero hny Complex.I_ne_zero) hny).mpr
+    calc
+      (-1:ℂ)*(y:ℂ) = (y:ℂ)*(Complex.I*Complex.I) := by simp [Complex.I_mul_I]
+      _ = Complex.I*((y:ℂ)*Complex.I) := by ring
   rw [he,Complex.div_ofReal_im,Complex.I_im]
 
 theorem goldberg_radial_nome (y : ℝ) :
@@ -53,8 +55,8 @@ theorem goldberg_radial_nome (y : ℝ) :
       (-(Real.pi:ℂ)*(y:ℂ))+(Real.pi:ℂ)*Complex.I := by
     ring_nf
     simp [Complex.I_sq]
-  rw [he,Complex.exp_add,Complex.exp_pi_mul_I,mul_neg_one]
-  rw [← Complex.ofReal_mul,← Complex.ofReal_neg,Complex.ofReal_exp]
+  have hc : (-(Real.pi:ℂ)*(y:ℂ)) = ((-Real.pi*y:ℝ):ℂ) := by push_cast; ring
+  rw [he,hc,Complex.exp_add,Complex.exp_pi_mul_I,mul_neg_one,← Complex.ofReal_exp]
 
 /-- Sharp radial coefficient bounds for the concrete cyclic cover. -/
 theorem goldberg_radial_log_bounds (y : ℝ) (hy : 0 < y)
@@ -97,11 +99,11 @@ theorem goldberg_radial_log_limit :
     have hle : -(Real.pi/y) ≤ -Real.log 512 := by dsimp [C] at hYP; linarith [Real.pi_pos]
     calc
       Real.exp (-(Real.pi/y)) ≤ Real.exp (-Real.log 512) := Real.exp_le_exp.mpr hle
-      _ = 1/512 := by rw [Real.exp_neg,Real.exp_log (by norm_num : (0:ℝ)<512),one_div]
+      _ = 1/512 := by simp [Real.exp_neg,Real.exp_log (by norm_num : (0:ℝ)<512),one_div]
   obtain ⟨hl,hu⟩ := goldberg_radial_log_bounds y hy hY hs
   have hl' := mul_le_mul_of_nonneg_left hl hy.le
   have hu' := mul_le_mul_of_nonneg_left hu hy.le
-  have hπ : y*(Real.pi/y)=Real.pi := by field_simp [hy.ne']
+  have hπ : y*(Real.pi/y)=Real.pi := by field_simp [hy.ne'] <;> ring
   rw [mul_sub,hπ] at hl' hu'
   have hE := (lt_div_iff₀ hC).mp hyE
   have hsmall : y*Real.log 24 < e := by

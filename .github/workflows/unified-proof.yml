@@ -58,7 +58,7 @@ jobs:
           test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = db584cd6d46c92f209a44c0f1c829460d327499d
           test "$(git -C .lake/packages/leancert rev-parse HEAD)" = 7486c107f7c2ce814d0914a5f82f7f157ff8bb57
           lake exe cache get
-          lake build LeanCert.API.Bounds NoWanderingDomains.QC.MRMT.AnalyticDependence NoWanderingDomains.QC.MRMT.Existence NoWanderingDomains.QC.MRMT.Uniqueness NoWanderingDomains.NormalFamilies.StrongMontel.SphereMontel NoWanderingDomains.NormalFamilies.StrongMontel.ModularLift NoWanderingDomains.Hyperbolic.ModularLambda.TriplyPunctured
+          lake build NoWanderingDomains.QC.MRMT.SmoothCase.Stability LeanCert.API.Bounds NoWanderingDomains.QC.MRMT.AnalyticDependence NoWanderingDomains.QC.MRMT.Existence NoWanderingDomains.QC.MRMT.Uniqueness NoWanderingDomains.NormalFamilies.StrongMontel.SphereMontel NoWanderingDomains.NormalFamilies.StrongMontel.ModularLift NoWanderingDomains.Hyperbolic.ModularLambda.TriplyPunctured
       - name: Compile unchanged active, analytic and numerical proof sources
         working-directory: /tmp/goldberg-unified
         run: |
@@ -77,7 +77,7 @@ jobs:
             check "Goldberg/$m"
           done < <(sed -n 's/^import Goldberg\.\([A-Za-z0-9_]*\)$/\1/p' Goldberg.lean)
           check Goldberg
-          for m in FoundationsAudit SmoothStraightening UniformPrincipalCorrection AnnulusLift StripWidth PeriodicLog FourierHeight RealFourierHeight FourierReconstruction FourierProjection SourceDeficit ActualTargetHeight ThetaPairing ModularPeriodicLog FixedModularAxis AxisInverse ModularOrbit ActualFourierAlias ActualAliasError ActualInverseHeight ActualHalfGrid ActualSampleTail ActualThetaEnvelope ConfigurationLift PoissonBridge NormalizedPoisson ActualJensenLower GlobalDeck ConfigurationMontel ConfigurationLogLift ActualSourceWinding WideThetaSample R65Actual21 R65Actual32 DFT65_21 DFT65_32 ResidualFourier R55PointBounds ActualSample31 DFT31; do
+          for m in FoundationsAudit SmoothStraightening PrincipalLinearDisplacement ActualSmoothStraighten DiskReflectionCorrection UniformPrincipalCorrection AnnulusLift StripWidth PeriodicLog FourierHeight RealFourierHeight FourierReconstruction FourierProjection SourceDeficit ActualTargetHeight ThetaPairing ModularPeriodicLog FixedModularAxis AxisInverse ModularOrbit ActualFourierAlias ActualAliasError ActualInverseHeight ActualHalfGrid ActualSampleTail ActualThetaEnvelope ConfigurationLift PoissonBridge NormalizedPoisson ActualJensenLower GlobalDeck ConfigurationMontel ConfigurationLogLift ActualSourceWinding WideThetaSample R65Actual21 R65Actual32 DFT65_21 DFT65_32 ResidualFourier R55PointBounds ActualSample31 DFT31; do
             check "$m"
           done
           if ((${#failures[@]})); then

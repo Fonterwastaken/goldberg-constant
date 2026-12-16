@@ -11,7 +11,7 @@ Do not count draft sources or new lemma counts as solved mathematical gates. R54
 | R57B | Short G8 verification | Actual 34 samples, 33 coefficients, eight finite boxes, true cancellation and tail bound, exclusion of (3,2) | shared R55 bridge, slit/monodromy |
 | R57C | Remaining trace 14 profiles | Actual slit annulus theorem instantiation or classical proof independently accepted | modular classification |
 | R58 | Minimizer | Actual existence, unequal winding prevents constant limit, local multiplicity preservation; classical published extremal theorem can be cited | original model |
-| R59 | Realized disk variation | Compactly supported surgery, nonvanishing marked fibres, reflected MRMT normalization, velocity at each mark, no-descent and stationary equations; verify on actual minimizer | R58 |
+| R59 | Realized disk variation | Direct first-order principal-solution expansion R59A, reflected normalization, actual marked-fibre preservation, velocity, no-descent and stationary equations; formalize or independently review and verify on actual minimizer | R58 |
 | R60B | Actual G1 derivative | 34 samples, analytic coefficient bounds, finite projection and uniform tail imply <.82; critical existence requires <1; adapt short interface only after real bound | shared R55 bridge |
 | R60C | Exclude G1 | Apply R60B and realized R59 at actual minimizer; obtain contradictory <.82 and >.99 | R59,R60B |
 | R61 | Unconditional equality | Exact original model, witness cutoff, classification, all exclusions, single pinned toolchain; Goldberg.goldberg_final with standard axioms and green publication gate | all prior mathematical gates |

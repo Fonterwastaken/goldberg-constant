@@ -11,11 +11,7 @@ noncomputable def goldbergCyclicB (q : ℂ) : ℂ := 1 - modularLambdaH_cusp q
 
 theorem goldberg_invQParam_im_pos {q : ℂ} (hq : q ≠ 0) (hn : ‖q‖ < 1) :
     0 < (Function.Periodic.invQParam 2 q).im := by
-  rw [Function.Periodic.im_invQParam]
-  have hl := Real.log_neg (norm_pos_iff.mpr hq) hn
-  have hp := Real.pi_pos
-  have hf : -((2 : ℝ)/(2*Real.pi)) < 0 := neg_neg_of_pos (by positivity)
-  convert mul_pos_of_neg_of_neg hf hl using 1 <;> ring
+  exact Function.Periodic.im_invQParam_pos_of_norm_lt_one (by norm_num : (0 : ℝ) < 2) hn hq
 
 theorem goldberg_cusp_eq_lambda {q : ℂ} (hq : q ≠ 0) :
     modularLambdaH_cusp q = modularLambdaH (Function.Periodic.invQParam 2 q) := by
@@ -26,14 +22,13 @@ theorem goldberg_cusp_eq_lambda {q : ℂ} (hq : q ≠ 0) :
 
 theorem goldberg_cyclicB_holomorphic :
     DifferentiableOn ℂ goldbergCyclicB (ball (0 : ℂ) 1) := by
-  exact differentiableOn_const.sub modularLambdaH_cusp_differentiableOn_unitBall
+  exact modularLambdaH_cusp_differentiableOn_unitBall.const_sub (1 : ℂ)
 
 theorem goldberg_cyclicB_zero : goldbergCyclicB 0 = 1 := by
   simp [goldbergCyclicB, modularLambdaH_cusp_zero]
 
 theorem goldberg_cyclicB_deriv_zero : HasDerivAt goldbergCyclicB (-16) 0 := by
-  simpa [goldbergCyclicB] using
-    (hasDerivAt_const (0 : ℂ) (1 : ℂ)).sub modularLambdaH_cusp_hasDerivAt_zero
+  exact modularLambdaH_cusp_hasDerivAt_zero.const_sub (1 : ℂ)
 
 theorem goldberg_cyclicB_nonzero {q : ℂ} (hq : ‖q‖ < 1) :
     goldbergCyclicB q ≠ 0 := by
@@ -79,8 +74,7 @@ theorem goldberg_lambda_cusp_norm_bounds {τ : ℂ} (hτ : 1 ≤ τ.im)
     dsimp [q,t]
     rw [Complex.norm_exp]
     congr 1
-    simp [Complex.mul_re,Complex.mul_im]
-    ring
+    simp [Complex.mul_re,Complex.mul_im] <;> ring
   have h16 : ‖(16 : ℂ)*q‖ = 16*t := by rw [norm_mul,hq]; norm_num
   have hbound := modularLambdaH_norm_sub_lead_le_of_im_ge_one hτ
   change ‖modularLambdaH τ - 16*q‖ ≤ _ at hbound

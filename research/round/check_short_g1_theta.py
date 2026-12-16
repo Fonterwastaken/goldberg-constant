@@ -87,7 +87,7 @@ for i in range(4):
     for k in range(1,NK+1):
         v={j:cd(sum(ub[n]*v.get(j-n,0) for n in range(-NU,NU+1)),S*k) for j in range(-NU*NK,NU*NK+1)}
         for j in range(1,NP+1):
-            c=(2*v[j] if k==1 else 0)+sum(cd(ap[n]*abs(n)**k*v.get(j-n,0),S) for n in range(-NA,NA+1))
+            c=(2*v.get(j,0) if k==1 else 0)+sum(cd(ap[n]*abs(n)**k*v.get(j-n,0),S) for n in range(-NA,NA+1))
             total+=cd(c*jweights[j-1],S)
     outputs.append(total)
     assert total < 820000000,(i,total)

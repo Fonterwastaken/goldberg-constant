@@ -116,7 +116,7 @@ theorem normalizedLog_ray_cutoff (S : ExtremeSequence) (H : ℕ → ℂ → ℂ)
   have hdiff : Tendsto (fun n => (S.delta n*S.L n)*(A+e)-(K*A+S.delta n*E))
       atTop (𝓝 (K*e)) := by
     have h := ((extreme_delta_log_limit S).mul (tendsto_const_nhds (x:=A+e))).sub
-      (tendsto_const_nhds.add (hδ.mul (tendsto_const_nhds (x:=E))))
+      ((tendsto_const_nhds (x:=K*A)).add (hδ.mul (tendsto_const_nhds (x:=E))))
     convert h using 1 <;> simp [K] <;> ring
   have hpos := (tendsto_order.mp hdiff).1 0 (mul_pos hK he)
   filter_upwards [hpos,extreme_ordered_escape S c hc (hcx.trans hx),

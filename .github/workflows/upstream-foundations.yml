@@ -41,7 +41,7 @@ jobs:
           git -C /tmp/nwd checkout --detach FETCH_HEAD
           test "$(git -C /tmp/nwd rev-parse HEAD)" = 0a6497b0cc9ed39a6a705bf013449635894b56d0
           cp research/upstream/FoundationsAudit.lean /tmp/nwd/FoundationsAudit.lean
-          cp research/upstream/SmoothStraightening.lean /tmp/nwd/SmoothStraightening.lean
+          cp research/upstream/SmoothStraightening.lean research/upstream/UniformPrincipalCorrection.lean /tmp/nwd/
           cp research/upstream/AnnulusLift.lean /tmp/nwd/AnnulusLift.lean
           cp research/upstream/StripWidth.lean /tmp/nwd/StripWidth.lean
           cp research/upstream/PeriodicLog.lean /tmp/nwd/PeriodicLog.lean
@@ -101,6 +101,7 @@ jobs:
           # the entire job on any nonzero Lean exit or bad axiom audit.
           check_module "FoundationsAudit.lean" lake env lean FoundationsAudit.lean
           check_module "SmoothStraightening.lean" lake env lean SmoothStraightening.lean
+          check_module "UniformPrincipalCorrection.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean UniformPrincipalCorrection.lean
           check_module "AnnulusLift.lean" lake env lean -o AnnulusLift.olean AnnulusLift.lean
           check_module "StripWidth.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o StripWidth.olean StripWidth.lean
           check_module "PeriodicLog.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o PeriodicLog.olean PeriodicLog.lean
@@ -144,8 +145,8 @@ jobs:
           import re
           s=open('/tmp/foundations-audit.txt').read()
           rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
-          assert len(rows)+len(re.findall(r'does not depend on any axioms',s))==171,rows
+          assert len(rows)+len(re.findall(r'does not depend on any axioms',s))==173,rows
           for row in rows:
               assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
-          print('PASS: eight upstream statements and one hundred sixty-three additional analytic statements checked')
+          print('PASS: eight upstream statements and one hundred sixty-five additional analytic statements checked')
           PY

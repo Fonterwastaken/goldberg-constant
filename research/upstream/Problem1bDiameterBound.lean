@@ -22,11 +22,13 @@ theorem realDiskAut_maps (t : ℝ) (ht : |t| < 1) :
     MapsTo (realDiskAut t) (ball (0:ℂ) 1) (ball (0:ℂ) 1) := by
   intro z hz
   have hden := realDiskAut_den t ht hz
-  have ht2 : 0 < 1-t^2 := by nlinarith [abs_lt.mp ht |>.1,abs_lt.mp ht |>.2]
+  have htl := (abs_lt.mp ht).1
+  have htu := (abs_lt.mp ht).2
+  have ht2 : 0 < 1-t^2 := by nlinarith [mul_pos (sub_pos.mpr htu) (show 0<1+t by linarith)]
   have hz2 : 0 < 1-‖z‖^2 := by nlinarith [norm_nonneg z,mem_ball_zero_iff.mp hz]
   have h := norm_one_sub_conj_mul_sq z (-(t:ℂ))
-  simp only [map_neg,Complex.conj_ofReal,neg_mul,sub_neg_eq_add,sub_neg_eq_add,
-    norm_neg,Complex.norm_real,Real.norm_eq_abs,sq_abs] at h
+  have hc : (starRingEnd ℂ) (-(t:ℂ)) = -(t:ℂ) := by simp
+  rw [hc,neg_mul,sub_neg_eq_add,sub_neg_eq_add,norm_neg,Complex.norm_real,Real.norm_eq_abs,sq_abs] at h
   rw [mem_ball_zero_iff,realDiskAut,norm_div,div_lt_one (norm_pos_iff.mpr hden)]
   apply lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _)
   nlinarith [mul_pos hz2 ht2]
@@ -48,12 +50,10 @@ theorem realDiskAut_preimage_center (t : ℝ) (ht : |t| < 1) {z : ℂ}
   have hprod : z*(1-(t:ℂ)^2)=0 := by linear_combination hh
   have hne : 1-(t:ℂ)^2 ≠ 0 := by
     intro heq
-    have hr := congrArg Complex.re heq
-    push_cast at hr
-    simp [Complex.sub_re,Complex.pow_re] at hr
-    have ht2 : t^2 < 1 := by nlinarith [(abs_lt.mp ht).1,(abs_lt.mp ht).2,
-      mul_pos (sub_pos.mpr (abs_lt.mp ht).2) (add_pos_of_pos_of_nonneg (by norm_num : (0:ℝ)<1) (abs_nonneg t))]
-    norm_num [Complex.pow_re] at hr
+    have ht2 : t^2 < 1 := by
+      nlinarith [mul_pos (sub_pos.mpr (abs_lt.mp ht).2) (show 0<1+t by linarith [(abs_lt.mp ht).1])]
+    have heq' : ((1-t^2:ℝ):ℂ) = 0 := by exact_mod_cast heq
+    have hr : 1-t^2 = 0 := by exact_mod_cast heq'
     linarith
   exact (mul_eq_zero.mp hprod).resolve_right hne
 
@@ -127,19 +127,18 @@ theorem goldberg_diameter_log_bound (C c x s : ℝ)
     have hupper := norm_add_le (m:ℂ) ((k:ℂ)*realDiskAut t z)
     rw [norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hm,
       Complex.norm_real,Real.norm_eq_abs,abs_of_pos hk] at hupper
-    have hlower := norm_sub_norm_le (m:ℂ) (-(k:ℂ)*realDiskAut t z)
-    rw [norm_mul,norm_neg,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hk,
-      Complex.norm_real,Real.norm_eq_abs,abs_of_pos hm,← neg_mul,sub_neg_eq_add] at hlower
+    have hlower := norm_sub_norm_le (m:ℂ) (-((k:ℂ)*realDiskAut t z))
+    rw [norm_neg,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hk,
+      Complex.norm_real,Real.norm_eq_abs,abs_of_pos hm,sub_neg_eq_add] at hlower
     have hn : ‖A z‖=‖(m:ℂ)+(k:ℂ)*realDiskAut t z‖ := by
       dsimp [A]; rw [norm_mul,hu,one_mul]
     rw [mem_ball_zero_iff,hn]
     constructor <;> nlinarith [mul_pos hk (sub_pos.mpr hq)]
   have hAd : DifferentiableOn ℂ A (ball (0:ℂ) 1) :=
-    ((realDiskAut_holomorphic t ht).const_mul (k:ℂ) |>.const_add (m:ℂ)).const_mul u
+    (((realDiskAut_holomorphic t ht).const_mul (k:ℂ)).const_add (m:ℂ)).const_mul u
   have hA0 : A 0=u*(s:ℂ) := by
     dsimp [A]; rw [realDiskAut_center,← Complex.ofReal_mul,← Complex.ofReal_add]
-    congr 1
-    exact_mod_cast (show m+k*t=s by linarith)
+    rw [show m+k*t=s by linarith]
   have hApre (z : ℂ) (hz : z∈ball (0:ℂ) 1) (he : A z=u*(s:ℂ)) : z=0 := by
     apply realDiskAut_preimage_center t ht hz
     have hh : (m:ℂ)+(k:ℂ)*realDiskAut t z=(s:ℂ) :=
@@ -163,8 +162,7 @@ theorem goldberg_diameter_log_bound (C c x s : ℝ)
       exact_mod_cast hcoord
     dsimp [A]
     rw [hcoordC,← Complex.ofReal_mul,← Complex.ofReal_add]
-    congr 1
-    exact_mod_cast (show m+k*v=x by linarith)
+    rw [show m+k*v=x by linarith]
   let F : ℂ → ℂ := f ∘ A
   have hFd : DifferentiableOn ℂ F (ball (0:ℂ) 1) := hd.comp hAd (fun z hz => (hAmap z hz).1)
   have hF0 : F 0=1 := by dsimp [F]; rw [hA0,h1]

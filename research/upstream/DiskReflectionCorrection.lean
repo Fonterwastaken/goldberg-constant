@@ -3,8 +3,8 @@ import NoWanderingDomains.QC.MRMT.Uniqueness
 import Mathlib.Analysis.Complex.RemovableSingularity
 
 namespace NoWanderingDomains
-open Complex Metric Set Filter
-open scoped ComplexConjugate Topology
+open Complex Metric Set Filter MeasureTheory
+open scoped ComplexConjugate Topology ContDiff ENNReal NNReal
 noncomputable section
 
 def r81_J (z : ℂ) : ℂ := conj (z⁻¹)
@@ -239,6 +239,169 @@ theorem r81_disk_of_commutes (e : ℂ ≃ₜ ℂ) (h0 : e 0=0)
     simpa using forward e.symm hi0 hic (e z) hz
   · exact forward e h0 hc z
 
+
+theorem r81_normalized_displacement (ψ : ℂ → ℂ) (ε : ℝ)
+    (hε : 0≤ε) (hε' : ε≤1/4)
+    (h0 : ‖ψ 0‖≤ε) (h1 : ‖ψ 1-1‖≤ε)
+    (z : ℂ) (hz : ‖z‖≤1) (h : ‖ψ z-z‖≤ε) :
+    ‖(ψ z-ψ 0)/(ψ 1-ψ 0)-z‖≤8*ε := by
+  let d := ψ 1-ψ 0
+  have hd : ‖d-1‖≤2*ε := by
+    have he : d-1=(ψ 1-1)-ψ 0 := by dsimp [d]; ring
+    rw [he]
+    exact (norm_sub_le _ _).trans (by linarith only [h0,h1])
+  have hd' : 1/2≤‖d‖ := by
+    have hh := norm_sub_le d (d-1)
+    rw [sub_sub_cancel,norm_one] at hh
+    linarith only [hh,hd,hε']
+  have hdn : d≠0 := norm_pos_iff.mp (by linarith only [hd'])
+  have he : (ψ z-ψ 0)/d-z=((ψ z-z)-ψ 0-z*(d-1))/d := by
+    field_simp [hdn] <;> ring
+  change ‖(ψ z-ψ 0)/d-z‖≤_
+  rw [he,norm_div]
+  have hnum : ‖(ψ z-z)-ψ 0-z*(d-1)‖≤4*ε := by
+    have hprod : ‖z*(d-1)‖≤2*ε := by
+      rw [norm_mul]
+      simpa only [one_mul] using mul_le_mul hz hd (norm_nonneg _) (by norm_num : (0:ℝ)≤1)
+    calc
+      _ ≤ ‖(ψ z-z)-ψ 0‖+‖z*(d-1)‖ := norm_sub_le _ _
+      _ ≤ (‖ψ z-z‖+‖ψ 0‖)+‖z*(d-1)‖ :=
+        add_le_add_right (norm_sub_le _ _) _
+      _ ≤ 4*ε := by linarith only [h,h0,hprod]
+  apply (div_le_iff₀ (by linarith only [hd'] : 0<‖d‖)).2
+  have hb := mul_le_mul_of_nonneg_left hd' (by linarith only [hε] : 0≤8*ε)
+  linarith only [hnum,hb]
+
+
+
+/-- Actual normalized disk straightening for a smooth compact
+reflection-symmetric Beltrami coefficient. The existence of the
+disk-preserving map, its holomorphic straightening and its
+quantitative displacement are conclusions. The construction of
+the specific small surgery coefficient remains a separate input. -/
+theorem r81_actual_disk_straightening {k R : ℝ} (hk0 : 0≤k) (hk : k<1) :
+    ∃ L : ℝ, 0≤L ∧ ∀ (δ : ℝ), 0≤δ → δ≤k → L*δ≤1/4 →
+      ∀ (b : BeltramiCoeff) (g : ℂ → ℂ),
+      eLpNormEssSup b.μ volume≤ENNReal.ofReal δ →
+      (∀ z : ℂ,R<‖z‖ → b.μ z=0) →
+      ContDiff ℝ ∞ b.μ → HasCompactSupport b.μ →
+      (∀ z,‖b.μ z‖<1) →
+      (∀ z≠0,b.μ z=(z/conj z)^2*conj (b.μ (r81_J z))) →
+      (∀ z∈ball (0:ℂ) 1,DifferentiableAt ℝ g z) →
+      (∀ z∈ball (0:ℂ) 1,dzbar g z=b.μ z*dz g z) →
+      ∃ e : ℂ ≃ₜ ℂ,
+        e 0=0 ∧ e 1=1 ∧
+        (∀ z,‖e z‖<1 ↔ ‖z‖<1) ∧
+        (∀ z, DifferentiableAt ℝ e z) ∧
+        (∀ z, DifferentiableAt ℝ e.symm z) ∧
+        (∀ z,dz e z≠0) ∧
+        (∀ z,dzbar e z=b.μ z*dz e z) ∧
+        DifferentiableOn ℂ (fun w => g (e.symm w)) (ball (0:ℂ) 1) ∧
+        (∀ z,‖z‖≤1 → ‖e z-z‖≤8*(L*δ)) := by
+  obtain ⟨L,hL,hest⟩ := r81_principal_linear_displacement (R := R) hk0 hk
+  refine ⟨L,hL,?_⟩
+  intro δ hδ0 hδ hsmall b g hbound hsupp hsm hc hμ hsym hg hgb
+  obtain ⟨f,hf,hf1,hdet,hdz⟩ := exists_contDiffOne_principalSolution b hsm hc
+  have hh := hf.isHomeomorph
+  let e0 : ℂ ≃ₜ ℂ := hh.homeomorph f
+  have he0 : (e0 : ℂ → ℂ)=f := by
+    funext z
+    exact IsHomeomorph.homeomorph_apply f hh z
+  have hC1 : ContDiff ℝ 1 (e0 : ℂ → ℂ) := by rw [he0]; exact hf1
+  have hdet0 : ∀ z,0<(fderiv ℝ (e0 : ℂ → ℂ) z).det := by rw [he0]; exact hdet
+  have hInv := r81_smooth_inverse e0 hC1 hdet0
+  let d : ℂ := f 1-f 0
+  have hd : d≠0 := by
+    intro h
+    exact one_ne_zero (hh.injective (sub_eq_zero.mp h))
+  let A : ℂ → ℂ := fun z => (z-f 0)/d
+  let B : ℂ → ℂ := fun z => z*d+f 0
+  have hAB : Function.LeftInverse B A := by
+    intro z
+    dsimp [A,B]
+    rw [div_mul_cancel₀ _ hd,sub_add_cancel]
+  have hBA : Function.RightInverse B A := by
+    intro z
+    dsimp [A,B]
+    rw [add_sub_cancel_right,mul_div_cancel_right₀ _ hd]
+  let a : ℂ ≃ₜ ℂ :=
+    { toEquiv := ⟨A,B,hAB,hBA⟩
+      continuous_toFun := (continuous_id.sub continuous_const).div_const d
+      continuous_invFun := (continuous_id.mul continuous_const).add continuous_const }
+  let e := e0.trans a
+  have he : (e : ℂ → ℂ)=fun z => A (f z) := by
+    funext z
+    change A (e0 z)=_
+    rw [he0]
+  have hei : (e.symm : ℂ → ℂ)=fun z => e0.symm (B z) := rfl
+  have hA (z : ℂ) : HasDerivAt A (1/d) z :=
+    ((hasDerivAt_id z).sub_const (f 0)).div_const d
+  have hB (z : ℂ) : DifferentiableAt ℂ B z := by
+    dsimp [B]
+    fun_prop
+  have hfd (z : ℂ) : DifferentiableAt ℝ f z := hf1.differentiable one_ne_zero z
+  have hed (z : ℂ) : DifferentiableAt ℝ e z := by
+    rw [he]
+    exact (differentiableAt_complex_iff_differentiableAt_real.mp
+      (hA (f z)).differentiableAt).1.comp z (hfd z)
+  have heid (z : ℂ) : DifferentiableAt ℝ e.symm z := by
+    rw [hei]
+    exact (hInv.differentiable one_ne_zero (B z)).comp z
+      (differentiableAt_complex_iff_differentiableAt_real.mp (hB z)).1
+  have h0 : e 0=0 := by
+    change A (e0 0)=0
+    rw [he0]
+    simp [A]
+  have h1 : e 1=1 := by
+    change A (e0 1)=1
+    rw [he0]
+    exact div_self hd
+  have hder (z : ℂ) : dz e z=(1/d)*dz f z ∧ dzbar e z=(1/d)*dzbar f z := by
+    rw [he]
+    have hAd := (hA (f z)).differentiableAt
+    have hAr := (differentiableAt_complex_iff_differentiableAt_real.mp hAd).1
+    have hzA := dz_eq_deriv_of_differentiableAt hAd
+    rw [(hA (f z)).deriv] at hzA
+    have hbarA := dzbar_eq_zero_of_differentiableAt hAd
+    constructor
+    · rw [dz_comp (hfd z) hAr,hzA,hbarA,zero_mul,add_zero]
+    · rw [dzbar_comp (hfd z) hAr,hzA,hbarA,zero_mul,add_zero]
+  have hdze (z : ℂ) : dz e z≠0 := by
+    rw [(hder z).1]
+    exact mul_ne_zero (div_ne_zero one_ne_zero hd) (hdz z)
+  have hfbel := r81_pointwise_beltrami hf hsm hf1
+  have hbel (z : ℂ) : dzbar e z=b.μ z*dz e z := by
+    rw [(hder z).1,(hder z).2,hfbel z]
+    ring
+  have hcomm := r81_normalized_commutes e b.μ h0 h1 hed heid hdze hμ hbel hsym
+  have hdisk := r81_disk_of_commutes e h0 hcomm
+  have himage : e '' ball (0:ℂ) 1=ball (0:ℂ) 1 := by
+    ext z
+    obtain ⟨w,rfl⟩ := e.surjective z
+    constructor
+    · rintro ⟨a,ha,hae⟩
+      have hw : a=w := e.injective hae
+      subst a
+      rw [mem_ball,dist_zero_right] at ha ⊢
+      exact (hdisk w).2 ha
+    · intro hw
+      refine ⟨w,?_,rfl⟩
+      rw [mem_ball,dist_zero_right] at hw ⊢
+      exact (hdisk w).1 hw
+  have hhol : DifferentiableOn ℂ (fun w => g (e.symm w)) (ball (0:ℂ) 1) := by
+    rw [← himage]
+    exact r59_surgery_straightening e g b.μ _ (fun z hz => hed z) hg
+      (fun z hz => heid (e z)) (fun z hz => hμ z) (fun z hz => hdze z)
+      (fun z hz => hbel z) hgb
+  have hdisp := hest δ hδ0 hδ b f hbound hsupp hf
+  refine ⟨e,h0,h1,hdisk,hed,heid,hdze,hbel,hhol,?_⟩
+  intro z hz
+  have h0' : ‖f 0‖≤L*δ := by simpa using hdisp 0
+  have hh := r81_normalized_displacement f (L*δ) (mul_nonneg hL hδ0)
+    hsmall h0' (hdisp 1) z hz (hdisp z)
+  rw [he]
+  exact hh
+
 end
 end NoWanderingDomains
 
@@ -253,3 +416,6 @@ end NoWanderingDomains
 
 #print axioms NoWanderingDomains.r81_J_fixed_circle
 #print axioms NoWanderingDomains.r81_disk_of_commutes
+
+#print axioms NoWanderingDomains.r81_normalized_displacement
+#print axioms NoWanderingDomains.r81_actual_disk_straightening

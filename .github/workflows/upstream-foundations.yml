@@ -41,6 +41,7 @@ jobs:
           mkdir -p /tmp/nwd/Goldberg
           cp Goldberg/Model.lean /tmp/nwd/Goldberg/Model.lean
           cp research/upstream/ConfigurationLift.lean /tmp/nwd/ConfigurationLift.lean
+          cp research/upstream/PoissonBridge.lean /tmp/nwd/PoissonBridge.lean
       - name: Install upstream toolchain separately
         run: |
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/upstream-elan.sh
@@ -64,13 +65,14 @@ jobs:
           lake env lean -o AnnulusLift.olean AnnulusLift.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean StripWidth.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/Model.olean Goldberg/Model.lean
-          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ConfigurationLift.lean | tee -a /tmp/foundations-audit.txt
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ConfigurationLift.olean ConfigurationLift.lean | tee -a /tmp/foundations-audit.txt
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean PoissonBridge.lean | tee -a /tmp/foundations-audit.txt
           python3 - <<'PY'
           import re
           s=open('/tmp/foundations-audit.txt').read()
           rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
-          assert len(rows)==14,rows
+          assert len(rows)==17,rows
           for row in rows:
               assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
-          print('PASS: eight upstream statements and six Goldberg analytic bridge statements checked')
+          print('PASS: eight upstream statements and nine Goldberg analytic bridge statements checked')
           PY

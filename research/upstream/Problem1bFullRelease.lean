@@ -1,7 +1,7 @@
 import Problem1bOrderRelease
 import Problem1bBoundaryConvergence
 import Problem1bCriticalZeros
-import Problem1bSeriesProduct
+import Problem1bSeriesIdentity
 
 /- Exact release statements, not assumed results. The actual modular profile is
    specified by its classical logarithmic series. No proof placeholders here. -/
@@ -166,8 +166,16 @@ theorem rigidity_of_series_identity
     rw [hB _ hq]
     exact hN n hn w hw
 
+/-- Exact original series profile; no extra equality hypothesis. -/
+theorem rigidity_final : Rigidity := by
+  apply rigidity_of_series_identity
+  intro q hq
+  exact Goldberg1bSeries.Bseries_eq_concrete q hq
+
 end Goldberg1bRelease
 
 #print axioms Goldberg1bRelease.sharp_final
 #print axioms Goldberg1bRelease.critical_final
 #print axioms Goldberg1bRelease.rigidity_of_series_identity
+
+#print axioms Goldberg1bRelease.rigidity_final

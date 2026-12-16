@@ -41,7 +41,7 @@ jobs:
           git -C /tmp/nwd checkout --detach FETCH_HEAD
           test "$(git -C /tmp/nwd rev-parse HEAD)" = 0a6497b0cc9ed39a6a705bf013449635894b56d0
           cp research/upstream/FoundationsAudit.lean /tmp/nwd/FoundationsAudit.lean
-          cp research/upstream/SmoothStraightening.lean research/upstream/UniformPrincipalCorrection.lean research/upstream/PrincipalLinearDisplacement.lean research/upstream/ActualSmoothStraighten.lean research/upstream/DiskReflectionCorrection.lean /tmp/nwd/
+          cp research/upstream/SmoothStraightening.lean research/upstream/UniformPrincipalCorrection.lean research/upstream/PrincipalLinearDisplacement.lean research/upstream/ActualSmoothStraighten.lean research/upstream/DiskReflectionCorrection.lean research/upstream/R82ReflectedCoefficient.lean /tmp/nwd/
           cp research/upstream/AnnulusLift.lean /tmp/nwd/AnnulusLift.lean
           cp research/upstream/StripWidth.lean /tmp/nwd/StripWidth.lean
           cp research/upstream/PeriodicLog.lean /tmp/nwd/PeriodicLog.lean
@@ -104,6 +104,7 @@ jobs:
           check_module "PrincipalLinearDisplacement.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o PrincipalLinearDisplacement.olean PrincipalLinearDisplacement.lean
           check_module "ActualSmoothStraighten.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ActualSmoothStraighten.olean ActualSmoothStraighten.lean
           check_module "DiskReflectionCorrection.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o DiskReflectionCorrection.olean DiskReflectionCorrection.lean
+          check_module "R82ReflectedCoefficient.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o R82ReflectedCoefficient.olean R82ReflectedCoefficient.lean
           check_module "UniformPrincipalCorrection.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean UniformPrincipalCorrection.lean
           check_module "AnnulusLift.lean" lake env lean -o AnnulusLift.olean AnnulusLift.lean
           check_module "StripWidth.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o StripWidth.olean StripWidth.lean
@@ -148,7 +149,7 @@ jobs:
           import re
           s=open('/tmp/foundations-audit.txt').read()
           rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
-          assert len(rows)+len(re.findall(r'does not depend on any axioms',s))==189,rows
+          assert len(rows)+len(re.findall(r'does not depend on any axioms',s))==197,rows
           for row in rows:
               assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
           print('PASS: 189 pinned analytic declarations checked')

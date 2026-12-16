@@ -14,7 +14,7 @@ theorem goldberg_invQParam_im_pos {q : ℂ} (hq : q ≠ 0) (hn : ‖q‖ < 1) :
   rw [Function.Periodic.im_invQParam]
   have hl := Real.log_neg (norm_pos_iff.mpr hq) hn
   have hp := Real.pi_pos
-  have hf : -((2 : ℝ)/(2*Real.pi)) < 0 := by positivity
+  have hf : -((2 : ℝ)/(2*Real.pi)) < 0 := neg_neg_of_pos (by positivity)
   convert mul_pos_of_neg_of_neg hf hl using 1 <;> ring
 
 theorem goldberg_cusp_eq_lambda {q : ℂ} (hq : q ≠ 0) :

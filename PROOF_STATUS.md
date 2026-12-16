@@ -1,3 +1,7 @@
+# R21B update
+
+The new round-annulus candidate removes the finite-core and Dubinin proof dependencies: three additional profiles (3,1),(4,1),(4,3) are excluded by exact modular/Jensen checks, and the five-word classification is BE Corollary 5.1. See research/round/PROOF.md. All new Python checks passed locally. R21Round conditionally assembles this route and does not prove its analytic inputs. The first R21Foundations build found one rewrite issue, corrected here. Check actual CI. No independent review or unconditional final Lean theorem.
+
 # R21 update
 
 R19 and R20 compiled and passed dependency audit; publication gate failed because goldberg_final is missing. R21 adds polynomial/Fourier/interval/convolution formalization attempts and an isolated audit of a newer upstream analytic library. See research/R21_AUDIT.md. No full proof or independent review.

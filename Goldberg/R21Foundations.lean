@@ -3,7 +3,7 @@ import Goldberg.R20Blaschke
 namespace Goldberg
 noncomputable section
 
-/-- Two-point support: the numerator of the weighted Cauchy transform is 1. -/
+/-- Two-point support: numerator identity for the weighted Cauchy transform. -/
 theorem r21_two_numerator (x y l m t : ℂ)
     (hs : l+m=1) (hm : l*x+m*y=0) :
     l*(1-t*y)+m*(1-t*x)=1-t*(x+y) := by
@@ -79,6 +79,8 @@ theorem r21_fourier_majorant (a b P Q : ℂ) (R : ℝ)
   obtain ⟨ha,hb⟩ := r21_fourier_inversion a b (R:ℂ) P Q hp hq
   have hna := congrArg (fun z : ℂ => ‖z‖) ha
   have hnb := congrArg (fun z : ℂ => ‖z‖) hb
+  change ‖a*(1-(R:ℂ)^4)‖ = ‖Q-(R:ℂ)^2*P‖ at hna
+  change ‖b*(1-(R:ℂ)^4)‖ = ‖(R:ℂ)^2*Q-P‖ at hnb
   rw [hcast,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hden] at hna hnb
   have h1 := norm_sub_le Q ((R:ℂ)^2*P)
   have h2 := norm_sub_le ((R:ℂ)^2*Q) P

@@ -19,6 +19,7 @@ on:
       - 'research/check_clark_boxes.py'
       - 'research/g8-jensen-certificate.zip'
       - 'research/G1/**'
+      - 'research/round/**'
       - 'research/verify_r17.sh'
       - 'research/lean_release_gate.sh'
   workflow_dispatch:
@@ -65,6 +66,8 @@ jobs:
           python3 research/G1/cert_modular_g1.py
           python3 research/G1/check_derivative.py
           python3 research/G1/check_four_boxes.py
+          python3 research/round/cert_extra.py
+          python3 research/round/check_extra.py
       - name: Check proof placeholders
         run: |
           if grep -En '(^|[[:space:]])(sorry|admit|axiom)([[:space:]]|$)' Goldberg.lean Goldberg/*.lean; then exit 1; fi
@@ -87,7 +90,7 @@ jobs:
       - name: Audit active theorem dependencies
         run: |
           set -o pipefail
-          for m in Reduction Bounds Arithmetic Witness R8 R9 R11 R12 R13 R14 R14ABC R14D R17Collision R17 R19Stationary R19Complex R20Blaschke R21Foundations; do
+          for m in Reduction Bounds Arithmetic Witness R8 R9 R11 R12 R13 R14 R14ABC R14D R17Collision R17 R19Stationary R19Complex R20Blaschke R21Foundations R21Round; do
             lake env lean "Goldberg/$m.lean" | tee "$m-axioms.txt"
           done
           if grep -q 'sorryAx' *-axioms.txt; then exit 1; fi

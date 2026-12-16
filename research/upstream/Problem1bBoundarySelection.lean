@@ -1,5 +1,4 @@
 import Problem1bActualRays
-import Problem1bCriticalScale
 
 namespace Goldberg1bBoundary
 open Filter Set Metric Complex NoWanderingDomains

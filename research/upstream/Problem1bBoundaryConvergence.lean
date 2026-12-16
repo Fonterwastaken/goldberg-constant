@@ -1,4 +1,5 @@
 import Problem1bBoundarySelection
+import Problem1bLocalUniform
 
 namespace Goldberg1bPortable
 open Filter Set Metric Complex NoWanderingDomains Goldberg1bBoundary
@@ -132,7 +133,8 @@ theorem boundary_coordinate_compact (S : ExtremeSequence) (K : Set ℂ)
   have hh := norm_sub_norm_le (boundaryCoordinate S n z) ((1-z)/(1+z))
   have hd : ‖boundaryCoordinate S n z-(1-z)/(1+z)‖<r-t := by
     simpa [dist_eq_norm,norm_sub_rev] using hn z hz
-  exact mem_closedBall_zero_iff.mpr (by linarith [hmax hz])
+  have htz : ‖(1-z)/(1+z)‖ ≤ t := hmax hz
+  exact mem_closedBall_zero_iff.mpr (by linarith [htz])
 
 theorem boundary_physical_inverse (S : ExtremeSequence) :
     ∀ᶠ n in atTop, ∀ w∈halfU, boundaryCoordinate S n w∈diskU →

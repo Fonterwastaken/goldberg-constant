@@ -32,7 +32,7 @@ theorem criticalScaled_deriv2 (S : ExtremeSequence) (n : ℕ) (w : ℂ)
     have hc : ContinuousAt (fun z : ℂ => z/(S.L n:ℂ)) w := by fun_prop
     filter_upwards [hc.preimage_mem_nhds (disk_open.mem_nhds hw)] with z hz
     exact (criticalScaled_hasDerivAt S n z hL hz).deriv.symm
-  have hh := h.congr_of_eventuallyEq he
+  have hh := h.congr_of_eventuallyEq he.symm
   rw [hh.deriv]
   simp only [div_eq_mul_inv,mul_inv_rev,one_mul]
   ring

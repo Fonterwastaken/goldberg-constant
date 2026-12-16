@@ -11,7 +11,7 @@ on:
       - '.github/workflows/problem-1b-subordination.yml'
   workflow_dispatch:
 concurrency:
-  group: goldberg-1b-periodic-${{ github.ref }}
+  group: goldberg-1b-subordination-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read

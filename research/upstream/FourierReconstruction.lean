@@ -7,13 +7,14 @@ open Complex Set MeasureTheory AddCircle
 open scoped ComplexConjugate
 noncomputable section
 
+local instance : Fact (0<(1:ℝ)) := ⟨by norm_num⟩
+
 /-- Connect the exact integrals used throughout R55 with the
 Mathlib Fourier coefficients of the corresponding continuous
 function on the circle. -/
 theorem r63_circle_coeff (f : ℝ → ℂ) (n : ℤ) :
     fourierCoeff (T := (1:ℝ)) (AddCircle.liftIco 1 0 f) n =
       r55_coeff f n := by
-  letI : Fact (0<(1:ℝ)) := ⟨by norm_num⟩
   rw [fourierCoeff_eq_intervalIntegral _ _ 0]
   simp only [one_div,inv_one,one_smul,zero_add]
   unfold r55_coeff
@@ -45,7 +46,7 @@ theorem r63_geometric_coeff (A : ℤ → ℂ) (M q : ℝ)
   · apply (summable_nat_add_iff 1).1
     apply hg.of_nonneg_of_le (fun _ => norm_nonneg _)
     intro n
-    have h := hb (-((n+1:ℕ):ℤ)) (by exact_mod_cast neg_ne_zero.mpr (show (n:ℤ)+1≠0 by omega))
+    have h := hb (-((n+1:ℕ):ℤ)) (by omega)
     simpa using h
 
 /-- Pointwise reconstruction of the actual function from its
@@ -56,7 +57,6 @@ theorem r63_reconstruct (f : ℝ → ℂ) (hf : ContinuousOn f (Icc 0 1))
     (hs : Summable (fun n : ℤ => ‖r55_coeff f n‖))
     (x : ℝ) (hx : x∈Ico (0:ℝ) 1) :
     HasSum (fun n : ℤ => r55_coeff f n*r55_phase (-n) x) (f x) := by
-  letI : Fact (0<(1:ℝ)) := ⟨by norm_num⟩
   let F : C(AddCircle (1:ℝ),ℂ) :=
     ⟨AddCircle.liftIco 1 0 f,AddCircle.liftIco_zero_continuous hper hf⟩
   have he (n : ℤ) : fourierCoeff F n=r55_coeff f n :=

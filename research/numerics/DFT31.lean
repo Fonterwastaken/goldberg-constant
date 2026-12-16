@@ -230,9 +230,7 @@ private def eInv (n : ℕ) (p m : ℚ) : Expr :=
 def inverse (n : ℕ) (p m : ℝ) : ℝ := 2*(qR n*m-qR n^3*p)/(1-qR n^4)
 private theorem evInv (n : ℕ) (p m : ℚ) :
     ev (eInv n p m)=inverse n (p:ℝ) (m:ℝ) := by
-  simp [ev,eInv,eQ,c,ePi,MathConst.toReal,inverse,qR]
-  push_cast
-  ring_nf
+  simp [ev,eInv,eQ,c,ePi,MathConst.toReal,inverse,qR] <;> push_cast <;> ring_nf
 
 private def errQ : ℚ := 513/1000000
 private theorem inv_sound (s : Bool) (n : ℕ)

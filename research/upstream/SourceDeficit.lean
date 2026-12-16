@@ -33,6 +33,7 @@ theorem r62_nonnegative_coeff (v : ℝ → ℝ)
     (f := fun x : ℝ => (v x:ℂ)*r55_phase n x) (by norm_num)).trans_eq ?_
   apply intervalIntegral.integral_congr
   intro x hx
+  change ‖(v x:ℂ)*r55_phase n x‖=v x
   rw [norm_mul,r55_phase_norm,mul_one,Complex.norm_real,Real.norm_eq_abs]
   exact abs_of_nonneg (hv x (by simpa [uIcc_of_le (show (0:ℝ)≤1 by norm_num)] using hx))
 
@@ -162,7 +163,8 @@ theorem r62_actual_deficit {h : ℝ} (hh : 0<h) (u : ℂ → ℂ)
     (by rw [intervalIntegral.integral_neg]; simpa [fp] using hmplus)
     n hn.ne'
   have hneg : r55_coeff (fun x => ((-(fp x).re:ℝ):ℂ)) n = -P := by
-    unfold r55_coeff P
+    dsimp only [P]
+    unfold r55_coeff
     simp only [Complex.ofReal_neg,neg_mul,intervalIntegral.integral_neg]
   have hP : ‖P‖≤Cplus := by rwa [hneg,norm_neg] at hPr
   have hM : ‖M‖≤Cminus := r62_upper_deficit (fun x => (fm x).re)
@@ -180,12 +182,12 @@ theorem r62_actual_deficit {h : ℝ} (hh : 0<h) (u : ℂ → ℂ)
     push_cast
     ring
   have hex' : Complex.exp (-(2*(Real.pi:ℂ))*((-n:ℤ):ℂ)*(y:ℂ))=((q:ℂ)⁻¹) := by
-    rw [← Complex.exp_neg,← hex]
+    rw [← hex,← Complex.exp_neg]
     congr 1
     push_cast
     ring
   have hem : Complex.exp (-(2*(Real.pi:ℂ))*(n:ℂ)*((-y:ℝ):ℂ))=((q:ℂ)⁻¹) := by
-    rw [← Complex.exp_neg,← hex]
+    rw [← hex,← Complex.exp_neg]
     congr 1
     push_cast
     ring
@@ -251,7 +253,7 @@ theorem r62_deficit_edge (h H t : ℝ) (hh : 0<h)
     norm_num at hp
     linarith only [hp]
   have hcl : h∈closure (Ioo (0:ℝ) h) := by
-    rw [closure_Ioo hh.ne']
+    rw [closure_Ioo hh.ne]
     exact ⟨hh.le,le_rfl⟩
   let fa : ℝ → ℝ := fun y => 4*Real.pi*(q y*(H-y+t)+q y^3*(H-y-t))/(1-q y^4)
   let fb : ℝ → ℝ := fun y => 4*Real.pi*(q y*(H-y-t)+q y^3*(H-y+t))/(1-q y^4)
@@ -363,7 +365,7 @@ theorem r62_normalized_strip_map {h H : ℝ} (hh : 0<h) (F : ℂ → ℂ)
       have hh' := mul_pos (by positivity : 0<2*Real.pi) (show 0< -(H-y-c.im) by linarith)
       linarith only [h1,hh']
   have hcl : h∈closure (Ioo (0:ℝ) h) := by
-    rw [closure_Ioo hh.ne']
+    rw [closure_Ioo hh.ne]
     exact ⟨hh.le,le_rfl⟩
   have ht : |c.im|≤H-h :=
     ContinuousWithinAt.closure_le hcl continuous_const.continuousWithinAt

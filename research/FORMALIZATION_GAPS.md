@@ -15,3 +15,5 @@ Formalization dependencies still required:
 R17Collision is the elementary complex-norm part of the proof and R17 uses its conclusion rather than assuming the 0.99 inequality. The new CI tests must be observed; no success is claimed before actual logs. The standard library Python scripts independently regenerate enclosures, not kernel proofs of their correctness.
 
 External review: request specific criticism of R17 §§3,5,6,8 and G8. A public GitHub commit is not peer review and does not guarantee priority. No announcement, journal submission or email is authorized by this commit.
+
+R19: the real stationary-root implication is now implemented in Goldberg/R19Stationary.lean (verify its CI); the analytic derivation and connection to the configuration remain required. The exact final gate is enforced at the end of research CI.

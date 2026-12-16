@@ -1,3 +1,7 @@
+# R19 update
+
+R17 research CI passed: https://github.com/Fonterwastaken/goldberg-constant/actions/runs/49684589514. R19 adds a formalization attempt for the stationary real quadratic and enforces the actual final theorem gate in CI. The gate is expected to fail until the unconditional theorem exists. See research/R19_AUDIT.md. No solved-problem announcement.
+
 # Current proof status — R17
 
 **Complete analytic-computational proof candidate, not independently reviewed and not fully Lean-formalized.** Do not announce the conjecture as solved or fully Lean-verified. R14D CI passed (49679854053). The R17 manuscript combines G1 and G8 with the earlier reduction. See research/R17_PROOF.md and research/FORMALIZATION_GAPS.md. The new Lean modules address elementary collision geometry and conditional assembly; the key analytic premises remain explicit. Actual build status is in Actions. The release gate requires the unconditional theorem.

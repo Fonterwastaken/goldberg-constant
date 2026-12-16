@@ -20,6 +20,7 @@ on:
       - 'research/g8-jensen-certificate.zip'
       - 'research/G1/**'
       - 'research/verify_r17.sh'
+      - 'research/lean_release_gate.sh'
   workflow_dispatch:
 permissions:
   contents: read
@@ -86,7 +87,10 @@ jobs:
       - name: Audit active theorem dependencies
         run: |
           set -o pipefail
-          for m in Reduction Bounds Arithmetic Witness R8 R9 R11 R12 R13 R14 R14ABC R14D R17Collision R17; do
+          for m in Reduction Bounds Arithmetic Witness R8 R9 R11 R12 R13 R14 R14ABC R14D R17Collision R17 R19Stationary; do
             lake env lean "Goldberg/$m.lean" | tee "$m-axioms.txt"
           done
           if grep -q 'sorryAx' *-axioms.txt; then exit 1; fi
+      - name: Publication gate (unconditional theorem required)
+        run: |
+          bash research/lean_release_gate.sh

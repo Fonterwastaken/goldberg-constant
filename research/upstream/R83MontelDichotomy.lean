@@ -277,6 +277,95 @@ theorem r83_ball_dichotomy {f : ℕ → ℂ → ℂ} {c : ℂ} {r : ℝ}
 
 
 
+/-- Any spherical limit of actual holomorphic maps omitting 0 and 1
+has, locally, either only finite values or only infinite values.
+The local subsequence is used solely to identify the original limit. -/
+theorem r83_limit_local {f : ℕ → ℂ → ℂ} {g : ℂ → ℂ̂} {U : Set ℂ}
+    (hU : IsOpen U) (hf : ∀ n,DifferentiableOn ℂ (f n) U)
+    (ho : ∀ n z,z∈U → f n z≠0 ∧ f n z≠1)
+    (hlim : TendstoLocallyUniformlyOn (fun n z => (f n z:ℂ̂)) g atTop U)
+    (z : ℂ) (hz : z∈U) :
+    ∃ r : ℝ, 0<r ∧ ball z r ⊆ U ∧
+      ((∀ w∈ball z r,g w=∞) ∨ (∀ w∈ball z r,g w≠∞)) := by
+  obtain ⟨r,hr,hsub⟩ := Metric.isOpen_iff.mp hU z hz
+  obtain ⟨φ,hφ,h⟩ := r83_ball_dichotomy (fun n => (hf n).mono hsub)
+    (fun n w hw => ho n w (hsub hw))
+  refine ⟨r,hr,hsub,?_⟩
+  rcases h with h|⟨F,hF⟩
+  · left
+    intro w hw
+    exact tendsto_nhds_unique ((hlim.tendsto_at (hsub hw)).comp hφ.tendsto_atTop)
+      (h.tendsto_at hw)
+  · right
+    intro w hw
+    have he := tendsto_nhds_unique ((hlim.tendsto_at (hsub hw)).comp hφ.tendsto_atTop)
+      ((tendstoLocallyUniformlyOn_coe hF).tendsto_at hw)
+    rw [he]
+    exact OnePoint.coe_ne_infty _
+
+/-- Spherical limit finite on an enclosing circle, using only
+the actual boundary obstruction to uniform escape. The obstruction
+is supplied for Goldberg configurations by R46InfinityExclusion. -/
+theorem r83_no_infty_on_circle {f : ℕ → ℂ → ℂ} {g : ℂ → ℂ̂} {U : Set ℂ}
+    (hU : IsOpen U) (hf : ∀ n,DifferentiableOn ℂ (f n) U)
+    (ho : ∀ n z,z∈U → f n z≠0 ∧ f n z≠1)
+    (hlim : TendstoLocallyUniformlyOn (fun n z => (f n z:ℂ̂)) g atTop U)
+    (R : ℝ) (hR : 0<R) (hsub : sphere (0:ℂ) R ⊆ U)
+    (hboundary : ∀ n,∃ z∈sphere (0:ℂ) R,‖f n z‖≤1) :
+    ∀ z∈sphere (0:ℂ) R,g z≠∞ := by
+  let V : Set ℂ := {z | z∈U ∧ g z=∞}
+  let W : Set ℂ := {z | z∈U ∧ g z≠∞}
+  have hV : IsOpen V := by
+    apply Metric.isOpen_iff.mpr
+    intro z hz
+    obtain ⟨r,hr,hs,h⟩ := r83_limit_local hU hf ho hlim z hz.1
+    refine ⟨r,hr,?_⟩
+    rcases h with h|h
+    · exact fun w hw => ⟨hs hw,h w hw⟩
+    · exact False.elim (h z (mem_ball_self hr) hz.2)
+  have hW : IsOpen W := by
+    apply Metric.isOpen_iff.mpr
+    intro z hz
+    obtain ⟨r,hr,hs,h⟩ := r83_limit_local hU hf ho hlim z hz.1
+    refine ⟨r,hr,?_⟩
+    rcases h with h|h
+    · exact False.elim (hz.2 (h z (mem_ball_self hr)))
+    · exact fun w hw => ⟨hs hw,h w hw⟩
+  have hdis : Disjoint V W := by
+    rw [Set.disjoint_left]
+    exact fun z hz hw => hw.2 hz.2
+  have hcov : sphere (0:ℂ) R ⊆ V ∪ W := by
+    intro z hz
+    by_cases h : g z=∞
+    · exact Or.inl ⟨hsub hz,h⟩
+    · exact Or.inr ⟨hsub hz,h⟩
+  have hconn : IsPreconnected (sphere (0:ℂ) R) :=
+    isPreconnected_sphere (by rw [Complex.rank_real_complex]; norm_num) 0 R
+  rcases hconn.subset_or_subset hV hW hdis hcov with hbad|hgood
+  · exfalso
+    have hu := (tendstoLocallyUniformlyOn_iff_forall_isCompact hU).mp hlim
+      (sphere (0:ℂ) R) hsub (isCompact_sphere _ _)
+    have hε := (Metric.tendstoUniformlyOn_iff.mp hu) 1 (by norm_num)
+    obtain ⟨N,hN⟩ := Filter.eventually_atTop.mp hε
+    obtain ⟨z,hz,hzN⟩ := hboundary N
+    have hh := hN N le_rfl z hz
+    have hz' : g z=∞ := (hbad hz).2
+    rw [hz'] at hh
+    have hd : dist ((f N z:ℂ):ℂ̂) (∞:ℂ̂)=chordalDistInfty (f N z) := rfl
+    have hdist : dist ((f N z:ℂ):ℂ̂) (∞:ℂ̂)<1 := by
+      simpa only [dist_comm] using hh
+    rw [hd,chordalDistInfty] at hdist
+    have hpos : 0<Real.sqrt (1+‖f N z‖^2) := Real.sqrt_pos.mpr (by positivity)
+    have hsq : (Real.sqrt (1+‖f N z‖^2))^2=1+‖f N z‖^2 := Real.sq_sqrt (by positivity)
+    have hlt := (div_lt_iff₀ hpos).mp hdist
+    have hzsq := pow_le_pow_left₀ (norm_nonneg _) hzN 2
+    nlinarith only [hlt,hsq,hzsq,sq_nonneg (Real.sqrt (1+‖f N z‖^2)-2)]
+  · exact fun z hz => (hgood hz).2
+
+
 end NoWanderingDomains
 
 #print axioms NoWanderingDomains.r83_ball_dichotomy
+
+#print axioms NoWanderingDomains.r83_limit_local
+#print axioms NoWanderingDomains.r83_no_infty_on_circle

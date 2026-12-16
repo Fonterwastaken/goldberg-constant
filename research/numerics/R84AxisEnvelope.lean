@@ -26,9 +26,10 @@ theorem r84_axis_im_formula (b a L x y : ℝ)
   have hden : 0<Complex.normSq (1+t) := by
     rw [Complex.normSq_pos]
     intro h
-    have hh := congrArg Complex.im h
-    simp [Complex.add_im,hi] at hh
-    linarith only [mul_pos he hc,hh]
+    have hh : t.im=0 := by
+      simpa only [Complex.add_im,Complex.one_im,zero_add,Complex.zero_im] using congrArg Complex.im h
+    rw [hi] at hh
+    exact (ne_of_gt (mul_pos he hc)) hh
   have hD : Complex.normSq (1+t)=1+e^2-2*e*Real.sin (L*y) := by
     rw [Complex.normSq_apply]
     simp only [Complex.add_re,Complex.add_im,Complex.one_re,Complex.one_im,zero_add,hr,hi]
@@ -276,6 +277,21 @@ theorem r84_outer_lines :
   exact ⟨hY,hhalf (2/5) (by linarith) hY hcos hsin,
     hhalf (-(2/5)) (by linarith) (by linarith) hcos' hsin'⟩
 
+/-- Actual modular Fourier boxes, with no supplied line, coefficient,
+DFT or inversion hypotheses. The result is a target-log statement;
+identifying a general source configuration still requires monodromy. -/
+theorem r84_actual_boxes :
+    ∃ k : ℤ, ∃ g : ℂ → ℂ,
+      DifferentiableOn ℂ g (goldberg_horizStrip r66_H21) ∧
+      (∀ z∈goldberg_horizStrip r66_H21,g (z+1)=g z) ∧
+      (∀ z∈goldberg_horizStrip r66_H21,
+        Complex.exp (g z+(k:ℂ)*(2*(Real.pi:ℂ)*Complex.I)*z)=modularLambdaH (r66_T21 z)) ∧
+      ((DFT65_21.lowerQ false 0:ℝ)≤r79_A g false 0 ∧ r79_A g false 0≤(DFT65_21.upperQ false 0:ℝ)) ∧
+      (∀ s n, 0<n → n≤16 →
+        (DFT65_21.lowerQ s n:ℝ)≤r79_A g s n ∧ r79_A g s n≤(DFT65_21.upperQ s n:ℝ)) := by
+  obtain ⟨hY,hplus,hminus⟩ := r84_outer_lines
+  exact r84_boxes_from_lines hY hplus hminus
+
 end R79Profile21
 
 /-- Kernel-checkable scalar geometry for the actual profile 32. -/
@@ -368,6 +384,21 @@ theorem r84_outer_lines :
   exact ⟨hY,hhalf (1/4) (by linarith) hY hcos hsin,
     hhalf (-(1/4)) (by linarith) (by linarith) hcos' hsin'⟩
 
+/-- Actual modular Fourier boxes, with no supplied line, coefficient,
+DFT or inversion hypotheses. The result is a target-log statement;
+identifying a general source configuration still requires monodromy. -/
+theorem r84_actual_boxes :
+    ∃ k : ℤ, ∃ g : ℂ → ℂ,
+      DifferentiableOn ℂ g (goldberg_horizStrip r64_H31) ∧
+      (∀ z∈goldberg_horizStrip r64_H31,g (z+1)=g z) ∧
+      (∀ z∈goldberg_horizStrip r64_H31,
+        Complex.exp (g z+(k:ℂ)*(2*(Real.pi:ℂ)*Complex.I)*z)=modularLambdaH (r66_T32 z)) ∧
+      ((DFT65_32.lowerQ false 0:ℝ)≤r79_A g false 0 ∧ r79_A g false 0≤(DFT65_32.upperQ false 0:ℝ)) ∧
+      (∀ s n, 0<n → n≤16 →
+        (DFT65_32.lowerQ s n:ℝ)≤r79_A g s n ∧ r79_A g s n≤(DFT65_32.upperQ s n:ℝ)) := by
+  obtain ⟨hY,hplus,hminus⟩ := r84_outer_lines
+  exact r84_boxes_from_lines hY hplus hminus
+
 end R79Profile32
 
 end
@@ -380,3 +411,7 @@ end NoWanderingDomains
 #print axioms NoWanderingDomains.r84_geometry32
 #print axioms NoWanderingDomains.R79Profile21.r84_outer_lines
 #print axioms NoWanderingDomains.R79Profile32.r84_outer_lines
+
+#print axioms NoWanderingDomains.R79Profile21.r84_actual_boxes
+
+#print axioms NoWanderingDomains.R79Profile32.r84_actual_boxes

@@ -21,7 +21,8 @@ theorem goldberg_schottky_ball (M : ℝ) (hM : 0 ≤ M) :
     rw [mem_ball,dist_eq_norm]
     have he : A w-c=(R:ℂ)*w := by dsimp [A]; ring
     rw [he,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hR]
-    exact (mul_lt_iff_lt_one_right hR).mpr (mem_ball_zero_iff.mp hw)
+    have hh := mem_ball_zero_iff.mp hw
+    nlinarith [mul_pos hR (sub_pos.mpr hh)]
   let g : ℂ → ℂ := f ∘ A
   have hg : DifferentiableOn ℂ g (ball (0 : ℂ) 1) := hd.comp hA.differentiableOn hmap
   have hgn (w : ℂ) (hw : w ∈ ball (0 : ℂ) 1) : g w ≠ 0 ∧ g w ≠ 1 := hn _ (hmap hw)
@@ -130,9 +131,86 @@ theorem goldberg_family_bound_compact {U K : Set ℂ} (hU : IsOpen U)
   have hcast : (m:ℝ) ≤ (φ k:ℝ) := by exact_mod_cast hkm
   linarith [hlarge (φ k)]
 
+/-- Uniform compact-to-compact Schottky estimate, even when the point
+    with bounded value varies with the function. -/
+theorem goldberg_schottky_compact {U K : Set ℂ} (hU : IsOpen U)
+    (hconn : IsPreconnected U) (hK : IsCompact K) (hKU : K ⊆ U)
+    (M : ℝ) (hM : 0 ≤ M) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ f : ℂ → ℂ, DifferentiableOn ℂ f U →
+      (∀ z ∈ U, f z ≠ 0 ∧ f z ≠ 1) →
+      (∃ p ∈ K, ‖f p‖ ≤ M) → ∀ z ∈ K, ‖f z‖ ≤ C := by
+  classical
+  by_contra hn
+  have hfail (n : ℕ) : ∃ f : ℂ → ℂ, DifferentiableOn ℂ f U ∧
+      (∀ z ∈ U, f z ≠ 0 ∧ f z ≠ 1) ∧
+      (∃ p ∈ K, ‖f p‖ ≤ M) ∧ ∃ z ∈ K, (n:ℝ) < ‖f z‖ := by
+    by_contra he
+    apply hn
+    refine ⟨n,Nat.cast_nonneg n,?_⟩
+    intro f hd hf hp z hz
+    exact le_of_not_gt (fun h => he ⟨f,hd,hf,hp,z,hz,h⟩)
+  choose f hd hf hp hz using hfail
+  choose p hpK hpM using hp
+  choose z hzK hzLarge using hz
+  obtain ⟨x,hx,φ,hφ,hlim⟩ := hK.tendsto_subseq (x := p) hpK
+  obtain ⟨R,hR,hRU⟩ := Metric.isOpen_iff.mp hU x (hKU hx)
+  obtain ⟨D,hD,hDb⟩ := goldberg_schottky_ball M hM
+  obtain ⟨N,hN⟩ := Filter.eventually_atTop.mp
+    (hlim.eventually_mem (Metric.ball_mem_nhds x (show 0<R/4 by positivity)))
+  let F : Set (ℂ → ℂ) := {g | ∃ k : ℕ, N ≤ k ∧ g = f (φ k)}
+  have hholF : ∀ g ∈ F, DifferentiableOn ℂ g U := by
+    rintro g ⟨k,_,rfl⟩
+    exact hd (φ k)
+  have homitF : ∀ g ∈ F, ∀ w ∈ U, g w ≠ 0 ∧ g w ≠ 1 := by
+    rintro g ⟨k,_,rfl⟩
+    exact hf (φ k)
+  have hcenter : ∀ g ∈ F, ‖g x‖ ≤ D := by
+    rintro g ⟨k,hk,rfl⟩
+    have hdist : dist (p (φ k)) x < R/4 := hN k hk
+    have hsub : ball (p (φ k)) (R/2) ⊆ U := by
+      intro w hw
+      apply hRU
+      rw [mem_ball] at hw ⊢
+      linarith [dist_triangle w (p (φ k)) x]
+    apply hDb (f (φ k)) (p (φ k)) (R/2) (half_pos hR)
+      ((hd (φ k)).mono hsub) (fun w hw => hf (φ k) w (hsub hw)) (hpM (φ k)) x
+    rw [mem_closedBall,dist_comm]
+    linarith
+  obtain ⟨C,hC,hCb⟩ := goldberg_family_bound_compact hU hconn hK hKU F hholF homitF
+    x (hKU hx) D hD hcenter
+  obtain ⟨m,hm⟩ := exists_nat_gt C
+  let k := max N m
+  have hk : N ≤ k := le_max_left _ _
+  have hkm : m ≤ φ k := (le_max_right _ _).trans (hφ.id_le k)
+  have hcast : (m:ℝ) ≤ (φ k:ℝ) := by exact_mod_cast hkm
+  have hb := hCb (f (φ k)) ⟨k,hk,rfl⟩ (z (φ k)) (hzK (φ k))
+  linarith [hzLarge (φ k)]
+
+/-- Large derivative at the origin forces every value on a free circle
+    to be large. The omission domain can be any connected open neighborhood
+    of that circle. This combines Schottky with the actual Cauchy estimate. -/
+theorem goldberg_circle_large_of_derivative {U : Set ℂ} (hU : IsOpen U)
+    (hconn : IsPreconnected U) (R : ℝ) (hR : 0 < R)
+    (hS : sphere (0 : ℂ) R ⊆ U) (M : ℝ) (hM : 0 ≤ M) :
+    ∃ D : ℝ, 0 ≤ D ∧ ∀ f : ℂ → ℂ,
+      DifferentiableOn ℂ f U →
+      (∀ z ∈ U, f z ≠ 0 ∧ f z ≠ 1) →
+      DiffContOnCl ℂ f (ball (0 : ℂ) R) →
+      D < ‖deriv f 0‖ → ∀ z ∈ sphere (0 : ℂ) R, M < ‖f z‖ := by
+  obtain ⟨C,hC,hCb⟩ := goldberg_schottky_compact hU hconn (isCompact_sphere _ _) hS M hM
+  refine ⟨C/R,div_nonneg hC hR.le,?_⟩
+  intro f hd hf hdisc hD z hz
+  by_contra! hsmall
+  have hb := hCb f hd hf ⟨z,hz,hsmall⟩
+  have hh := Complex.norm_deriv_le_of_forall_mem_sphere_norm_le hR hdisc hb
+  exact (not_lt_of_ge hh) hD
+
 end NoWanderingDomains
 
 #print axioms NoWanderingDomains.goldberg_schottky_ball
 #print axioms NoWanderingDomains.goldberg_family_bound_near
 #print axioms NoWanderingDomains.goldberg_family_bound_pointwise
 #print axioms NoWanderingDomains.goldberg_family_bound_compact
+
+#print axioms NoWanderingDomains.goldberg_schottky_compact
+#print axioms NoWanderingDomains.goldberg_circle_large_of_derivative

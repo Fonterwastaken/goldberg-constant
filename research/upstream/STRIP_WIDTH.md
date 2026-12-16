@@ -1,0 +1,3 @@
+# R24 — analytic strip width bridge
+
+The new source proves the constant horizontal mean of a holomorphic periodic function by the upstream star-shaped primitive theorem: P(z+1)-P(z) has derivative zero. The same constant equals the horizontal integral on each line. Positivity of the target strip deficits then proves hs<=ht without assuming a mean formula. This is a genuine analytic component, still pending compilation. The monodromy/deck transformation identification, explicit axis conjugacy and relation to the configuration remain separate. No unconditional theorem or independent review is claimed.

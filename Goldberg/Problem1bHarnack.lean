@@ -69,7 +69,7 @@ theorem harnack_lower (H : ℂ → ℂ) (R L : ℝ)
     rw [hg0,mem_ball,dist_zero_right]
     exact cayley_norm_lt_one _ _ (hp w hw) hL
   have hs := Complex.dist_le_div_mul_dist_of_mapsTo_ball hg hmaps hz
-  rw [hg0,dist_zero_right,dist_zero_right] at hs
+  simp only [hg0,dist_zero_right] at hs
   have hzR : ‖z‖ < R := mem_ball_zero_iff.mp hz
   have ht : 0 ≤ ‖z‖/R := div_nonneg (norm_nonneg z) hR.le
   have ht1 : ‖z‖/R < 1 := (div_lt_one hR).mpr hzR
@@ -82,7 +82,9 @@ theorem harnack_lower (H : ℂ → ℂ) (R L : ℝ)
   rw [he1,he2] at hscalar
   have hmul := mul_le_mul_of_nonneg_right hscalar hR.le
   have hh : L*(R-‖z‖) ≤ (R+‖z‖)*(H z).re := by
-    convert hmul using 1 <;> field_simp [hR.ne'] <;> ring
+    have hl : L*((R-‖z‖)/R)*R = L*(R-‖z‖) := by field_simp [hR.ne'] <;> ring
+    have hr : ((R+‖z‖)/R)*(H z).re*R = (R+‖z‖)*(H z).re := by field_simp [hR.ne'] <;> ring
+    rwa [hl,hr] at hmul
   rw [div_mul_eq_mul_div]
   exact (le_div_iff₀ (sub_pos.mpr hzR)).mpr hh
 

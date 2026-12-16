@@ -14,7 +14,7 @@ theorem r37_mu_trig_cutoff (H : ℝ)
   let B : ℝ := (22/7:ℝ)*(1-96757/100000)/4
   have ht0 : 0≤θ := by
     dsimp [θ]
-    positivity
+    exact div_nonneg (mul_nonneg Real.pi_pos.le (sub_nonneg.mpr hH1)) (by norm_num)
   have hp : Real.pi<(22/7:ℝ) := by linarith only [Real.pi_lt_d4]
   have hB : 0<B := by norm_num [B]
   have htB : θ<B := by
@@ -27,7 +27,7 @@ theorem r37_mu_trig_cutoff (H : ℝ)
   have ht2 : θ^2≤B^2 := pow_le_pow_left₀ ht0 htB.le 2
   have hc : 1-B^2/2≤Real.cos θ := by
     have hh : 1-θ^2/2≤Real.cos θ := Real.one_sub_sq_div_two_le_cos
-    linarith only [ht2,hh]
+    exact (by linarith only [ht2] : 1-B^2/2≤1-θ^2/2).trans hh
   have hcp : 0<Real.cos θ := by
     have h : 0<1-B^2/2 := by norm_num [B]
     exact h.trans_le hc
@@ -37,7 +37,7 @@ theorem r37_mu_trig_cutoff (H : ℝ)
   change Real.tan θ<(51/2000:ℝ)
   rw [Real.tan_eq_sin_div_cos]
   apply (div_lt_iff₀ hcp).2
-  linarith only [htB,hs,hrat,hbound]
+  exact hs.trans_lt (htB.trans (hrat.trans_le (by simpa [mul_comm] using hbound)))
 
 /-- End of the exact cutoff argument: once the conformal formula and
 harmonic comparison are derived, no scalar or numerical obligation

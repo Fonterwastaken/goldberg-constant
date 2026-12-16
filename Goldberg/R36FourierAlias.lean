@@ -30,7 +30,7 @@ theorem r36_sum_tsum_comm {ι κ : Type*} (s : Finset ι) (f : ι → κ → ℂ
   induction s using Finset.induction_on with
   | empty =>
       simp only [Finset.sum_empty,tsum_zero]
-      exact ⟨summable_zero,rfl⟩
+      exact ⟨summable_zero,True.intro⟩
   | insert i s hi ih =>
       have hfi := hf i (Finset.mem_insert_self _ _)
       obtain ⟨hs,he⟩ := ih (fun j hj => hf j (Finset.mem_insert_of_mem hj))

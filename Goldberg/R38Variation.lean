@@ -18,7 +18,8 @@ theorem r38_no_descent {ι : Type*} [Fintype ι]
   have he (i : ι) : ∀ᶠ t : ℝ in 𝓝[>] 0, p t i < R := by
     rcases (h0 i).lt_or_eq with hlt | heq
     · have hcont := (hd i).continuousAt.tendsto
-      exact (hcont (Iio_mem_nhds hlt)).filter_mono nhdsWithin_le_nhds
+      have hh : ∀ᶠ t : ℝ in 𝓝 0, p t i < R := hcont (Iio_mem_nhds hlt)
+      exact hh.filter_mono nhdsWithin_le_nhds
     · have hlim := (hd i).tendsto_slope_zero_right
       have hh := hlim (Iio_mem_nhds (hv i heq))
       have ht : ∀ᶠ t : ℝ in 𝓝[>] 0, 0<t := self_mem_nhdsWithin

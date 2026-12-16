@@ -63,8 +63,7 @@ theorem r36_reciprocal_half (z : ℂ) (hz : ‖z‖≤1) (hne : 1-z≠0) :
     field_simp [hne]
     <;> ring
   rw [he] at hp
-  simp only [Complex.sub_re,Complex.one_re,Complex.mul_re,Complex.ofNat_re,
-    Complex.ofNat_im,zero_mul,sub_zero] at hp
+  norm_num [Complex.sub_re,Complex.mul_re] at hp
   linarith
 
 end

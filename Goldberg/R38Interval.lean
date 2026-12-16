@@ -9,7 +9,8 @@ open scoped BigOperators
 intervals are handled by reflecting signs before applying this lemma. -/
 theorem r38_interval_inv (l x u : ℝ) (hl : 0<l) (hx : l≤x ∧ x≤u) :
     u⁻¹≤x⁻¹ ∧ x⁻¹≤l⁻¹ := by
-  exact ⟨inv_le_inv_of_le (hl.trans_le hx.1) hx.2,inv_le_inv_of_le hl hx.1⟩
+  rw [← one_div,← one_div,← one_div]
+  exact ⟨one_div_le_one_div_of_le (hl.trans_le hx.1) hx.2,one_div_le_one_div_of_le hl hx.1⟩
 
 theorem r38_interval_sqrt (l x u a b : ℝ)
     (ha : 0≤a) (hb : 0≤b) (hl : a^2≤l) (hu : u≤b^2)
@@ -23,7 +24,7 @@ implementation of the atanh series. Scale the argument by powers
 of two until |1-x|≤1/2. -/
 theorem r38_log_enclosure (x Q : ℝ) (n : ℕ)
     (hQ : 0≤Q) (hQ1 : Q<1) (hx : |1-x|≤Q) :
-    |Real.log x + ∑ j ∈ Finset.range n, (1-x)^(j+1)/(j+1:ℕ)| ≤
+    |Real.log x + ∑ j ∈ Finset.range n, (1-x)^(j+1)/((j:ℝ)+1)| ≤
       Q^(n+1)/(1-Q) := by
   have hh : |1-x|<1 := hx.trans_lt hQ1
   have he := Real.abs_log_sub_add_sum_range_le hh n

@@ -63,7 +63,7 @@ theorem goldberg_lambda_paired (τ : ℂ) (hτ : 0<τ.im) :
     unfold goldbergQ
     rw [← Complex.exp_nat_mul]
     congr 1
-    norm_num
+    norm_num <;> ring
   rw [mul_pow,mul_pow,hp]
   norm_num <;> ring
 

@@ -69,7 +69,7 @@ theorem increment_sound (a v : List ℕ) (k : ℕ) (c : ℕ → ℂ)
   have h := r46_weight_sound a v k j ‖c (j+1)‖
     (((j+1:ℕ):ℝ)*(159688/1000000:ℝ)^(j+1))
     (norm_nonneg _) (by positivity) (hc j hj) hW
-  simpa only [mul_assoc] using h
+  simpa only [mul_assoc,Nat.cast_add,Nat.cast_one] using h
 
 /-- The complete integer accumulation, including the base term and
 all eight Taylor degrees. Inputs are explicit local majorants; this
@@ -86,7 +86,8 @@ theorem upper_sound (u a : List ℕ) (B : ℝ) (C : ℕ → ℕ → ℂ)
   apply add_le_add hB
   apply Finset.sum_le_sum
   intro k hk
-  exact increment_sound a (iter u (k+1)) (k+1) (C (k+1)) (hC k hk)
+  simpa only [Nat.cast_add,Nat.cast_one] using
+    increment_sound a (iter u (k+1)) (k+1) (C (k+1)) (hC k hk)
 
 end
 end ShortG1

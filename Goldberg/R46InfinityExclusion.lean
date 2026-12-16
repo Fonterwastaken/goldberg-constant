@@ -33,29 +33,8 @@ theorem r46_primitive_circle (F G : ℂ → ℂ) (R : ℝ) (hR : 0≤R)
     (hF : ∀ z∈sphere (0:ℂ) R, HasDerivAt F (G z) z)
     (hG : ContinuousOn G (sphere (0:ℂ) R)) :
     (∮ z in C(0,R), G z)=0 := by
-  let p := circleMap (0:ℂ) R
-  let D : ℝ → ℂ := fun t => deriv p t * G (p t)
-  have hp (t : ℝ) : p t∈sphere (0:ℂ) R := circleMap_mem_sphere _ hR _
-  have hder (t : ℝ) : HasDerivAt (fun t => F (p t)) (D t) t := by
-    have hh := (hF (p t) (hp t)).comp t ((hasDerivAt_circleMap 0 R t))
-    simpa [D,p,Function.comp_def,deriv_circleMap,mul_comm] using hh
-  have hc : ContinuousOn D (Icc 0 (2*Real.pi)) := by
-    have hpd : Continuous (deriv p) := by
-      dsimp [p]
-      simp only [deriv_circleMap]
-      exact (continuous_circleMap _ _).mul continuous_const
-    exact hpd.continuousOn.mul
-      (hG.comp (continuous_circleMap _ _).continuousOn (fun t _ => hp t))
-  have hi := hc.intervalIntegrable_of_Icc Real.two_pi_pos.le
-  have hh := intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun t _ => hder t) hi
-  have hend : p (2*Real.pi)=p 0 := by
-    dsimp [p,circleMap]
-    rw [show ((2*Real.pi:ℝ):ℂ)*Complex.I=2*(Real.pi:ℂ)*Complex.I by push_cast; ring]
-    simp [Complex.exp_two_pi_mul_I]
-  rw [hend,sub_self] at hh
-  change (∫ t in (0:ℝ)..2*Real.pi, deriv p t • G (p t))=0
-  simpa [D,smul_eq_mul] using hh
+  exact circleIntegral.integral_eq_zero_of_hasDerivWithinAt
+    (f := F) (f' := G) hR (fun z hz => (hF z hz).hasDerivWithinAt)
 
 /-- Uniform exclusion of the infinite limit: a configuration with
 unequal multiplicities cannot have |f|>1 along an enclosing circle. -/
@@ -97,8 +76,10 @@ theorem r46_boundary_not_infinity (c : Configuration) (r R : ℝ)
     c.holomorphic.continuousOn.mono hsub
   have hd : ContinuousOn (deriv c.f) (sphere (0:ℂ) R) :=
     (c.holomorphic.deriv isOpen_ball).continuousOn.mono hsub
-  have ha := hd.div (hcont.sub continuousOn_const) (fun z hz => (hn z hz).2)
-  have hb := hd.div hcont (fun z hz => (hn z hz).1)
+  have ha : ContinuousOn (fun z : ℂ => deriv c.f z/(c.f z-1)) (sphere (0:ℂ) R) :=
+    hd.div (hcont.sub continuousOn_const) (fun z hz => (hn z hz).2)
+  have hb : ContinuousOn (fun z : ℂ => deriv c.f z/c.f z) (sphere (0:ℂ) R) :=
+    hd.div hcont (fun z hz => (hn z hz).1)
   have hG : ContinuousOn G (sphere (0:ℂ) R) := ha.sub hb
   have hzero := r46_primitive_circle F G R hR0.le hF hG
   change (∮ z in C(0,R), deriv c.f z/(c.f z-1)-deriv c.f z/c.f z)=0 at hzero

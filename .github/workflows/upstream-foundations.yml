@@ -6,6 +6,8 @@ on:
       - 'research/upstream/**'
       - 'Goldberg/Model.lean'
       - 'Goldberg/R34FiniteFactorization.lean'
+      - 'Goldberg/R35ThetaTail.lean'
+      - 'Goldberg/R49ThetaEnvelope.lean'
       - '.github/workflows/upstream-foundations.yml'
   workflow_dispatch:
 permissions:

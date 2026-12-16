@@ -92,7 +92,7 @@ theorem r48_base_sound (a : List ℕ) (A : ℕ → ℂ) (e : ℝ)
   unfold baseMajor base
   rw [list_sum_range,Nat.cast_add,add_mul,Finset.sum_mul]
   push_cast
-  exact add_le_add he (Finset.sum_le_sum hterm)
+  simpa only [Nat.cast_add,Nat.cast_one] using add_le_add he (Finset.sum_le_sum hterm)
 
 def compCoeff (U : ℤ → ℂ) (D : ℕ → ℕ → ℂ) (k j : ℕ) : ℂ :=
   let v := CertificateSoundness.exactCoeff shortSupport U k

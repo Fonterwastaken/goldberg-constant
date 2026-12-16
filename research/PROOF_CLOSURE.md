@@ -248,3 +248,12 @@ R52B (documentation): direct classical exclusion of all constant spherical limit
 ## R53 — stationary support assembly (2026-12-16)
 
 Core 0/8; dependencies 0/8; integrated 0/1; external 0/2. Confirmed R19/R20/R36/R37 finite algebra and dual weights in completed older CI run 49755205879, whole build failed. Four new source-level theorems connect arbitrary nonnegative weights to positive three-point support and the collision-uniform normalized shift. No claim of new kernel verification. See [R53 note](R53_STATIONARY_ASSEMBLY.md). D08 variation realization, D06 minimizer, D04/D05 analytic certificate integration and other original obligations remain open. No release criteria changed.
+
+
+## R54 — fix actual CI diagnostics, freeze expansion (2026-12-16)
+
+**Gate counts unchanged:** core 0/8, shared 0/8, integrated 0/1, publication 0/2.
+
+Observed success in upstream run 49754869279 (revision c11f22cb): global deck theorem, actual configuration Poisson identity, finite factorization, upstream foundations with standard axiom dependencies. Observed main run 49756999001 (e90a4b2c): R45 array recurrence, R46 weighted soundness, R45 contour statements now report standard axiom dependencies, but build fails on R47Accumulation and R46InfinityExclusion. Upstream run 49756756834 (435ee39d): both theta pairings checked; actual lambda quotient failed on the scalar exponent equality. These are revision-specific observations, not the current release status.
+
+R54 patch addresses observed errors using Nat.cast_add/Nat.cast_one in R47, exact existing Mathlib v4.19 circleIntegral.integral_eq_zero_of_hasDerivWithinAt in R46, explicit lambda functions for the two integrands, and ring normalization for the theta exponent. R48 receives analogous proactive cast normalization. Research audit now derives its module list directly from Goldberg.lean and checks all printed axiom declarations against standard axioms. The publication gate is unchanged and remains mandatory. No new mathematical gate is claimed closed. No unrelated lemmas introduced. See R54_CI_RECOVERY.md.

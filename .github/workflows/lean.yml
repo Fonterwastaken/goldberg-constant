@@ -102,10 +102,27 @@ jobs:
       - name: Audit active theorem dependencies
         run: |
           set -o pipefail
-          for m in Reduction Bounds Arithmetic Witness R8 R9 R11 R12 R13 R14 R14ABC R14D R17Collision R17 R19Stationary R19Complex R20Blaschke R21Foundations R21Round R22Words R23Analytic R23Weights R24MuBarrier R24Factorization R24ShortCertificate R27CertificateSoundness R29Trace14 R34FiniteFactorization R35JensenLower R35ThetaTail R36StationaryKernel R36FourierAlias R36StationaryInterior R37Barycenter R37MuScalar R38Variation R38Interval R38CutoffWitness R40Orientation R40MuBarrierComplex R42AliasTail R43CriticalExistence R45ArraySoundness R45WindingIntegral R45CompactnessVariation R46InfinityExclusion R46WeightedSoundness R47RoundTrace R47ShortAssembly R47Accumulation; do
-            lake env lean "Goldberg/$m.lean" | tee "$m-axioms.txt"
-          done
-          if grep -q 'sorryAx' *-axioms.txt; then exit 1; fi
+          mkdir -p /tmp/goldberg-axioms
+          while IFS= read -r m; do
+            lake env lean "Goldberg/$m.lean" | tee "/tmp/goldberg-axioms/$m.txt"
+          done < <(sed -n 's/^import Goldberg\.\([A-Za-z0-9_]*\)$/\1/p' Goldberg.lean)
+          python3 - <<'PY'
+          import pathlib,re
+          files=list(pathlib.Path('/tmp/goldberg-axioms').glob('*.txt'))
+          expected=re.findall(r'^import Goldberg\.([A-Za-z0-9_]+)$',pathlib.Path('Goldberg.lean').read_text(),re.M)
+          assert {p.stem for p in files} == set(expected), (files,expected)
+          allowed={'propext','Classical.choice','Quot.sound'}
+          count=0
+          for p in files:
+              source=pathlib.Path('Goldberg',p.stem+'.lean').read_text()
+              rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",p.read_text())
+              declarations=len(re.findall(r'^\s*#print axioms\s+',source,re.M))
+              assert len(rows)==declarations,(p, len(rows), declarations)
+              for row in rows:
+                  assert {x.strip() for x in row.split(',') if x.strip()} <= allowed,(p,row)
+              count+=len(rows)
+          print(f'PASS: audited {count} dependency declarations across {len(files)} active modules')
+          PY
       - name: Publication gate (unconditional theorem required)
         run: |
           bash research/lean_release_gate.sh

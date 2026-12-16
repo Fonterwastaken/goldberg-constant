@@ -1,0 +1,186 @@
+import ActualSmoothStraighten
+import NoWanderingDomains.QC.MRMT.Uniqueness
+import Mathlib.Analysis.Complex.RemovableSingularity
+
+namespace NoWanderingDomains
+open Complex Metric Set Filter
+open scoped ComplexConjugate Topology
+noncomputable section
+
+def r81_J (z : ℂ) : ℂ := conj (z⁻¹)
+
+theorem r81_J_involution : Function.Involutive r81_J := by
+  intro z
+  simp [r81_J,map_inv₀]
+
+theorem r81_J_norm (z : ℂ) : ‖r81_J z‖=‖z‖⁻¹ := by
+  simp [r81_J]
+
+theorem r81_J_ne (z : ℂ) (hz : z≠0) : r81_J z≠0 := by
+  simpa [r81_J] using hz
+
+theorem r81_J_real_diff (z : ℂ) (hz : z≠0) :
+    DifferentiableAt ℝ r81_J z := by
+  have hd : DifferentiableAt ℂ (fun w : ℂ => w⁻¹) z :=
+    (hasDerivAt_inv hz).differentiableAt
+  have hc : DifferentiableAt ℝ (fun w : ℂ => conj w) (z⁻¹) :=
+    (Complex.conjCLE : ℂ →L[ℝ] ℂ).differentiableAt
+  exact hc.comp z (differentiableAt_complex_iff_differentiableAt_real.mp hd).1
+
+theorem r81_J_wirtinger (z : ℂ) (hz : z≠0) :
+    dz r81_J z=0 ∧ dzbar r81_J z=-((conj z)^2)⁻¹ := by
+  have hd : DifferentiableAt ℂ (fun w : ℂ => w⁻¹) z :=
+    (hasDerivAt_inv hz).differentiableAt
+  unfold r81_J
+  rw [dz_conj,dzbar_conj,dzbar_eq_zero_of_differentiableAt hd,
+    dz_eq_deriv_of_differentiableAt hd,(hasDerivAt_inv hz).deriv]
+  simp [map_inv₀]
+
+/-- Reflection of a genuine smooth map across the unit circle.
+The coefficient transformation is derived from Wirtinger calculus. -/
+theorem r81_reflected_equation (F μ : ℂ → ℂ) (z : ℂ) (hz : z≠0)
+    (hF : DifferentiableAt ℝ F (r81_J z)) (hF0 : F (r81_J z)≠0)
+    (hμ : dzbar F (r81_J z)=μ (r81_J z)*dz F (r81_J z))
+    (hs : μ z=(z/conj z)^2*conj (μ (r81_J z))) :
+    dzbar (fun w => r81_J (F (r81_J w))) z =
+      μ z*dz (fun w => r81_J (F (r81_J w))) z := by
+  have hJ := r81_J_real_diff z hz
+  have hL := r81_J_real_diff (F (r81_J z)) hF0
+  have hD := hF.comp z hJ
+  have hj := r81_J_wirtinger z hz
+  have hl := r81_J_wirtinger (F (r81_J z)) hF0
+  have hc : conj z≠0 := by simpa using hz
+  have he : -((conj z)^2)⁻¹ =
+      (z/conj z)^2*conj (-((conj z)^2)⁻¹) := by
+    rw [map_neg,map_inv₀,map_pow,Complex.conj_conj]
+    field_simp [hz,hc] <;> ring
+  rw [dzbar_comp hD hL,dz_comp hD hL,hl.1,hl.2,
+    dz_comp hJ hF,dzbar_comp hJ hF,hj.1,hj.2]
+  simp only [zero_mul,zero_add,map_mul,hμ]
+  rw [hs]
+  calc
+    _ = -((conj (F (r81_J z)))^2)⁻¹ *
+      (conj (μ (r81_J z))*conj (dz F (r81_J z))*(-((conj z)^2)⁻¹)) := by ring
+    _ = _ := by
+      conv_lhs => rw [he]
+      ring
+
+/-- A homeomorphism of the plane fixing 0 has a continuous
+circle-reflected conjugate at 0. Compactness of inverse images
+proves this directly; no differentiability at infinity is assumed. -/
+theorem r81_reflected_continuous_zero (e : ℂ ≃ₜ ℂ) (h0 : e 0=0) :
+    ContinuousAt (fun z => r81_J (e (r81_J z))) 0 := by
+  rw [Metric.continuousAt_iff]
+  intro ε hε
+  have hK : IsCompact (e.symm '' closedBall (0:ℂ) ε⁻¹) :=
+    (isCompact_closedBall _ _).image e.symm.continuous
+  obtain ⟨R,hR⟩ := hK.isBounded.subset_closedBall (0:ℂ)
+  let M := max R 0+1
+  have hM : 0<M := by dsimp [M]; positivity
+  refine ⟨M⁻¹,inv_pos.mpr hM,?_⟩
+  intro z hz
+  have hbase : r81_J (e (r81_J 0))=0 := by simp [r81_J,h0]
+  rw [hbase,dist_zero_right]
+  by_cases hz0 : z=0
+  · rw [hz0,hbase,norm_zero]; exact hε
+  have hzN : 0<‖z‖ := norm_pos_iff.mpr hz0
+  have hz' : ‖z‖<M⁻¹ := by simpa only [dist_zero_right] using hz
+  have hfar : R<‖r81_J z‖ := by
+    rw [r81_J_norm]
+    have hh := (inv_lt_inv₀ (inv_pos.mpr hM) hzN).2 hz'
+    rw [inv_inv] at hh
+    have hRM : R<M := by
+      dsimp [M]
+      linarith [le_max_left R 0]
+    exact hRM.trans hh
+  have hfar' : ε⁻¹<‖e (r81_J z)‖ := by
+    by_contra! hbad
+    have hm : r81_J z∈e.symm '' closedBall (0:ℂ) ε⁻¹ := by
+      refine ⟨e (r81_J z),?_,e.symm_apply_apply _⟩
+      simpa only [mem_closedBall,dist_zero_right] using hbad
+    have hh := hR hm
+    rw [mem_closedBall,dist_zero_right] at hh
+    exact (not_le_of_gt hfar) hh
+  rw [r81_J_norm]
+  have hi := inv_lt_inv₀ (lt_trans (inv_pos.mpr hε) hfar') (inv_pos.mpr hε)
+  simpa only [inv_inv] using hi.mpr hfar'
+
+/-- Reflection uniqueness for smooth normalized solutions on the
+actual plane. The reflected transition is entire by removal at 0,
+then affine and fixes both 0 and 1. -/
+theorem r81_normalized_commutes (e : ℂ ≃ₜ ℂ) (μ : ℂ → ℂ)
+    (h0 : e 0=0) (h1 : e 1=1)
+    (he : ∀ z,DifferentiableAt ℝ e z)
+    (hi : ∀ z,DifferentiableAt ℝ e.symm z)
+    (hd : ∀ z,dz e z≠0)
+    (hμ : ∀ z,‖μ z‖<1)
+    (hb : ∀ z,dzbar e z=μ z*dz e z)
+    (hs : ∀ z≠0,μ z=(z/conj z)^2*conj (μ (r81_J z))) :
+    ∀ z,e (r81_J z)=r81_J (e z) := by
+  let R : ℂ → ℂ := fun z => r81_J (e (r81_J z))
+  let Q : ℂ → ℂ := fun w => R (e.symm w)
+  have he0 : e.symm 0=0 := by rw [← h0,e.symm_apply_apply]
+  have he1 : e.symm 1=1 := by rw [← h1,e.symm_apply_apply]
+  have hR0 : R 0=0 := by simp [R,r81_J,h0]
+  have hR1 : R 1=1 := by simp [R,r81_J,h1]
+  have hQ0 : Q 0=0 := by simp [Q,he0,hR0]
+  have hQ1 : Q 1=1 := by simp [Q,he1,hR1]
+  have hQc : ContinuousAt Q 0 := by
+    have hc := r81_reflected_continuous_zero e h0
+    have hc' : ContinuousAt R (e.symm 0) := by simpa [R,he0] using hc
+    exact hc'.comp e.symm.continuous.continuousAt
+  have hQd (w : ℂ) (hw : w≠0) : DifferentiableAt ℂ Q w := by
+    let z := e.symm w
+    have hz : z≠0 := by
+      intro h
+      have hh := congrArg e h
+      exact hw (by simpa [z,h0] using hh)
+    have hE : e (r81_J z)≠0 := by
+      intro h
+      exact r81_J_ne z hz (e.injective (h.trans h0.symm))
+    have hR : DifferentiableAt ℝ R z :=
+      (r81_J_real_diff _ hE).comp z ((he _).comp z (r81_J_real_diff z hz))
+    have hcomp : (fun a => Q (e a))=R := by funext a; simp [Q]
+    have hq : DifferentiableAt ℝ Q (e z) := by
+      have hR' : DifferentiableAt ℝ R (e.symm (e z)) := by simpa using hR
+      exact hR'.comp (e z) (hi _)
+    have hb' : dzbar (fun a => Q (e a)) z=μ z*dz (fun a => Q (e a)) z := by
+      rw [hcomp]
+      exact r81_reflected_equation e μ z hz (he _) hE (hb _) (hs z hz)
+    have h := r59_smooth_cancel e Q z (μ z) (he z) hq (hμ z) (hd z) (hb z) hb'
+    simpa [z] using h
+  have hQent : Differentiable ℂ Q := by
+    have hpun : DifferentiableOn ℂ Q ((Set.univ : Set ℂ) \ {0}) := by
+      intro w hw
+      exact (hQd w (by simpa using hw.2)).differentiableWithinAt
+    have h := (Complex.differentiableOn_compl_singleton_and_continuousAt_iff
+      (Filter.univ_mem : (Set.univ : Set ℂ)∈𝓝 (0:ℂ))).mp ⟨hpun,hQc⟩
+    exact differentiableOn_univ.mp h
+  have hQinj : Function.Injective Q :=
+    r81_J_involution.injective.comp (e.injective.comp
+      (r81_J_involution.injective.comp e.symm.injective))
+  obtain ⟨a,b,ha,hQ⟩ := eq_affine_of_differentiable_of_injective hQent hQinj
+  have hb0 : b=0 := by
+    have hh := congrFun hQ 0
+    simpa [hQ0] using hh.symm
+  have ha1 : a=1 := by
+    have hh := congrFun hQ 1
+    simpa [hQ1,hb0] using hh.symm
+  intro z
+  have hh := congrFun hQ (e z)
+  have heq : r81_J (e (r81_J z))=e z := by
+    simpa [Q,R,ha1,hb0] using hh
+  have hh' := congrArg r81_J heq
+  simpa only [r81_J_involution] using hh'
+
+end
+end NoWanderingDomains
+
+#print axioms NoWanderingDomains.r81_J_involution
+#print axioms NoWanderingDomains.r81_J_norm
+#print axioms NoWanderingDomains.r81_J_ne
+#print axioms NoWanderingDomains.r81_J_real_diff
+#print axioms NoWanderingDomains.r81_J_wirtinger
+#print axioms NoWanderingDomains.r81_reflected_equation
+#print axioms NoWanderingDomains.r81_reflected_continuous_zero
+#print axioms NoWanderingDomains.r81_normalized_commutes

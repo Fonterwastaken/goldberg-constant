@@ -89,6 +89,7 @@ theorem r96_actual_source_mass (f : ℝ → ℂ) (C R : ℝ)
     Summable (fun j : ℤ => ‖A j‖) ∧
       (∑' j : ℤ,‖A j‖)≤C*(R/(1-R)+R^3/(1-R^3)) ∧
       ∀ N x, x∈Ico (0:ℝ) 1 →
+        ‖f x‖≤C*(R/(1-R)+R^3/(1-R^3)) ∧
         ‖f x-V N x‖≤C*(R^(N+1)/(1-R)+R^(3*(N+1))/(1-R^3)) ∧
         ‖V N x‖≤C*(R/(1-R)+R^3/(1-R^3)) := by
   dsimp only
@@ -114,6 +115,7 @@ theorem r96_actual_source_mass (f : ℝ → ℂ) (C R : ℝ)
     exact ht.trans_eq (by simpa [B] using (r96_geometric_mass C R 0 hC hR hR1).2)
   refine ⟨hs,hmass,?_⟩
   intro N x hx
+  refine ⟨(r63_reconstruct_bound f hf hper hs x hx).trans hmass,?_⟩
   let F : ℤ → ℂ := fun j => A j*r55_phase (-j) x
   let G : ℕ → ℂ := fun k => F ((k+1:ℕ):ℤ)+F (-((k+1:ℕ):ℤ))
   have hFn (j : ℤ) : ‖F j‖=‖A j‖ := by simp [F,norm_mul,r55_phase_norm]
@@ -156,6 +158,14 @@ theorem r96_actual_strip_source (h H E R : ℝ) (hh : 0<h)
     ∃ c : ℂ, ∃ u : ℂ → ℂ,
       (∀ z,u z=2*(Real.pi:ℂ)*Complex.I*(F z-z-c)) ∧
       |c.im|≤H-h ∧
+      DifferentiableOn ℂ u (goldberg_horizStrip h) ∧
+      (∀ z∈goldberg_horizStrip h,u (z+1)=u z) ∧
+      (∀ n : ℤ, 0<n →
+        let q := Real.exp (-(2*Real.pi)*(n:ℝ)*h)
+        ‖r55_coeff (fun x => u (x:ℂ)) n‖≤
+          4*Real.pi*(q*(H-h+c.im)+q^3*(H-h-c.im))/(1-q^4) ∧
+        ‖r55_coeff (fun x => u (x:ℂ)) (-n)‖≤
+          4*Real.pi*(q*(H-h-c.im)+q^3*(H-h+c.im))/(1-q^4)) ∧
       let A := r55_coeff (fun x : ℝ => u (x:ℂ))
       let C := 8*Real.pi*E/(1-R^4)
       let V := fun (N : ℕ) (x : ℝ) => ∑ k∈Finset.range N,
@@ -164,11 +174,12 @@ theorem r96_actual_strip_source (h H E R : ℝ) (hh : 0<h)
       Summable (fun j : ℤ => ‖A j‖) ∧
       (∑' j : ℤ,‖A j‖)≤C*(R/(1-R)+R^3/(1-R^3)) ∧
       ∀ N x, x∈Ico (0:ℝ) 1 →
+        ‖u (x:ℂ)‖≤C*(R/(1-R)+R^3/(1-R^3)) ∧
         ‖u (x:ℂ)-V N x‖≤C*(R^(N+1)/(1-R)+R^(3*(N+1))/(1-R^3)) ∧
         ‖V N x‖≤C*(R/(1-R)+R^3/(1-R^3)) := by
   obtain ⟨c,u,hu,hud,hup,hm,ht,hb⟩ :=
     r62_normalized_strip_map hh F hd hper hmap
-  refine ⟨c,u,hu,ht,?_⟩
+  refine ⟨c,u,hu,ht,hud,hup,hb,?_⟩
   dsimp only
   let f : ℝ → ℂ := fun x => u (x:ℂ)
   have hc : Continuous f := by

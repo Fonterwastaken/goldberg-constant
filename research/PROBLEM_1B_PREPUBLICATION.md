@@ -213,3 +213,22 @@ New Lean scripts for the remaining extended theorem:
 - Problem1bSeriesRearrange: absolute convergence and rearrangement of the exact double series. This does not yet prove the Jacobi theta product ratio or equality between B_series and B_concrete.
 
 These new scripts are not yet certified. They are included in the workflow at revision 0580b999ffd4966f1b9070a36570dd1db41fe61384710a431555fc14ab049f47. Remaining mathematical integration: derive boundary selection of the actual sequence of subordination maps from the bulk limit, prove boundary profile and outer derivative convergence, finish the classical theta product bridge, and transfer all rigidity conclusions to the exact original release types. Then compile the complete exact release gate. No independent review, priority claim, external announcement or submission has been made.
+
+
+## G17: full inner profile certified; actual boundary and original release assembly written
+
+Run 49814023433 (62bc347525d6c811c913a2942f3204c7454a6b1081a726bc2395257e6b3e0f3b) successfully compiled Problem1bInnerRigidity, Problem1bBulkUnique and Problem1bPhaseNome in addition to the complete leading-limit and analytic-order chain. It printed 118 standard-axiom audit reports (including component declarations in otherwise failing modules). In particular:
+- Goldberg1bOrderRelease.sharp_final
+- Goldberg1bPortable.extreme_inner_derivative_scale
+- Goldberg1bPortable.extreme_inner_one_derivative
+- Goldberg1bPortable.extreme_inner_profile
+- Goldberg1bBulk.unique_bulk_profile
+- NoWanderingDomains.goldberg_nonpole_eventual
+- Goldberg1bBoundary.factor_schwarz_pick
+- NoWanderingDomains.diameterQ_boundary_identity
+- Goldberg1bSeries.term_column_sum
+all depend only on [propext, Classical.choice, Quot.sound]. The entire run failed: the bulk ray module, factor deficit, inverse diameter map and double-series order exchange still had compiler errors. These were patched, not declared certified.
+
+New source modules: Problem1bRaySelection, Problem1bActualRays, Problem1bBoundarySelection and Problem1bBoundaryConvergence implement the actual moving-ray coefficient, phase selection, local uniform boundary profile, domain membership and outer derivative. Problem1bSeriesProduct implements the odd logarithmic series and product. Problem1bDiscriminantCore implements the theta monomial S/T formulas and the finite-orbit maximum principle. PROBLEM_1B_DISCRIMINANT_BRIDGE.md supplies an alternative mathematical proof of the classical series identity through the discriminant ratio, avoiding a missing triple-product theorem. The actual discriminant numerator transformations, uniform cusp normalization, even-factor cancellation and cube-root continuity step remain to be formalized.
+
+Problem1bFullRelease is an explicit versioned port of the original release contract to the shared v4.33 analytic-order class. It retains the original B series and every conjunct of the rigidity and critical targets. It includes a script for the unconditional critical_final, but this has not compiled yet. It has only the conditional helper rigidity_of_series_identity, not rigidity_final. The v4.19 release script remains unchanged. The integrated audit now also requires all three original final declaration names; it deliberately fails closed until the missing one is actually supplied. Latest workflow trigger 1e1dfebf4f1973f906ecd9bb93a4c9db95a63a8e653b11fe5561039cf17ae97e includes the corrections to the last observed errors. At this checkpoint the full extended theorem is NOT certified; no external review, priority claim, announcement or submission was made.

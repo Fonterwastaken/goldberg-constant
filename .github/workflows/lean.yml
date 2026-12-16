@@ -18,7 +18,8 @@ on:
       - 'research/check_structure.py'
       - 'research/check_clark_boxes.py'
       - 'research/g8-jensen-certificate.zip'
-      - 'research/g1-certificate.tar.gz'
+      - 'research/G1/**'
+      - 'research/verify_r17.sh'
   workflow_dispatch:
 permissions:
   contents: read
@@ -58,12 +59,10 @@ jobs:
           python3 -m zipfile -e research/g8-jensen-certificate.zip /tmp/g8-jensen
           python3 /tmp/g8-jensen/cert_modular_exact.py
           python3 /tmp/g8-jensen/check_jensen.py
-          mkdir -p /tmp/g1-cert
-          echo '674e73a7745a963bfe9fe3374eb1a665b5a5dfbd99e4f053bb9cb7cf00805e6b  research/g1-certificate.tar.gz' | sha256sum -c -
-          tar xzf research/g1-certificate.tar.gz -C /tmp/g1-cert
-          python3 /tmp/g1-cert/check_geometry.py
-          python3 /tmp/g1-cert/cert_modular_g1.py
-          python3 /tmp/g1-cert/check_derivative.py
+          python3 archive/R3/verify.py
+          python3 research/G1/check_geometry.py
+          python3 research/G1/cert_modular_g1.py
+          python3 research/G1/check_derivative.py
       - name: Check proof placeholders
         run: |
           if grep -En '(^|[[:space:]])(sorry|admit|axiom)([[:space:]]|$)' Goldberg.lean Goldberg/*.lean; then exit 1; fi

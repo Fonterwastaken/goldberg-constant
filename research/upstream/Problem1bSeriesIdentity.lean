@@ -150,12 +150,13 @@ theorem Bseries_continuousOn : ContinuousOn Bseries (ball (0:ℂ) 1) := by
       have hnat : 1≤((2*k+1:ℕ):ℝ) := by exact_mod_cast (show 1≤2*k+1 by omega)
       have hd'' : 1-r^2≤((2*k+1:ℕ):ℝ)*‖1-z^(2*(2*k+1))‖ := by
         exact hd.trans (by simpa using mul_le_mul_of_nonneg_right hnat hd'.le)
-      rw [F,norm_div,norm_mul,Complex.norm_natCast,inv_mul_eq_div]
-      exact div_le_div_of_nonneg_left (norm_nonneg _) hdpos hd'' |>.trans
+      change ‖z^(2*k+1)/(((2*k+1:ℕ):ℂ)*(1-z^(2*(2*k+1))))‖≤_
+      rw [norm_div,norm_mul,Complex.norm_natCast,inv_mul_eq_div]
+      exact (div_le_div_of_nonneg_left (norm_nonneg _) hdpos hd'').trans
         (div_le_div_of_nonneg_right hn hdpos.le)
-  have hB : ContinuousOn Bseries (ball (0:ℂ) r) :=
-    Complex.continuous_exp.continuousOn.comp
-      ((hcont.const_mul (-16:ℂ))) (mapsTo_univ _ _)
+  have hB : ContinuousOn Bseries (ball (0:ℂ) r) := by
+    exact Complex.continuous_exp.continuousOn.comp
+      (continuousOn_const.mul hcont) (mapsTo_univ _ _)
   exact (hB.continuousAt (isOpen_ball.mem_nhds (mem_ball_zero_iff.mpr hqr))).continuousWithinAt
 
 /-- A continuous cube root on the disk is fixed by its value at zero.
@@ -164,8 +165,9 @@ theorem cube_root_separation (v : ℂ) (hv : v^3=1) (hne : v≠1) : 1≤‖v-1�
   have hn : ‖v‖=1 := by
     have hh := congrArg norm hv
     rw [norm_pow,norm_one] at hh
-    nlinarith [norm_nonneg v, sq_nonneg (‖v‖-1),
-      mul_nonneg (norm_nonneg v) (sq_nonneg (‖v‖-1))]
+    have hpos : 0<‖v‖^2+‖v‖+1 := by positivity
+    have he : (‖v‖-1)*(‖v‖^2+‖v‖+1)=0 := by nlinarith only [hh]
+    exact sub_eq_zero.mp ((mul_eq_zero.mp he).resolve_right hpos.ne')
   have hf : (v-1)*(v^2+v+1)=0 := by linear_combination hv
   have hq : v^2+v+1=0 := (mul_eq_zero.mp hf).resolve_left (sub_ne_zero.mpr hne)
   have he : (v-1)*(v+2)=(-3:ℂ) := by linear_combination hq

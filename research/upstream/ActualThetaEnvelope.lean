@@ -26,7 +26,7 @@ theorem r51_fd_q (τ : ℂ) (hτ : 0<τ.im)
     nlinarith only [hn,hx2,hh]
   have hp := Real.pi_gt_d2
   have hprod : (27161/10000:ℝ)<Real.pi*τ.im := by
-    have hh := mul_lt_mul hp hy (by norm_num : (0:ℝ)<173/200) Real.pi_pos.le
+    have hh := mul_lt_mul hp hy.le (by norm_num : (0:ℝ)<173/200) Real.pi_pos.le
     norm_num at hh
     exact hh
   have he : (14:ℝ)<Real.exp (27161/10000:ℝ) := by

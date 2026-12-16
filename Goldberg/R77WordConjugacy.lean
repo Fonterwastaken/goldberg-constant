@@ -5,8 +5,8 @@ open Letter
 
 theorem r77_mul_assoc (X Y Z : Mat) :
     mul (mul X Y) Z=mul X (mul Y Z) := by
-  cases X <;> cases Y <;> cases Z <;> simp only [mul,Mat.mk.injEq] <;> constructor <;> try ring
-  all_goals repeat' constructor <;> ring
+  cases X <;> cases Y <;> cases Z <;> simp only [mul,Mat.mk.injEq]
+  exact ⟨by ring,by ring,by ring,by ring⟩
 
 theorem r77_mul_identity (X : Mat) : mul X identity=X := by
   cases X

@@ -55,7 +55,8 @@ theorem next_entry (u v : List ℕ) (k : ℕ) (j : ℤ)
     intro n _
     have hi : ((n:ℤ)-3)+3=(n:ℤ) := by ring
     have hnon : ¬ (n:ℤ)<0 := by omega
-    simp [getU,hi,hcast,hnon]
+    rw [getU,hi,if_neg hnon]
+    simp only [Int.toNat_natCast]
   · intro x _ y _ h
     omega
 

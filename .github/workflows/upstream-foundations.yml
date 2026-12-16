@@ -44,6 +44,7 @@ jobs:
           cp research/upstream/ModularOrbit.lean /tmp/nwd/ModularOrbit.lean
           cp research/upstream/ActualThetaEnvelope.lean /tmp/nwd/ActualThetaEnvelope.lean
           cp research/upstream/ConfigurationMontel.lean /tmp/nwd/ConfigurationMontel.lean
+          cp research/upstream/ConfigurationLogLift.lean /tmp/nwd/ConfigurationLogLift.lean
           mkdir -p /tmp/nwd/Goldberg
           cp Goldberg/Model.lean /tmp/nwd/Goldberg/Model.lean
           sed '1s/import Goldberg.R35JensenLower/import Mathlib/' Goldberg/R35ThetaTail.lean > /tmp/nwd/Goldberg/R35ThetaTail.lean
@@ -88,12 +89,13 @@ jobs:
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean NormalizedPoisson.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean GlobalDeck.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ConfigurationMontel.lean | tee -a /tmp/foundations-audit.txt
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ConfigurationLogLift.lean | tee -a /tmp/foundations-audit.txt
           python3 - <<'PY'
           import re
           s=open('/tmp/foundations-audit.txt').read()
           rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
-          assert len(rows)==60,rows
+          assert len(rows)==63,rows
           for row in rows:
               assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
-          print('PASS: eight upstream statements and fifty-two Goldberg analytic bridge statements checked')
+          print('PASS: eight upstream statements and fifty-five Goldberg analytic bridge statements checked')
           PY

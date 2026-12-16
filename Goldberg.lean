@@ -52,3 +52,4 @@ import Goldberg.R47Accumulation
 import Goldberg.R48Certificate
 import Goldberg.R49ThetaEnvelope
 import Goldberg.R51Coarse31
+import Goldberg.R52G1Factor

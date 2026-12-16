@@ -238,3 +238,7 @@ D04: actual upstream Jacobi complement and S/T orbit reduction. D05/G03: substan
 ## R51 — actual envelope integration and coarse Jensen scalar (2026-12-16)
 
 Core 0/8; dependencies 0/8; integrated 0/1; external 0/2. R50 exact interval replay reproduced locally on copied source; 2.622131 upper. Coarse bounds W<2.8 and P<.34 give exact cap 259636690967/85268750000 < 3.1 < 3.49. Six new main Lean theorem sources and eight new upstream theorem sources await CI. ActualThetaEnvelope connects the actual lambda statement to R49 using the same upstream toolchain; not yet compiled. See [R51 note](R51_COARSE_AND_ACTUAL_ENVELOPE.md). No full obligation closed; no priority or breakthrough claim.
+
+## R52 — direct logarithm increment and actual G1 factor (2026-12-16)
+
+Core 0/8; dependencies 0/8; integrated 0/1; external 0/2. Six new theorem sources await CI. D02/D04: construct the explicit strip logarithm and exact period increments for the actual zero and one fibres via finite factorization. D07: actual G1 forces all orders one and yields the two distinct zeros and zero-free factor. Completed run 49755205879 still failed on array and contour; attempted direct repairs now committed. R51 scalar arithmetic independently checked (W<2.8, P<.34, cap exact 259636690967/85268750000). See [R52 note](R52_LOG_LIFT_AND_G1.md). No full obligation closed, no release.

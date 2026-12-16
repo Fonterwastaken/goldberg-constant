@@ -47,7 +47,10 @@ theorem r73_axisInv_strip (c a L : ℝ) (z : ℂ)
     exact Complex.div_ofReal_im _ _
   rw [he,Complex.log_im,abs_div,abs_of_pos hL]
   have hh := div_lt_div_of_pos_right harg hL
-  simpa only [div_div_eq_div_mul] using hh
+  have he' : Real.pi/2/L=Real.pi/(2*L) := by
+    field_simp [hL.ne'] <;> ring
+  rw [he'] at hh
+  exact hh
 
 theorem r73_axisInv_diff (c a L : ℝ) (z : ℂ)
     (ha : 0<a) (hz : 0<z.im) :

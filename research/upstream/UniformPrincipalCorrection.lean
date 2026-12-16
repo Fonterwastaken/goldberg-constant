@@ -102,7 +102,7 @@ theorem r80_uniform_smooth_principal (p : ℝ≥0∞) (hp : 2<p) (hp' : p≠⊤)
     ∃ D : ℝ, 0≤D ∧ ∀ b : BeltramiCoeff,
       (∀ z : ℂ, R<‖z‖ → b.μ z=0) →
       (eLpNormEssSup b.μ volume).toReal*C≤1/2 →
-      ContDiff ℝ ∞ b.μ → HasCompactSupport b.μ →
+      ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) b.μ → HasCompactSupport b.μ →
       ∃ f : ℂ → ℂ, IsPrincipalSolution b f ∧ ContDiff ℝ 1 f ∧
         (∀ z : ℂ,0<(fderiv ℝ f z).det) ∧ (∀ z : ℂ,dz f z≠0) ∧
         (∀ z : ℂ,‖f z-z‖≤D*(eLpNorm b.μ p volume).toReal) := by

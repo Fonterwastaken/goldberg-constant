@@ -98,7 +98,7 @@ jobs:
               'Problem1bLowerActual': ['lower_inner','lowerG_uniform','lower_outer','lower_eventually_admissible'],
               'Problem1bOrderRelease': ['multiplicity_iff','admissible_iff','radius_iff','values_eq','supremum_eq','sharp_final'],
               'Problem1bPhaseNome': ['goldberg_invQParam_re','goldberg_phase_q_bound','goldberg_nonpole_eventual'],
-              'Problem1bMovingSchwarz': ['schwarz_deficit_ratio','moving_schwarz_control','factor_deficit_le'],
+              'Problem1bMovingSchwarz': ['schwarz_deficit_ratio','moving_schwarz_control','factor_deficit_le','factor_schwarz_pick','factor_deficit_ratio'],
               'Problem1bBoundaryCoordinates': ['diameterA_geometry','goldberg_diameter_lift','diameterQ_inverse','diameterQ_boundary_identity'],
               'Problem1bCriticalCore': ['extreme_critical_derivative','extreme_critical_eq','bulkLimit_deriv_bound','extreme_bulk_derivative_limit','extreme_critical_localization','extreme_scaled_identity'],
               'Problem1bCriticalScale': ['extreme_scaled_domain','extreme_bulk_derivative_near_zero','criticalExponent_limit','continuous_comp_local_limit','criticalScaled_limit'],

@@ -163,6 +163,45 @@ theorem r82_actual_reflected_coeff (μ : ℂ → ℂ) (a b δ : ℝ)
   · exact r82_reflectCoeff_symm μ (fun z hz => hzero z (Or.inr (by rw [hz]; exact hb)))
 
 
+/-- Actual normalized straightening of a smooth surgery with an
+interior annular coefficient. The global symmetric BeltramiCoeff
+and disk-preserving straightening map are constructed, not inputs. -/
+theorem r82_straighten_interior {k a b : ℝ} (hk0 : 0≤k) (hk : k<1)
+    (ha : 0<a) (hb : b<1) :
+    ∃ L : ℝ, 0≤L ∧ ∀ (δ : ℝ), 0≤δ → δ≤k → L*δ≤1/4 →
+      ∀ (μ g : ℂ → ℂ), ContDiff ℝ ∞ μ →
+      (∀ z,‖z‖<a ∨ b<‖z‖ → μ z=0) →
+      (∀ z,‖μ z‖≤δ) →
+      (∀ z∈ball (0:ℂ) 1,DifferentiableAt ℝ g z) →
+      (∀ z∈ball (0:ℂ) 1,dzbar g z=μ z*dz g z) →
+      ∃ e : ℂ ≃ₜ ℂ,
+        e 0=0 ∧ e 1=1 ∧
+        (∀ z,‖e z‖<1 ↔ ‖z‖<1) ∧
+        (∀ z,DifferentiableAt ℝ e z) ∧
+        (∀ z,DifferentiableAt ℝ e.symm z) ∧
+        (∀ z,dz e z≠0) ∧
+        (∀ z∈ball (0:ℂ) 1,dzbar e z=μ z*dz e z) ∧
+        DifferentiableOn ℂ (fun w => g (e.symm w)) (ball (0:ℂ) 1) ∧
+        (∀ z,‖z‖≤1 → ‖e z-z‖≤8*(L*δ)) := by
+  obtain ⟨L,hL,hest⟩ := r81_actual_disk_straightening (R := max 1 a⁻¹) hk0 hk
+  refine ⟨L,hL,?_⟩
+  intro δ hδ0 hδ hsmall μ g hμ hzero hbound hg hgb
+  obtain ⟨B,hB,hs,hc,hsupp,he,hsmallB,hsym⟩ :=
+    r82_actual_reflected_coeff μ a b δ ha hb (hδ.trans_lt hk) hμ hzero hbound
+  have hb' (z : ℂ) (hz : z∈ball (0:ℂ) 1) : B.μ z=μ z := by
+    apply hB
+    rw [mem_ball,dist_zero_right] at hz
+    exact hz.le
+  have hgB (z : ℂ) (hz : z∈ball (0:ℂ) 1) :
+      dzbar g z=B.μ z*dz g z := by rw [hb' z hz]; exact hgb z hz
+  obtain ⟨e,h0,h1,hdisk,hed,heid,hdz,hbel,hhol,hdisp⟩ :=
+    hest δ hδ0 hδ hsmall B g he hsupp hs hc hsmallB hsym hg hgB
+  refine ⟨e,h0,h1,hdisk,hed,heid,hdz,?_,hhol,hdisp⟩
+  intro z hz
+  rw [← hb' z hz]
+  exact hbel z
+
+
 end
 end NoWanderingDomains
 
@@ -174,3 +213,5 @@ end NoWanderingDomains
 
 #print axioms NoWanderingDomains.r82_reflectCoeff_smooth
 #print axioms NoWanderingDomains.r82_actual_reflected_coeff
+
+#print axioms NoWanderingDomains.r82_straighten_interior

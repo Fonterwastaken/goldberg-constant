@@ -13,7 +13,12 @@ theorem goldberg_lambda_complement (τ : ℂ) (hτ : 0<τ.im) :
   have hj := jacobi_identity hτ
   have hn := pow_ne_zero 4 (theta3_ne_zero hτ)
   unfold modularLambdaH
-  field_simp [hn] <;> linear_combination -hj
+  apply (eq_div_iff hn).2
+  calc
+    (1-(theta2 τ)^4/(theta3 τ)^4)*(theta3 τ)^4 =
+        (theta3 τ)^4-(theta2 τ)^4 := by
+      rw [sub_mul,one_mul,div_mul_cancel₀ _ hn]
+    _ = _ := by linear_combination -hj
 
 theorem goldberg_q_shift (τ : ℂ) :
     goldbergQ (τ+1) = -goldbergQ τ := by
@@ -74,9 +79,12 @@ theorem goldberg_lambda_T (τ : ℂ) (hτ : 0<τ.im) :
   rw [modularLambdaH_T_smul]
   unfold modularLambdaH
   have hsub : (theta2 τ)^4/(theta3 τ)^4-1 = -(theta4 τ)^4/(theta3 τ)^4 := by
-    field_simp [h3] <;> linear_combination hj
+    apply (eq_div_iff h3).2
+    rw [sub_mul,one_mul,div_mul_cancel₀ _ h3]
+    exact he
   rw [hsub]
-  field_simp [h3,h4] <;> ring
+  rw [div_div_div_cancel_right₀ h3]
+  rw [div_neg,neg_div]
 
 /-- The actual lambda values along every SL(2,Z) orbit have the same
 six cross-ratio values. Uses the pinned upstream S/T generator theorem. -/

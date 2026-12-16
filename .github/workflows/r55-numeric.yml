@@ -16,7 +16,7 @@ permissions:
 jobs:
   point-bounds:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Fetch exact Goldberg revision
         run: |
@@ -66,9 +66,9 @@ jobs:
           test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = db584cd6d46c92f209a44c0f1c829460d327499d
           test "$(git -C .lake/packages/leancert rev-parse HEAD)" = 7486c107f7c2ce814d0914a5f82f7f157ff8bb57
           lake exe cache get
-      - name: Compile only the required numerical tactic
+      - name: Compile the public checked bound API
         working-directory: /tmp/nwd-r55
-        run: lake build LeanCert.Tactic
+        run: lake build LeanCert.API.Bounds
       - name: Verify the 22 scalar boxes (kernel only)
         working-directory: /tmp/nwd-r55
         run: |

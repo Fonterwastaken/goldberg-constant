@@ -275,6 +275,142 @@ theorem r64_T31_log_even (w : ℂ) (hw : |w.im|<r64_H31) :
   norm_num at h ⊢
   rw [h,Complex.norm_conj]
 
+
+/-- Concrete axes for the two residual profiles. The parameters
+coincide with those of the numerical sample definitions. -/
+def r66_W21 : SL(2,ℤ) := ⟨!![7,-4;2,-1],by norm_num [Matrix.det_fin_two]⟩
+def r66_W32 : SL(2,ℤ) := ⟨!![13,-10;4,-3],by norm_num [Matrix.det_fin_two]⟩
+theorem r66_W21_mem : r66_W21∈CongruenceSubgroup.Gamma 2 := by
+  rw [CongruenceSubgroup.Gamma_mem]
+  decide
+theorem r66_W32_mem : r66_W32∈CongruenceSubgroup.Gamma 2 := by
+  rw [CongruenceSubgroup.Gamma_mem]
+  decide
+
+def r66_L21 : ℝ := 2*Real.log (3+Real.sqrt 8)
+def r66_H21 : ℝ := Real.pi/(2*r66_L21)
+def r66_T21 : ℂ → ℂ := r64_axis 2 (Real.sqrt 2) r66_L21
+def r66_T32 : ℂ → ℂ := r64_axis 2 (Real.sqrt (3/2)) r64_L31
+
+theorem r66_L21_pos : 0<r66_L21 := by
+  unfold r66_L21
+  exact mul_pos (by norm_num) (Real.log_pos (by linarith [Real.sqrt_nonneg (8:ℝ)]))
+
+theorem r66_T21_deck (w : ℂ) (hw : |w.im|<r66_H21) :
+    r66_T21 (w+1)=(7*r66_T21 w-4)/(2*r66_T21 w-1) := by
+  have ha : 0<Real.sqrt (2:ℝ) := Real.sqrt_pos.2 (by norm_num)
+  have hs : (Real.sqrt (2:ℝ))^2=2 := Real.sq_sqrt (by norm_num)
+  have hs8 : Real.sqrt (8:ℝ)=2*Real.sqrt 2 := by
+    rw [show (8:ℝ)=4*2 by norm_num,Real.sqrt_mul (by norm_num)]
+    rw [show Real.sqrt (4:ℝ)=2 by simpa using Real.sqrt_sq (show (0:ℝ)≤2 by norm_num)]
+  have he : Real.exp r66_L21=(3+2*Real.sqrt 2)^2 := by
+    unfold r66_L21
+    rw [two_mul,Real.exp_add,Real.exp_log (by positivity),hs8]
+    ring
+  have h := r64_axis_deck 2 (Real.sqrt 2) r66_L21 3 2 w
+    ha r66_L21_pos (by norm_num) (by nlinarith only [hs]) he hw
+  have hsc : ((Real.sqrt (2:ℝ):ℝ):ℂ)^2=2 := by exact_mod_cast hs
+  change r66_T21 (w+1)=_ at h
+  norm_num [hsc] at h
+  convert h using 1 <;> unfold r66_T21 <;> ring
+
+theorem r66_T32_deck (w : ℂ) (hw : |w.im|<r64_H31) :
+    r66_T32 (w+1)=(13*r66_T32 w-10)/(4*r66_T32 w-3) := by
+  have ha : 0<Real.sqrt (3/2:ℝ) := Real.sqrt_pos.2 (by norm_num)
+  have hs : (Real.sqrt (3/2:ℝ))^2=3/2 := Real.sq_sqrt (by norm_num)
+  have hs24 : Real.sqrt (24:ℝ)=4*Real.sqrt (3/2) := by
+    rw [show (24:ℝ)=16*(3/2) by norm_num,Real.sqrt_mul (by norm_num)]
+    rw [show Real.sqrt (16:ℝ)=4 by simpa using Real.sqrt_sq (show (0:ℝ)≤4 by norm_num)]
+  have he : Real.exp r64_L31=(5+4*Real.sqrt (3/2))^2 := by
+    unfold r64_L31
+    rw [two_mul,Real.exp_add,Real.exp_log (by positivity),hs24]
+    ring
+  have h := r64_axis_deck 2 (Real.sqrt (3/2)) r64_L31 5 4 w
+    ha r64_L31_pos (by norm_num) (by nlinarith only [hs]) he hw
+  have hsc : ((Real.sqrt (3/2:ℝ):ℝ):ℂ)^2=3/2 := by exact_mod_cast hs
+  change r66_T32 (w+1)=_ at h
+  norm_num [hsc] at h
+  convert h using 1 <;> unfold r66_T32 <;> ring
+
+theorem r66_T21_log :
+    ∃ k : ℤ, ∃ g : ℂ → ℂ,
+      DifferentiableOn ℂ g (goldberg_horizStrip r66_H21) ∧
+      (∀ z∈goldberg_horizStrip r66_H21,g (z+1)=g z) ∧
+      (∀ z∈goldberg_horizStrip r66_H21,
+        Complex.exp (g z+(k:ℂ)*(2*(Real.pi:ℂ)*Complex.I)*z)=modularLambdaH (r66_T21 z)) ∧
+      (∀ z∈goldberg_horizStrip r66_H21,
+        (g z).re=Real.log ‖modularLambdaH (r66_T21 z)‖+2*Real.pi*(k:ℝ)*z.im) := by
+  have hH : 0<r66_H21 := div_pos Real.pi_pos (mul_pos (by norm_num) r66_L21_pos)
+  have ha : 0<Real.sqrt (2:ℝ) := Real.sqrt_pos.2 (by norm_num)
+  have hstrip (z : ℂ) (hz : z∈goldberg_horizStrip r66_H21) : |z.im|<r66_H21 :=
+    abs_lt.mpr hz
+  have hu (z : ℂ) (hz : z∈goldberg_horizStrip r66_H21) : 0<(r66_T21 z).im :=
+    r64_axis_positive 2 (Real.sqrt 2) r66_L21 z ha r66_L21_pos (hstrip z hz)
+  have hd : DifferentiableOn ℂ r66_T21 (goldberg_horizStrip r66_H21) := by
+    intro z hz
+    exact (r64_axis_differentiable 2 (Real.sqrt 2) r66_L21 z r66_L21_pos
+      (hstrip z hz)).differentiableWithinAt
+  apply r61_modular_periodic_log hH r66_T21 hd hu r66_W21 r66_W21_mem
+  intro z hz hz'
+  apply UpperHalfPlane.ext
+  rw [UpperHalfPlane.coe_specialLinearGroup_apply]
+  simp only [algebraMap_int_eq,eq_intCast]
+  norm_num [r66_W21,Matrix.cons_val_zero,Matrix.cons_val_one]
+  simpa [sub_eq_add_neg] using (r66_T21_deck z (hstrip z hz)).symm
+
+theorem r66_T21_log_even (w : ℂ) (hw : |w.im|<r66_H21) :
+    Real.log ‖modularLambdaH (r66_T21 (-conj w))‖ =
+      Real.log ‖modularLambdaH (r66_T21 w)‖ := by
+  have hp := r64_axis_positive 2 (Real.sqrt 2) r66_L21 w
+    (Real.sqrt_pos.2 (by norm_num)) r66_L21_pos hw
+  have hr := r64_axis_reflect 2 (Real.sqrt 2) r66_L21 w
+    (r64_axisT_den r66_L21 w r66_L21_pos hw)
+  change r66_T21 (-conj w)=2*(2:ℂ)-conj (r66_T21 w) at hr
+  rw [hr]
+  have h := r61_lambda_reflection 2 (r66_T21 w) hp
+  norm_num at h ⊢
+  rw [h,Complex.norm_conj]
+
+
+theorem r66_T32_log :
+    ∃ k : ℤ, ∃ g : ℂ → ℂ,
+      DifferentiableOn ℂ g (goldberg_horizStrip r64_H31) ∧
+      (∀ z∈goldberg_horizStrip r64_H31,g (z+1)=g z) ∧
+      (∀ z∈goldberg_horizStrip r64_H31,
+        Complex.exp (g z+(k:ℂ)*(2*(Real.pi:ℂ)*Complex.I)*z)=modularLambdaH (r66_T32 z)) ∧
+      (∀ z∈goldberg_horizStrip r64_H31,
+        (g z).re=Real.log ‖modularLambdaH (r66_T32 z)‖+2*Real.pi*(k:ℝ)*z.im) := by
+  have hH : 0<r64_H31 := div_pos Real.pi_pos (mul_pos (by norm_num) r64_L31_pos)
+  have ha : 0<Real.sqrt ((3/2):ℝ) := Real.sqrt_pos.2 (by norm_num)
+  have hstrip (z : ℂ) (hz : z∈goldberg_horizStrip r64_H31) : |z.im|<r64_H31 :=
+    abs_lt.mpr hz
+  have hu (z : ℂ) (hz : z∈goldberg_horizStrip r64_H31) : 0<(r66_T32 z).im :=
+    r64_axis_positive 2 (Real.sqrt (3/2)) r64_L31 z ha r64_L31_pos (hstrip z hz)
+  have hd : DifferentiableOn ℂ r66_T32 (goldberg_horizStrip r64_H31) := by
+    intro z hz
+    exact (r64_axis_differentiable 2 (Real.sqrt (3/2)) r64_L31 z r64_L31_pos
+      (hstrip z hz)).differentiableWithinAt
+  apply r61_modular_periodic_log hH r66_T32 hd hu r66_W32 r66_W32_mem
+  intro z hz hz'
+  apply UpperHalfPlane.ext
+  rw [UpperHalfPlane.coe_specialLinearGroup_apply]
+  simp only [algebraMap_int_eq,eq_intCast]
+  norm_num [r66_W32,Matrix.cons_val_zero,Matrix.cons_val_one]
+  simpa [sub_eq_add_neg] using (r66_T32_deck z (hstrip z hz)).symm
+
+theorem r66_T32_log_even (w : ℂ) (hw : |w.im|<r64_H31) :
+    Real.log ‖modularLambdaH (r66_T32 (-conj w))‖ =
+      Real.log ‖modularLambdaH (r66_T32 w)‖ := by
+  have hp := r64_axis_positive 2 (Real.sqrt (3/2)) r64_L31 w
+    (Real.sqrt_pos.2 (by norm_num)) r64_L31_pos hw
+  have hr := r64_axis_reflect 2 (Real.sqrt (3/2)) r64_L31 w
+    (r64_axisT_den r64_L31 w r64_L31_pos hw)
+  change r66_T32 (-conj w)=2*(2:ℂ)-conj (r66_T32 w) at hr
+  rw [hr]
+  have h := r61_lambda_reflection 2 (r66_T32 w) hp
+  norm_num at h ⊢
+  rw [h,Complex.norm_conj]
+
 end
 end NoWanderingDomains
 
@@ -292,3 +428,13 @@ end NoWanderingDomains
 #print axioms NoWanderingDomains.r64_T31_deck
 #print axioms NoWanderingDomains.r64_T31_log
 #print axioms NoWanderingDomains.r64_T31_log_even
+
+#print axioms NoWanderingDomains.r66_W21_mem
+#print axioms NoWanderingDomains.r66_W32_mem
+#print axioms NoWanderingDomains.r66_L21_pos
+#print axioms NoWanderingDomains.r66_T21_deck
+#print axioms NoWanderingDomains.r66_T32_deck
+#print axioms NoWanderingDomains.r66_T21_log
+#print axioms NoWanderingDomains.r66_T21_log_even
+#print axioms NoWanderingDomains.r66_T32_log
+#print axioms NoWanderingDomains.r66_T32_log_even

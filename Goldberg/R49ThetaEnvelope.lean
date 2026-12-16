@@ -82,8 +82,7 @@ theorem r49_theta_quotient_boxes (q : ℂ) (hq : ‖q‖≤1/14) :
   have hL : ‖16*q*(r49S2 q)^4/(r49S3 q)^4‖ =
       (16*‖q‖)*(‖r49S2 q‖^4/‖r49S3 q‖^4) := by
     rw [norm_div,norm_mul,norm_mul,norm_pow,norm_pow]
-    norm_num
-    ring
+    norm_num <;> ring
   rw [hL,norm_div,norm_pow,norm_pow]
   constructor
   · have h := mul_le_mul_of_nonneg_left hlo (show 0≤16*‖q‖ by positivity)
@@ -158,7 +157,7 @@ theorem r49_log_box (Q x : ℝ) (hQ : 0<Q)
   have hx0 : 0<x := lt_of_lt_of_le (by positivity) hx.1
   have hL := Real.log_le_log (show 0<Q/128 by positivity) hx.1
   have hU := Real.log_le_log hx0 hx.2
-  have he : Q/128=(128/Q)⁻¹ := by field_simp [ne_of_gt hQ]
+  have he : Q/128=(128/Q)⁻¹ := by field_simp [ne_of_gt hQ] <;> ring
   rw [he,Real.log_inv] at hL
   exact abs_le.mpr ⟨hL,hU⟩
 
@@ -173,7 +172,9 @@ theorem r49_two_height_solve (A B p m E : ℝ) (hE : 1<E)
     rw [← one_div]
     exact (div_lt_iff₀ hE0).2 (by simpa using hE)
   have hE2 : 0<E⁻¹ := inv_pos.mpr hE0
-  have hden : 0<E^2-E⁻¹^2 := by nlinarith
+  have hEsq := pow_lt_pow_left₀ hE (by norm_num : (0:ℝ)≤1) (n := 2) (by decide)
+  have hIsq := pow_lt_pow_left₀ hE1 hE2.le (n := 2) (by decide)
+  have hden : 0<E^2-E⁻¹^2 := by nlinarith only [hEsq,hIsq]
   constructor <;> apply (eq_div_iff (ne_of_gt hden)).2
   · calc
       A*(E^2-E⁻¹^2) = E*(A*E+B/E)-(A/E+B*E)/E := by
@@ -183,6 +184,39 @@ theorem r49_two_height_solve (A B p m E : ℝ) (hE : 1<E)
       B*(E^2-E⁻¹^2) = E*(A/E+B*E)-(A*E+B/E)/E := by
         field_simp [ne_of_gt hE0] <;> ring
       _ = 2*(E*p-m/E) := by rw [hm,hp]; ring
+
+/-- Scalar bound on the height of every real Mobius transform with
+integer lower row and determinant one. The disjunction isolates the
+only arithmetic property of that row needed by the proof. -/
+theorem r49_mobius_height (x y c d : ℝ) (hy : 0<y)
+    (hrow : (c=0 ∧ d^2=1) ∨ 1≤c^2) :
+    y/((c*x+d)^2+(c*y)^2)≤max y (1/y) := by
+  rcases hrow with ⟨hc,hd⟩|hc
+  · rw [hc,zero_mul,zero_mul,zero_add,hd,zero_pow (by decide : (2:ℕ)≠0),
+      add_zero,div_one]
+    exact le_max_left _ _
+  · have hyy : 0<y^2 := by positivity
+    have hh := mul_le_mul_of_nonneg_right hc (sq_nonneg y)
+    have hden : y^2≤(c*x+d)^2+(c*y)^2 := by
+      nlinarith only [hh,sq_nonneg (c*x+d)]
+    calc
+      _ ≤ y/y^2 := div_le_div_of_nonneg_left hy.le hyy hden
+      _ = 1/y := by field_simp [ne_of_gt hy]
+      _ ≤ _ := le_max_right _ _
+
+/-- End of the pointwise envelope derivation, for any of the six
+modular orbit values. The actual modular reduction supplies hheight
+and the orbit norm supplies hbox. -/
+theorem r49_global_log_from_box (y Y x : ℝ) (hy : 0<y)
+    (hheight : Y≤max y (1/y))
+    (hbox : Real.exp (-Real.pi*Y)/128≤x ∧
+      x≤128/Real.exp (-Real.pi*Y)) :
+    |Real.log x|≤Real.pi*max y (1/y)+Real.log 128 := by
+  have hq := Real.exp_pos (-Real.pi*Y)
+  have hh := r49_log_box (Real.exp (-Real.pi*Y)) x hq hbox
+  rw [Real.log_div (by norm_num : (128:ℝ)≠0) (ne_of_gt hq),Real.log_exp] at hh
+  have hp := mul_le_mul_of_nonneg_left hheight Real.pi_pos.le
+  linarith only [hh,hp]
 
 end
 end Goldberg
@@ -194,3 +228,6 @@ end Goldberg
 #print axioms Goldberg.r49_cross_ratio_boxes
 #print axioms Goldberg.r49_log_box
 #print axioms Goldberg.r49_two_height_solve
+
+#print axioms Goldberg.r49_mobius_height
+#print axioms Goldberg.r49_global_log_from_box

@@ -82,8 +82,8 @@ theorem r64_g1_actual_contradiction (c : Configuration) (H : ℂ → ℂ)
     (hstat : (99/100:ℝ)<r*‖1/(d-a)+1/(d-b)‖)
     (hFourier : (51/2000:ℝ)*‖deriv H d/H d‖<(4/5:ℝ)) : False := by
   have he := r64_actual_critical_log c H a b d hd ha hb hnot hH hH0 hfac hc
-  have hn := congrArg (fun z : ℂ => ‖z‖) he
-  rw [norm_neg] at hn
+  have hn : ‖deriv H d/H d‖=‖1/(d-a)+1/(d-b)‖ := by
+    rw [he,norm_neg]
   rw [← hn] at hstat
   have hmul := mul_le_mul_of_nonneg_right hr (norm_nonneg (deriv H d/H d))
   linarith only [hstat,hFourier,hmul]

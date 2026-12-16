@@ -17,6 +17,9 @@ on:
       - 'research/numerics/R85Trace14Envelope.lean'
       - 'research/numerics/R85ActualComposition.lean'
       - 'research/check_r85_budgets.py'
+      - 'Goldberg/R86GammaGeneration.lean'
+      - 'research/upstream/R86DeckWinding.lean'
+      - 'research/check_r86_gamma.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -52,6 +55,7 @@ jobs:
           TOML
           python3 research/check_r84_envelope.py
           python3 research/check_r85_budgets.py
+          python3 research/check_r86_gamma.py
           # Original sources, not rewritten imports or replacement interfaces.
           cp -r Goldberg Goldberg.lean /tmp/goldberg-unified/
           cp research/upstream/*.lean research/numerics/*.lean /tmp/goldberg-unified/
@@ -92,7 +96,8 @@ jobs:
             check "Goldberg/$m"
           done < <(sed -n 's/^import Goldberg\.\([A-Za-z0-9_]*\)$/\1/p' Goldberg.lean)
           check Goldberg
-          for m in FoundationsAudit SmoothStraightening PrincipalLinearDisplacement ActualSmoothStraighten DiskReflectionCorrection R82ReflectedCoefficient UniformPrincipalCorrection AnnulusLift StripWidth PeriodicLog FourierHeight RealFourierHeight FourierReconstruction FourierProjection SourceDeficit ActualTargetHeight ThetaPairing ModularPeriodicLog FixedModularAxis AxisInverse ModularOrbit ActualFourierAlias ActualAliasError ActualInverseHeight ActualHalfGrid ActualSampleTail ActualThetaEnvelope ConfigurationLift PoissonBridge NormalizedPoisson ActualJensenLower GlobalDeck ConfigurationMontel R83MontelDichotomy R83Attainment R84ExtremalBridge R85MinimumAssembly ConfigurationLogLift ActualSourceWinding R85SourceBridge WideThetaSample R65Actual21 R65Actual32 DFT65_21 DFT65_32 ResidualFourier R84FourierEnvelope R84AxisEnvelope R85FullTarget R85Trace14Axis R85Trace14Envelope R85ActualComposition R55PointBounds ActualSample31 DFT31; do
+          check Goldberg/R86GammaGeneration
+          for m in FoundationsAudit SmoothStraightening PrincipalLinearDisplacement ActualSmoothStraighten DiskReflectionCorrection R82ReflectedCoefficient UniformPrincipalCorrection AnnulusLift StripWidth PeriodicLog FourierHeight RealFourierHeight FourierReconstruction FourierProjection SourceDeficit ActualTargetHeight ThetaPairing ModularPeriodicLog FixedModularAxis AxisInverse ModularOrbit ActualFourierAlias ActualAliasError ActualInverseHeight ActualHalfGrid ActualSampleTail ActualThetaEnvelope ConfigurationLift PoissonBridge NormalizedPoisson ActualJensenLower GlobalDeck ConfigurationMontel R83MontelDichotomy R83Attainment R84ExtremalBridge R85MinimumAssembly ConfigurationLogLift ActualSourceWinding R85SourceBridge R86DeckWinding WideThetaSample R65Actual21 R65Actual32 DFT65_21 DFT65_32 ResidualFourier R84FourierEnvelope R84AxisEnvelope R85FullTarget R85Trace14Axis R85Trace14Envelope R85ActualComposition R55PointBounds ActualSample31 DFT31; do
             check "$m"
           done
           if ((${#failures[@]})); then

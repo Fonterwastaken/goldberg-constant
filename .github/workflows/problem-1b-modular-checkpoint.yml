@@ -124,3 +124,5 @@ jobs:
 # Recheck diameter and lower profile after observed diagnostics.
 
 # Recheck after the final diameter declaration syntax and typed derivative fixes.
+
+# Recheck integrated bounds after exact arithmetic fixes.

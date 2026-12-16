@@ -96,6 +96,77 @@ theorem r64_axis_mobius (c a k m t : ℂ)
   field_simp [h1,h2]
   linear_combination (2*a*t*(a*m+k))*hdet
 
+
+/-- The actual denominator is nonzero throughout the axis strip. -/
+theorem r64_axisT_positive (L : ℝ) (w : ℂ) (hL : 0<L)
+    (hw : |w.im|<Real.pi/(2*L)) : 0<(r64_axisT L w).im := by
+  have hh : |L*w.im|<Real.pi/2 := by
+    rw [abs_mul,abs_of_pos hL]
+    have h := (lt_div_iff₀ (show 0<2*L by positivity)).1 hw
+    linarith only [h]
+  have hcos : 0<Real.cos (L*w.im) :=
+    Real.cos_pos_of_mem_Ioo ⟨(abs_lt.mp hh).1,(abs_lt.mp hh).2⟩
+  rw [r64_axisT_im]
+  positivity
+
+theorem r64_axisT_den (L : ℝ) (w : ℂ) (hL : 0<L)
+    (hw : |w.im|<Real.pi/(2*L)) : 1+r64_axisT L w≠0 := by
+  intro he
+  have hh := congrArg Complex.im he
+  have hp := r64_axisT_positive L w hL hw
+  simp at hh
+  linarith
+
+theorem r64_axis_differentiable (c a L : ℝ) (w : ℂ)
+    (hL : 0<L) (hw : |w.im|<Real.pi/(2*L)) :
+    DifferentiableAt ℂ (r64_axis c a L) w := by
+  have ht : DifferentiableAt ℂ (r64_axisT L) w := by
+    unfold r64_axisT
+    fun_prop
+  have hd : 1+r64_axisT L w≠0 := r64_axisT_den L w hL hw
+  change DifferentiableAt ℂ (fun z => (c:ℂ)+(a:ℂ)*
+    (r64_axisT L z-1)/(1+r64_axisT L z)) w
+  exact differentiableAt_const.add
+    (((differentiableAt_const.mul (ht.sub differentiableAt_const))).div
+      (differentiableAt_const.add ht) hd)
+
+/-- Translation by one period in the actual complex strip is the
+diagonal dilation in the axis coordinate. -/
+theorem r64_axisT_shift (L : ℝ) (w : ℂ) :
+    r64_axisT L (w+1)=(Real.exp L:ℂ)*r64_axisT L w := by
+  unfold r64_axisT
+  rw [mul_add,mul_one,Complex.exp_add,Complex.ofReal_exp]
+  ring
+
+/-- Apply the exact algebraic identity to the actual holomorphic
+axis, not an arbitrary pair of points. -/
+theorem r64_axis_deck (c a L k m : ℝ) (w : ℂ)
+    (ha : 0<a) (hL : 0<L) (hm : 0<m)
+    (hdet : k^2-m^2*a^2=1)
+    (he : Real.exp L=(k+m*a)^2)
+    (hw : |w.im|<Real.pi/(2*L)) :
+    r64_axis c a L (w+1) =
+      (((k:ℂ)+(m:ℂ)*c)*r64_axis c a L w-(m:ℂ)*((c:ℂ)^2-(a:ℂ)^2))/
+      ((m:ℂ)*r64_axis c a L w+(k:ℂ)-(m:ℂ)*c) := by
+  have hw' : |(w+1).im|<Real.pi/(2*L) := by simpa using hw
+  have h1 := r64_axisT_den L w hL hw
+  have h2 := r64_axisT_den L (w+1) hL hw'
+  have ht := r64_axisT_shift L w
+  rw [he] at ht
+  push_cast at ht
+  rw [ht] at h2
+  have h3 : (m:ℂ)*r64_axis c a L w+(k:ℂ)-(m:ℂ)*c≠0 := by
+    intro hz
+    have hh := congrArg Complex.im hz
+    have hpos := mul_pos hm (r64_axis_positive c a L w ha hL hw)
+    simp [Complex.mul_im,Complex.add_im,Complex.sub_im] at hh
+    linarith only [hh,hpos]
+  have hc : (k:ℂ)^2-(m:ℂ)^2*(a:ℂ)^2=1 := by exact_mod_cast hdet
+  change (c:ℂ)+(a:ℂ)*(r64_axisT L (w+1)-1)/(1+r64_axisT L (w+1))=_
+  rw [ht]
+  exact r64_axis_mobius (c:ℂ) (a:ℂ) (k:ℂ) (m:ℂ) (r64_axisT L w)
+    hc h1 h2 h3
+
 end
 end NoWanderingDomains
 
@@ -103,3 +174,8 @@ end NoWanderingDomains
 #print axioms NoWanderingDomains.r64_axis_positive
 #print axioms NoWanderingDomains.r64_axis_reflect
 #print axioms NoWanderingDomains.r64_axis_mobius
+#print axioms NoWanderingDomains.r64_axisT_positive
+#print axioms NoWanderingDomains.r64_axisT_den
+#print axioms NoWanderingDomains.r64_axis_differentiable
+#print axioms NoWanderingDomains.r64_axisT_shift
+#print axioms NoWanderingDomains.r64_axis_deck

@@ -51,3 +51,4 @@ import Goldberg.R47ShortAssembly
 import Goldberg.R47Accumulation
 import Goldberg.R48Certificate
 import Goldberg.R49ThetaEnvelope
+import Goldberg.R51Coarse31

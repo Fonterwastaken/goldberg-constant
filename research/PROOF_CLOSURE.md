@@ -234,3 +234,7 @@ R49B: local rational checker reproduced with Python exact Fraction arithmetic (8
 **Metrics unchanged:** core 0/8, shared dependencies 0/8, integrated proof 0/1, publication 0/2. Ten new upstream Lean theorem sources await CI. New exact rational interval test executed locally with a copy of original cert_extra primitives: 22 distinct theta samples, 17 modes, three theta terms, Jensen upper <=2622131/1000000 <349/100. Original stronger checker retained. See [R50 note](R50_SMALL31_AND_BRIDGES.md).
 
 D04: actual upstream Jacobi complement and S/T orbit reduction. D05/G03: substantially smaller exact arithmetic certificate, analytic application remains open. D06: apply pinned Montel theorem directly to original Configuration family, limit construction not yet formal. R49/R48/R47 main CI queued at start. No new kernel pass or complete gate claimed; original release criteria remain unchanged.
+
+## R51 — actual envelope integration and coarse Jensen scalar (2026-12-16)
+
+Core 0/8; dependencies 0/8; integrated 0/1; external 0/2. R50 exact interval replay reproduced locally on copied source; 2.622131 upper. Coarse bounds W<2.8 and P<.34 give exact cap 259636690967/85268750000 < 3.1 < 3.49. Six new main Lean theorem sources and eight new upstream theorem sources await CI. ActualThetaEnvelope connects the actual lambda statement to R49 using the same upstream toolchain; not yet compiled. See [R51 note](R51_COARSE_AND_ACTUAL_ENVELOPE.md). No full obligation closed; no priority or breakthrough claim.

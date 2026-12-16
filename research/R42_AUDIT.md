@@ -1,0 +1,9 @@
+# R42 — alias majorants and end-to-end arithmetic replay
+
+The previous theta/product tests only establish overlap of each of the 165 intervals; this alone does not certify that the theta intervals can replace the product intervals in every downstream inequality. R42 introduces a stronger arithmetic test: take their hulls (with Mathlib-shaped elementary series), then run the G8 Jensen checker, the four-box short G1 kernel checker, and the three extra-profile Jensen checker with these larger input intervals. The short G1 checker still verifies the exact integer table already used in Lean. Original tables are restored even on failure. The test is pending CI, not a declared success.
+
+The analytic alias estimate follows without any truncation of the omitted frequencies. For |n|≤16, N=128 and j≥1, |n±jN|≥N−|n|+(j−1)N. An envelope |A_k|≤M q^|k| therefore bounds each one-sided alias sequence by M q^(d+Nk), d=N−|n|. R42AliasTail proves summability and the sum estimate by comparison with a geometric series and sums both sides. The rational constant 2*1500*(2/5)^112/(1-(2/5)^128)<10^-40 dominates the bounds for all profiles. The formal reindexing of the entire DFT alias lattice and identification of actual analytic coefficients remain needed.
+
+The classical cutoff can use the published Bergweiler–Eremenko Theorems 1.4–1.5, or the exact harmonic subsolution in MU_CUTOFF. No simple explicit substitute witness with radius below .0255 has been established here. An actual Lean witness or formal conformal construction remains open, as do realized minimizer variations, winding-to-word classification, and unified-toolchain analytical certificate soundness. A release must prove the original unconditional equality; the gate is unchanged.
+
+Source: Bergweiler–Eremenko, Goldberg's constants, arXiv:1111.2296, pp. 5–6 and sections 7–8. New source pending compilation.

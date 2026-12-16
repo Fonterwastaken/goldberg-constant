@@ -57,7 +57,7 @@ theorem r82_fibre_contour (f : ℂ → ℂ) (s : Finset ℂ) (k : ℂ → ℕ)
       rfl
 
 
-/-- Nonconstant holomorphic functions admit an actual positive local
+/-- Nonconstant holomorphic functions have an actual positive local
 order at every marked value. No multiplicity witness is assumed. -/
 theorem r82_local_order (f : ℂ → ℂ) (v p : ℂ)
     (hf : DifferentiableOn ℂ f disk) (hp : p∈disk) (hv : f p=v)

@@ -52,7 +52,8 @@ theorem r84_inner_positive {h : ℝ} (hh : 0<h) (g : ℂ → ℂ)
   have hqpos : 0<q := Real.exp_pos _
   have hq1 : q≤1 := by
     dsimp [q]
-    apply Real.exp_le_one_iff.mpr
+    rw [← Real.exp_zero]
+    apply Real.exp_le_exp.mpr
     exact (mul_nonpos_of_nonpos_of_nonneg
       (mul_nonpos_of_nonpos_of_nonneg (by linarith [Real.pi_pos]) hnR.le) hy.le)
   have hQ0 : Q≤q0 := by
@@ -71,11 +72,13 @@ theorem r84_inner_positive {h : ℝ} (hh : 0<h) (g : ℂ → ℂ)
     nlinarith only [h1]
   have hdcy := r70_target_decay hh g hd hp U c hrel (n:ℤ)
     (by exact_mod_cast hn) Y C hY0 hY hC hplus hminus
+  simp only [Int.cast_natCast] at hdcy
   change ‖A‖≤2*C*Q/(1-Q^2) ∧ ‖B‖≤2*C*Q/(1-Q^2) at hdcy
   have hA := hdcy.1.trans hbig
   have hB := hdcy.2.trans hbig
   have he := r70_target_height hh g hd hp U c hrel (n:ℤ)
     (by exact_mod_cast hn) y hy (hyY.trans hY)
+  simp only [Int.cast_natCast] at he
   change (q:ℂ)^2*A+conj B=2*(q:ℂ)*P ∧
     A+(q:ℂ)^2*conj B=2*(q:ℂ)*N at he
   have hqn : ‖(q:ℂ)‖=q := by

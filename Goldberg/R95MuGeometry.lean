@@ -72,7 +72,7 @@ theorem r95_left_circle_identity (z : ℂ) :
     _ = (Real.sqrt 2+1)*‖z‖^2+
         2*z.re*((Real.sqrt 2+1)*(2-Real.sqrt 2))+
         (Real.sqrt 2+1)*(3-2*Real.sqrt 2) := by rw [hc,he]
-    _ = _ := by rw [hd]; ring
+    _ = _ := by ring
 
 theorem r95_left_inside (z : ℂ) (hz : ‖z‖<1)
     (hleft : Real.sqrt 2-1<‖z+((2-Real.sqrt 2:ℝ):ℂ)‖) :
@@ -161,7 +161,9 @@ theorem r95_BE_scalar_cutoff (H x : ℝ)
     x<(51/2000:ℝ) := by
   let d : ℝ := Real.pi*(1-H)/2
   let B : ℝ := (35673/700000:ℝ)
-  have hd0 : 0≤d := by dsimp [d]; positivity
+  have hd0 : 0≤d := by
+    dsimp [d]
+    exact div_nonneg (mul_nonneg Real.pi_pos.le (sub_nonneg.mpr hH1)) (by norm_num)
   have hp : Real.pi<(22/7:ℝ) := by linarith only [Real.pi_lt_d4]
   have hdB : d<B := by
     dsimp [d,B]

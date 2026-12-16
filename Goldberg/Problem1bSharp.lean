@@ -14,7 +14,7 @@ theorem odd_basel :
       push_cast
       by_cases hn : (n : ℝ) = 0
       · simp [hn]
-      · field_simp
+      · field_simp [hn]
         <;> ring
     · ring
   have ho : Summable (fun n : ℕ => (1 : ℝ) / ((2 * n + 1 : ℕ) : ℝ)^2) :=
@@ -51,7 +51,7 @@ theorem radial_majorant_bound (h : ℝ) (hh : 0 < h) :
   have ha : Summable a := Summable.of_nonneg_of_le ha0 hab hb.summable
   change (∑' n, a n) ≤ _
   calc
-    (∑' n, a n) ≤ ∑' n, b n := tsum_le_tsum hab ha hb.summable
+    (∑' n, a n) ≤ ∑' n, b n := ha.tsum_le_tsum hab hb.summable
     _ = (8/h)*(Real.pi^2/8) := hb.tsum_eq
     _ = Real.pi^2/h := by ring
 
@@ -59,20 +59,21 @@ theorem radial_majorant_bound (h : ℝ) (hh : 0 < h) :
 theorem diameter_factor (s c x : ℝ) (hcx : c < x) (hxs : x < s) (hs : s < 1) :
     let W := (s-c)*(1-x)/((1-s)*(x-c))
     (1-s)/(1-(W-1)/(W+1)) = ((s-c)*(1-x)/(x-c)+(1-s))/2 := by
-  dsimp
+  let W := (s-c)*(1-x)/((1-s)*(x-c))
+  change (1-s)/(1-(W-1)/(W+1)) = _
   have hxc : 0 < x-c := sub_pos.mpr hcx
   have hδ : 0 < 1-s := sub_pos.mpr hs
   have hsx : 0 < s-c := by linarith
   have hx : 0 < 1-x := by linarith
-  have hw : 0 < (s-c)*(1-x)/((1-s)*(x-c)) := by positivity
-  have hwp : (s-c)*(1-x)/((1-s)*(x-c)) + 1 ≠ 0 := by positivity
-  have ht : 1 - ((s-c)*(1-x)/((1-s)*(x-c))-1)/
-      ((s-c)*(1-x)/((1-s)*(x-c))+1) ≠ 0 := by
-    intro he
-    have hh := (div_eq_iff hwp).mp (sub_eq_zero.mp he).symm
-    linarith
-  field_simp [hxc.ne', hδ.ne', hwp, ht]
-  <;> ring
+  have hw : 0 < W := by dsimp [W]; positivity
+  have hwp : W+1 ≠ 0 := by linarith
+  have ht : 1-(W-1)/(W+1) = 2/(W+1) := by
+    field_simp [hwp]
+    <;> ring
+  rw [ht]
+  calc
+    (1-s)/(2/(W+1)) = (1-s)*(W+1)/2 := by field_simp [hwp] <;> ring
+    _ = _ := by dsimp [W]; field_simp [hxc.ne',hδ.ne'] <;> ring
 
 noncomputable def upperFactor (c x : ℝ) : ℝ :=
   (1-c)*(1+x)/(2*(x-c))
@@ -92,10 +93,10 @@ theorem upper_factor_attains (c e : ℝ) (hc : 0 ≤ c) (hc1 : c < 1) (he : 0 < 
     apply (div_lt_iff₀ hd).mpr
     dsimp [d]
     nlinarith [mul_pos he (sub_pos.mpr hc1)]
-  have hxeq : x*d = 1+c+2*e*c := by dsimp [x]; field_simp
+  have hxeq : x*d = 1+c+2*e*c := by dsimp only [x]; field_simp [hd.ne']
   refine ⟨x, hcx, hx, ?_⟩
   unfold upperFactor
-  apply (div_eq_iff (show 2*(x-c) ≠ 0 by positivity)).mpr
+  apply (div_eq_iff (show 2*(x-c) ≠ 0 from mul_ne_zero (by norm_num) (sub_ne_zero.mpr hcx.ne'))).mpr
   dsimp [d] at hxeq
   linear_combination -hxeq
 
@@ -104,11 +105,11 @@ theorem upper_endpoint (K L c : ℝ) (hK : 0 < K) (hc : 0 ≤ c) (hc1 : c < 1)
     (h : ∀ x : ℝ, c < x → x < 1 → L ≤ K * upperFactor c x) : L ≤ K := by
   by_contra! hn
   let e := (L-K)/(2*K)
-  have he : 0 < e := by dsimp [e]; positivity
+  have he : 0 < e := div_pos (sub_pos.mpr hn) (by positivity)
   obtain ⟨x, hcx, hx, hfactor⟩ := upper_factor_attains c e hc hc1 he
   have hbound := h x hcx hx
   rw [hfactor] at hbound
-  have heq : e*(2*K) = L-K := by dsimp [e]; field_simp
+  have heq : e*(2*K) = L-K := by dsimp [e]; field_simp [hK.ne']
   nlinarith
 
 theorem lower_endpoint (K L : ℝ) (hK : 0 < K)
@@ -116,7 +117,7 @@ theorem lower_endpoint (K L : ℝ) (hK : 0 < K)
     K ≤ L := by
   by_contra! hn
   let η := min (1/2 : ℝ) ((K-L)/(4*K))
-  have hη : 0 < η := by dsimp [η]; exact lt_min (by norm_num) (by positivity)
+  have hη : 0 < η := by dsimp [η]; exact lt_min (by norm_num) (div_pos (sub_pos.mpr hn) (by positivity))
   have hη2 : η ≤ 1/2 := min_le_left _ _
   have hη1 : η < 1 := by linarith
   have he : η ≤ (K-L)/(4*K) := min_le_right _ _

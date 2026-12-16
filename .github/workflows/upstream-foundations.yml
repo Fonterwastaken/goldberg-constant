@@ -67,7 +67,7 @@ jobs:
           cp research/upstream/ConfigurationLift.lean /tmp/nwd/ConfigurationLift.lean
           cp research/upstream/PoissonBridge.lean /tmp/nwd/PoissonBridge.lean
           cp research/upstream/GlobalDeck.lean /tmp/nwd/GlobalDeck.lean
-          cp research/upstream/NormalizedPoisson.lean /tmp/nwd/NormalizedPoisson.lean
+          cp research/upstream/NormalizedPoisson.lean research/upstream/ActualJensenLower.lean /tmp/nwd/
           sed '1s/import Goldberg.R24Factorization/import Goldberg.Model/' Goldberg/R34FiniteFactorization.lean > /tmp/nwd/Goldberg/R34FiniteFactorization.lean
       - name: Install upstream toolchain separately
         run: |
@@ -129,7 +129,8 @@ jobs:
           check_module "ConfigurationLift.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ConfigurationLift.olean ConfigurationLift.lean
           check_module "PoissonBridge.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o PoissonBridge.olean PoissonBridge.lean
           check_module "Goldberg/R34FiniteFactorization.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R34FiniteFactorization.olean Goldberg/R34FiniteFactorization.lean
-          check_module "NormalizedPoisson.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean NormalizedPoisson.lean
+          check_module "NormalizedPoisson.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o NormalizedPoisson.olean NormalizedPoisson.lean
+          check_module "ActualJensenLower.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ActualJensenLower.lean
           check_module "GlobalDeck.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean GlobalDeck.lean
           check_module "ConfigurationMontel.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ConfigurationMontel.lean
           check_module "ConfigurationLogLift.lean" env LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ConfigurationLogLift.olean ConfigurationLogLift.lean
@@ -142,8 +143,8 @@ jobs:
           import re
           s=open('/tmp/foundations-audit.txt').read()
           rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
-          assert len(rows)+len(re.findall(r'does not depend on any axioms',s))==157,rows
+          assert len(rows)+len(re.findall(r'does not depend on any axioms',s))==167,rows
           for row in rows:
               assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
-          print('PASS: eight upstream statements and one hundred forty-nine additional analytic statements checked')
+          print('PASS: eight upstream statements and one hundred fifty-nine additional analytic statements checked')
           PY

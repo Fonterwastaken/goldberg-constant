@@ -66,11 +66,11 @@ theorem r19_complex_stationary_shift (r : ℝ) (a t : ℂ)
   have cross := stationary_collinear r t.re t.im a.re a.im hr.le
     (by linarith) htcoord hc
   obtain ⟨k,hk⟩ := r19_complex_collinear t a ha0 cross
-  have hnorm : ‖t‖ = |k|*‖a‖ := by
+  have hnorm : ‖t‖ = |k| * ‖a‖ := by
     rw [hk,norm_mul,Complex.norm_real,Real.norm_eq_abs]
   have hAk : ‖a‖^2*k ≤ 1 := by
     calc
-      _ ≤ ‖a‖^2*|k| := mul_le_mul_of_nonneg_left (le_abs_self k) (sq_nonneg ‖a‖)
+      _ ≤ ‖a‖^2 * |k| := mul_le_mul_of_nonneg_left (le_abs_self k) (sq_nonneg ‖a‖)
       _ = ‖a‖*‖t‖ := by rw [hnorm]; ring
       _ ≤ ‖a‖*1 := mul_le_mul_of_nonneg_left ht.le (norm_nonneg a)
       _ ≤ 1 := by linarith

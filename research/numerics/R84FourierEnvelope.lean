@@ -44,7 +44,9 @@ theorem r84_inner_positive {h : ℝ} (hh : 0<h) (g : ℂ → ℂ)
   let P := r55_coeff (fun x => (U x y:ℂ)) (n:ℤ)
   let N := r55_coeff (fun x => (U x (-y):ℂ)) (n:ℤ)
   have hnR : (0:ℝ)<(n:ℝ) := by exact_mod_cast hn
-  have hn1 : (1:ℝ)≤(n:ℝ) := by exact_mod_cast hn
+  have hn1 : (1:ℝ)≤(n:ℝ) := by
+    have hnat : 1≤n := hn
+    exact_mod_cast hnat
   have hY0 : 0<Y := hy.trans hyY
   have hQpos : 0<Q := Real.exp_pos _
   have hqpos : 0<q := Real.exp_pos _
@@ -155,7 +157,7 @@ The comparison uses rational arithmetic and pi > 3.14. -/
 theorem r84_exp_neg_bound (a q : ℝ) (ha : 0≤a) (hq : 0<q)
     (hs : 1≤q*(∑ i∈Finset.range 10,a^i/(Nat.factorial i:ℝ))) :
     Real.exp (-a)≤q := by
-  have ht := Real.sum_le_exp_of_nonneg ha 9
+  have ht := Real.sum_le_exp_of_nonneg ha 10
   have ht' : (∑ i∈Finset.range 10,a^i/(Nat.factorial i:ℝ))≤Real.exp a := by
     simpa using ht
   have h := hs.trans (mul_le_mul_of_nonneg_left ht' hq.le)
@@ -205,9 +207,8 @@ theorem r84_boxes_from_lines (hY : (2/5:ℝ)<r66_H21)
   have hr (x y : ℝ) (hy0 : -r66_H21<y) (hy1 : y<r66_H21) :
       (g ((x:ℂ)+(y:ℂ)*Complex.I)).re=U x y+(2*Real.pi*(k:ℝ))*y := by
     have hh := hreal (r79_line x y) (r79_line_mem x y hy0 hy1)
-    simpa only [U,r79_line,r79_line_im,Complex.add_im,Complex.mul_im,
-      Complex.ofReal_im,Complex.ofReal_re,Complex.I_re,Complex.I_im,
-      zero_mul,mul_zero,add_zero,zero_add,mul_one] using hh
+    rw [r79_line_im] at hh
+    exact hh
   have hEnv := r84_inner_envelope hH g hd hp U (fun y => (2*Real.pi*(k:ℝ))*y) hr
     (2/5) 700 1500 (83/1000) (113/1000) (by norm_num) hY
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
@@ -237,9 +238,8 @@ theorem r84_boxes_from_lines (hY : (1/4:ℝ)<r64_H31)
   have hr (x y : ℝ) (hy0 : -r64_H31<y) (hy1 : y<r64_H31) :
       (g ((x:ℂ)+(y:ℂ)*Complex.I)).re=U x y+(2*Real.pi*(k:ℝ))*y := by
     have hh := hreal (r79_line x y) (r79_line_mem x y hy0 hy1)
-    simpa only [U,r79_line,r79_line_im,Complex.add_im,Complex.mul_im,
-      Complex.ofReal_im,Complex.ofReal_re,Complex.I_re,Complex.I_im,
-      zero_mul,mul_zero,add_zero,zero_add,mul_one] using hh
+    rw [r79_line_im] at hh
+    exact hh
   have hEnv := r84_inner_envelope hH g hd hp U (fun y => (2*Real.pi*(k:ℝ))*y) hr
     (1/4) 300 640 (21/100) (29/100) (by norm_num) hY
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)

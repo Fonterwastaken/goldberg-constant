@@ -4,7 +4,8 @@ import Problem1bHarnack
 /- Exact uniqueness of the normalized bulk profile. This lemma isolates
    the limiting Schwarz–Pick equality argument from sequential compactness. -/
 namespace Goldberg1bBulk
-open Complex Set Metric NoWanderingDomains
+open Complex Set Metric Filter NoWanderingDomains
+open scoped Topology
 
 set_option maxHeartbeats 1500000
 
@@ -64,7 +65,9 @@ theorem unique_bulk_profile (H : ℂ → ℂ)
   have hF0 : F 0=0 := by simp [F,h0]
   have hFm : MapsTo F (ball (0:ℂ) 1) (closedBall (0:ℂ) 1) := by
     intro z hz
-    rw [mem_closedBall_zero_iff,F,norm_div,div_le_one (norm_pos_iff.mpr (hden z hz))]
+    rw [mem_closedBall_zero_iff]
+    change ‖(1-H z)/(1+H z)‖≤1
+    rw [norm_div,div_le_one (norm_pos_iff.mpr (hden z hz))]
     have hs : ‖1-H z‖^2≤‖1+H z‖^2 := by
       simp only [← Complex.normSq_eq_norm_sq,Complex.normSq_apply,
         Complex.sub_re,Complex.add_re,Complex.sub_im,Complex.add_im,
@@ -92,7 +95,8 @@ theorem unique_bulk_profile (H : ℂ → ℂ)
       have hn' : 1+(1-H z)/(1+H z)≠0 := by
         intro he
         have hh := (eq_div_iff hn).mp (show -(1:ℂ)=(1-H z)/(1+H z) by linear_combination -he)
-        linear_combination hh
+        have hbad : (2:ℂ)=0 := by linear_combination -hh
+        exact (by norm_num : (2:ℂ)≠0) hbad
       field_simp [hn,hn'] <;> ring
     have hFne : 1+F z≠0 := by
       intro he
@@ -158,7 +162,7 @@ theorem unique_bulk_profile (H : ℂ → ℂ)
     have hxU : (x:ℂ)∈ball (0:ℂ) 1 := by simpa [mem_ball_zero_iff,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hx] using hx1
     have hmap : MapsTo G (ball (0:ℂ) 1) (ball (0:ℂ) 1) := fun z hz => mem_ball_zero_iff.mpr (hGstrict z hz)
     have hsp := pseudoDist_schwarzPick hGd hmap hxU (mem_ball_self one_pos)
-    simp only [map_zero,mul_zero,sub_zero,norm_one,one_mul,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hx] at hsp
+    simp only [map_zero,zero_mul,mul_zero,sub_zero,norm_one,one_mul,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hx] at hsp
     have hb := pseudo_norm_bound (G (x:ℂ)) (G 0) x (hGm _ hxU) hp1 hx.le hx1 hsp
     have hFx : ‖F (x:ℂ)‖≤x*(p+x)/(1+p*x) := by
       rw [← hGmul,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hx]

@@ -231,3 +231,7 @@ References: W. Bergweiler and A. Eremenko, *Goldberg's constants*, Journal d'Ana
 ## Repository reproduction update
 
 The readable G1 certificate source is under `research/G1/`. Run `bash research/verify_r17.sh` from the repository root for the seven decisive arithmetic programs; the optional `cert_modular_one.py` is not necessary and is only in the local review package. G8 is in `research/g8-jensen-certificate.zip` with its proof in `research/R14D_G8_JENSEN.md`. The R3 and mu scripts are in `archive/R3/verify.py` and `research/check_mu.py`. The first binary G1 transfer failed its hash check and was replaced by plain source. No claim of full Lean verification is made.
+
+### Optional shorter arithmetic certificate
+
+The same exact checker with only four closed shift intervals gives upper bounds (rounded upward) 0.949932, 0.494107, 0.439264, 0.675452. Thus the weaker derivative estimate < 24/25 is already enough against the stationary bound > 99/100. `research/G1/check_four_boxes.py` verifies this with exact fractions. This may simplify a future Lean soundness proof. The stronger 64-interval bound < 3/5 remains the primary result. Neither numerical test proves the analytic enclosure theorem in Lean.

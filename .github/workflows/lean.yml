@@ -63,6 +63,7 @@ jobs:
           python3 research/G1/check_geometry.py
           python3 research/G1/cert_modular_g1.py
           python3 research/G1/check_derivative.py
+          python3 research/G1/check_four_boxes.py
       - name: Check proof placeholders
         run: |
           if grep -En '(^|[[:space:]])(sorry|admit|axiom)([[:space:]]|$)' Goldberg.lean Goldberg/*.lean; then exit 1; fi

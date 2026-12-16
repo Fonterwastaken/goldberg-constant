@@ -26,6 +26,7 @@ private lemma inv_re_half (D : ℂ) (hD : D ≠ 0)
   rw [Complex.inv_re, Complex.normSq_eq_norm_sq, hre]
   have hn : ‖D‖ ≠ 0 := ne_of_gt (norm_pos_iff.mpr hD)
   field_simp [hn]
+  <;> ring
 
 private lemma shift_large_error (D h : ℂ) (hD : D ≠ 0)
     (hh : ‖h‖ ≤ (1/100000 : ℝ)*‖D‖)
@@ -159,7 +160,7 @@ private lemma r17_relative_shift (a D u : ℂ) (e : ℝ)
   have h2 : 1+‖a‖ ≤ 2 := by linarith
   have h3 := mul_le_mul h1 h2 (by positivity : 0 ≤ 1+‖a‖) (norm_nonneg D)
   have h4 : e ≤ (2/1000000 : ℝ)*‖D‖ := by nlinarith only [h3,he']
-  rw [norm_mul, Complex.norm_real, abs_of_nonneg he]
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg he]
   have h5 := mul_le_mul_of_nonneg_left ha.le he
   nlinarith only [h4,h5,norm_nonneg D]
 

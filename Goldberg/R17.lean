@@ -79,7 +79,7 @@ theorem G1StationaryData.stationary_gap (w : G1StationaryData) :
     field_simp [hr,hdu,hdv]
     <;> ring
   have hn := congrArg (fun z : ℂ => ‖z‖) hh
-  simp only [norm_mul, Complex.norm_real, abs_of_pos w.radius_pos] at hn
+  simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos w.radius_pos] at hn
   rwa [← hn] at h
 
 /-- These remain explicit, unproved-in-Lean analytic obligations. -/

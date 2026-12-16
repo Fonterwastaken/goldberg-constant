@@ -1,0 +1,74 @@
+import FourierReconstruction
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+
+namespace NoWanderingDomains
+open Complex Set MeasureTheory AddCircle
+open scoped BigOperators
+noncomputable section
+
+/-- Identify the actual interval coefficients with the library's
+interval Fourier coefficients, without a periodic extension premise. -/
+theorem r64_coeffOn (f : ℝ → ℂ) (n : ℤ) :
+    fourierCoeffOn (show (0:ℝ)<1 by norm_num) f n = r55_coeff f n := by
+  rw [fourierCoeffOn_eq_integral]
+  norm_num only [sub_zero,div_one,one_smul]
+  unfold r55_coeff
+  apply intervalIntegral.integral_congr
+  intro x hx
+  change fourier (-n) (x : AddCircle (1:ℝ)) • f x = f x*r55_phase n x
+  rw [fourier_coe_apply]
+  simp only [div_one,Int.cast_neg,smul_eq_mul,r55_phase]
+  rw [mul_comm (Complex.exp _) (f x)]
+  congr 1
+  ring
+
+/-- Parseval for the exact interval integrals already used in R55.
+The proof consumes the library theorem, not an assumed coefficient
+array, and requires only actual continuity and a bound on [0,1]. -/
+theorem r64_actual_bessel (f : ℝ → ℂ) (hf : Continuous f) (C : ℝ)
+    (hC : 0≤C) (hb : ∀ x∈Icc (0:ℝ) 1, ‖f x‖≤C)
+    (s : Finset ℤ) : (∑ j ∈ s, ‖r55_coeff f j‖^2)≤C^2 := by
+  have hL2 : MemLp f 2 (volume.restrict (Ioc (0:ℝ) 1)) := by
+    apply MemLp.of_bound hf.aestronglyMeasurable C
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with x hx
+    exact hb x (Ioc_subset_Icc_self hx)
+  have hs := hasSum_sq_fourierCoeffOn (show (0:ℝ)<1 by norm_num) hL2
+  simp only [r64_coeffOn,sub_zero,inv_one,one_smul] at hs
+  have hsum : (∑ j ∈ s, ‖r55_coeff f j‖^2)≤
+      ∑' j : ℤ, ‖r55_coeff f j‖^2 :=
+    hs.summable.sum_le_tsum s (fun j _ => sq_nonneg _)
+  rw [hs.tsum_eq] at hsum
+  have hi := intervalIntegral.integral_mono_on (by norm_num : (0:ℝ)≤1)
+    (hf.norm.pow 2 |>.intervalIntegrable 0 1)
+    (continuous_const.intervalIntegrable 0 1 (f := fun _ : ℝ => C^2))
+    (fun x hx => pow_le_pow_left₀ (norm_nonneg _) (hb x hx) 2)
+  simpa using hsum.trans (by simpa using hi)
+
+/-- Weighted finite Bessel projection for the actual error function.
+The set may include zero, negative modes, and positive modes with
+derivative weights. This is the common R56/G8/G1 analytic bridge. -/
+theorem r64_weighted_projection (f : ℝ → ℂ) (hf : Continuous f) (C : ℝ)
+    (hC : 0≤C) (hb : ∀ x∈Icc (0:ℝ) 1, ‖f x‖≤C)
+    (s : Finset ℤ) (w : ℤ → ℝ) (hw : ∀ j∈s, 0≤w j)
+    (B : ℝ) (hB : 0≤B) (hws : (∑ j∈s, w j^2)≤B^2) :
+    (∑ j∈s, w j*‖r55_coeff f j‖)≤C*B := by
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq s w (fun j => ‖r55_coeff f j‖)
+  have hbess := r64_actual_bessel f hf C hC hb s
+  have hprod := mul_le_mul hws hbess
+    (Finset.sum_nonneg fun j _ => sq_nonneg _) (sq_nonneg B)
+  have hsq : (∑ j∈s, w j*‖r55_coeff f j‖)^2≤(C*B)^2 := by
+    calc
+      _≤(∑ j∈s, w j^2)*(∑ j∈s, ‖r55_coeff f j‖^2) := hcs
+      _≤B^2*C^2 := hprod
+      _=_ := by ring
+  have hn : 0≤C*B := mul_nonneg hC hB
+  have hp : 0≤∑ j∈s, w j*‖r55_coeff f j‖ :=
+    Finset.sum_nonneg fun j hj => mul_nonneg (hw j hj) (norm_nonneg _)
+  nlinarith only [hsq,hn,hp]
+
+end
+end NoWanderingDomains
+
+#print axioms NoWanderingDomains.r64_coeffOn
+#print axioms NoWanderingDomains.r64_actual_bessel
+#print axioms NoWanderingDomains.r64_weighted_projection

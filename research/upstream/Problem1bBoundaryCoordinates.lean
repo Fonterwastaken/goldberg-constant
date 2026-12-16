@@ -75,7 +75,8 @@ theorem goldberg_diameter_lift (c s : ℝ) (hc : 0 < c) (hcs : c < s) (hs : s < 
     linarith
   have hF1 (q : ℂ) (hq : q∈ball (0:ℂ) 1) (he : F q=1) : q=0 :=
     hpre q hq (hex _ (hmap q hq).1 (hmap q hq).2 he)
-  exact goldberg_centered_subordination F hFd hF0 hFn hF1
+  obtain ⟨ω,hω,hm,h0,he⟩ := goldberg_centered_subordination F hFd hF0 hFn hF1
+  exact ⟨ω,hω,hm,h0,fun q hq => (he q hq).symm⟩
 
 theorem diameterQ_inverse (c s : ℝ) (hc : 0 < c) (hcs : c < s) (hs : s < 1)
     (z : ℂ) (hd : ((1-s:ℝ):ℂ)*(z-(c:ℂ))+((s-c:ℝ):ℂ)*(1-z)≠0)
@@ -96,7 +97,7 @@ theorem diameterQ_inverse (c s : ℝ) (hc : 0 < c) (hcs : c < s) (hs : s < 1)
       exact_mod_cast hh
     have hqEq : q*(((1-s:ℝ):ℂ)*(z-(c:ℂ))+((s-c:ℝ):ℂ)*(1-z))=
         ((1-s:ℝ):ℂ)*(z-(c:ℂ))-((s-c:ℝ):ℂ)*(1-z) :=
-      (div_eq_iff hd).mp rfl
+      div_mul_cancel₀ _ hd
     have hsum : (m:ℂ)+(k:ℂ)=1 := by dsimp [m,k]; push_cast; ring
     have hdiff : (m:ℂ)-(k:ℂ)=(c:ℂ) := by dsimp [m,k]; push_cast; ring
     have hsEq : (s:ℂ)=(m:ℂ)+(k:ℂ)*(t:ℂ) := by linear_combination -hkt
@@ -133,13 +134,13 @@ theorem diameterQ_boundary_identity (c s : ℝ) (hc : c < 1) (hs : s < 1)
       ((s-c:ℝ):ℂ)*(1-(1-((1-s:ℝ):ℂ)*w)) =
       ((1-s:ℝ):ℂ)*((1-c:ℝ):ℂ)*(1+((1-2*(1-s)/(1-c):ℝ):ℂ)*w) := by
     push_cast
-    field_simp [hcC] <;> ring
+    field_simp [show (1:ℂ)-(c:ℂ)≠0 by exact_mod_cast sub_ne_zero.mpr hc.ne'] <;> ring
   rw [he]
   have hn : ((1-s:ℝ):ℂ)*((1-((1-s:ℝ):ℂ)*w)-(c:ℂ))-
       ((s-c:ℝ):ℂ)*(1-(1-((1-s:ℝ):ℂ)*w)) =
       ((1-s:ℝ):ℂ)*((1-c:ℝ):ℂ)*(1-w) := by push_cast; ring
   rw [hn]
-  field_simp [hcC,hsC,hd] <;> ring
+  exact mul_div_mul_left _ _ (mul_ne_zero hsC hcC)
 
 end NoWanderingDomains
 

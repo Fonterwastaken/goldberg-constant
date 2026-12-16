@@ -124,3 +124,21 @@ New source modules are Problem1bSchottky.lean, Problem1bSchottkyPropagation.lean
 The actual subordination run 49755868928 failed with implicit-argument errors in the local inverse, chart-match and q-parameter calls. These were patched in f76e210cdf4e6c23fb156f76dce694413f6380c43077956e41881748b81c2852. The consolidated workflow now compiles the new three-module degeneration chain and caches the pinned upstream build. Exact-revision run 49759035859 (787743d45d801a27d47b567b096ee87a0bc4008cb444e7e6a1f69f35041f66e0) was queued at the last observation. Do not report the new modular or degeneration statements as verified until logs confirm their successful compilation and standard axiom dependencies.
 
 The release gate remains closed: no unconditional sharp_final, rigidity_final or critical_final is established. Independent review, correspondence and priority checks remain deferred.
+
+
+## G12 one-toolchain upper assembly and exact lower-profile checkpoint
+
+Confirmed on 2026-12-16:
+- Run 49758275461 passed actual cyclic subordination; goldberg_centered_subordination has only standard axioms.
+- Run 49759035859, revision 787743d45d801a27d47b567b096ee87a0bc4008cb444e7e6a1f69f35041f66e0, compiled the entire concrete cusp-growth module, including goldberg_uniform_cayley_log_growth. All eight printed cusp-growth statements have standard dependencies. The same run failed in global growth and Schottky, so the subsequent propagation/global-degeneration imports were unavailable. Do not equate the green component logs with a green overall run.
+- Run 49773871375 confirmed all earlier global-growth errors except the SL2Z generator namespace had been removed; upperHeight_fd_bound and goldberg_height_distortion printed only standard dependencies. Fixed the remaining namespace in 966dc1c0116d6ada4c2abf57c1fafe074af7fc49345ba170ed5e0f49cb1ec1c1 (the pinned source declares SpecialLinearGroup.SL2Z_generators in the root namespace). This patch is unverified.
+- Patched both Schottky compiler errors in 46cb6349206d74d2a6ca2d53d6b6dc648f4bca2cb1ebae4bae9f5d435f331c4e.
+
+New actual-class integration:
+- Problem1bActualClass.lean ports the counted multiplicity, simple-zero factorization and contraction bridge into the same v4.33 toolchain, and implements admissible_global_smallness, admissible_global_escape and radius_values_bounded.
+- Problem1bDiameterBound.lean implements explicit diameter-disk geometry and the centered log bound using actual subordination and global modular growth.
+- Problem1bUpperActual.lean implements upper_actual and supremum_upper_actual for the shared exact counted class. There is no UpperInput premise in those declarations; they depend on the imported global estimates. They are unverified source, not a completed kernel proof.
+- Problem1bLowerProfile.lean, Problem1bStableZero.lean and Problem1bLowerGeometry.lean implement the concrete lower profile, simple-root stability via Banach, and outer-radius control even for nonreal roots.
+- PROBLEM_1B_LOWER_EXACT.md gives the exact analytic global two-root argument and numerical sanity checks with fixed v=.98, η=.01. Numerical residuals are not root-count certificates.
+
+CI now saves the pinned upstream dependency artifacts before running project proof checks and includes the new modules. The release gate is still CLOSED. The lower-family membership assembly, final two-sided limit on the actual class, and all final rigidity statements are not yet kernel-verified; the file Goldberg/Problem1bFinal.lean is still absent. Independent review and priority checking remain deferred as requested. No external message or submission was sent.

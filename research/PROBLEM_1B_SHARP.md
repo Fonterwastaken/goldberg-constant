@@ -57,15 +57,25 @@ gives log|B(q)|≤log C1+π/y. When y≥1/2, B is uniformly bounded already. Sin
 
 The additive constant is harmless in the normalized asymptotic upper and rigidity arguments.
 
-**Improved phase gap.** If q_n→ζ on the unit circle, ζ≠−1, then
+**Phase-specific sharp upper bound (refinement using parity).** For q_n→ζ on the unit circle choose τ_n=x_n+i y_n with x_n→x, exp(πix)=ζ, and y_n↓0. Then
 
-    limsup (1−|q_n|) log|B(q_n)| ≤ π²/4.
+    limsup (1−|q_n|) log|B(q_n)| ≤
+        π²/m²   if x=p/m in lowest terms, p and m both odd, m>0;
+        0       otherwise.
 
-Choose τ_n=x_n+i y_n with q_n=exp(πiτ_n), x_n in a bounded interval and x_n→x with exp(πix)=ζ (use a local branch of the argument around ζ). Let γ_n be the above reductions. On subsequences with |c_n|≥2, the displayed estimate improves to Im τ_n'≤1/(4 y_n); multiplication by 1−exp(−π y_n)≤π y_n gives the bound π²/4. The case c_n=0 is eventually impossible. If |c_n|=1, replace γ_n by its negative when needed, so c_n=1. The condition Im τ_n'≥1/2 forces (x_n+d_n)²+y_n²≤2y_n. Therefore x_n+d_n→0. If x is not an integer this is impossible, and if x is an integer it is even because ζ≠−1; then d_n=−x is even eventually. Since det γ_n=1,
+In particular for ζ≠−1 the right-hand side is at most π²/9. The bound at a pole cusp p/m is attained along the radial approach x_n=p/m, y_n→0.
 
-    γ_n τ_n = a_n − 1/(τ_n+d_n).
+Proof. Choose γ_n with Im τ_n'≥1/2 as above. Write γ=(a b;c d). The six cosets of Γ(2) in SL₂(Z) are represented by I,T,S,TS,ST,TST, with S=(0 −1;1 0) and T=(1 1;0 1). The modular function is invariant under Γ(2); the class mod 2 determines its transformation. If c is even then d,a are odd and γ≡I or T mod 2. If c is odd and d even then b is odd and γ≡S or TS. The remaining case c,d both odd gives γ≡ST or TST. With L=λ(γτ) and B=1−λ(τ), the six possibilities are, respectively,
 
-Thus Im(−1/(τ_n+d_n))≥1/2. The S identity and even-periodicity give B(q_n)=λ(−1/(τ_n+d_n)), whose modulus is bounded independently of n. The normalized logarithm has limsup at most zero on this case. This proves the claimed phase gap, without product identities.
+    B = 1−L, 1/(1−L), L, L/(L−1), 1/L, 1−1/L.
+
+For the first four, the bounds on the reduced strip give a uniform bound for |B| independent of τ; the normalized log has limsup at most zero. For the last two, use
+
+    log|B| ≤ log C1 + π Im τ' ≤ log C1 + π/(c² y).
+
+If |c_n|→∞ on a subsequence, the normalized limsup is at most zero because 1−|q_n|≤π y_n. Otherwise extract a subsequence of constant c_n=c≠0 and d_n=d: the condition Im τ_n'≥1/2 implies |c x_n+d|²+c² y_n²≤2y_n, so d_n is bounded and x=−d/c. Because gcd(c,d)=1, |c| is exactly the reduced denominator m of x. The last two cosets require c,d odd, hence m and p odd. This proves the claimed upper bound on every subsequence. If ζ≠−1 and both p,m odd, m cannot equal 1 and therefore m≥3.
+
+For a radial approach at such a pole cusp, fix γ with bottom row c=m,d=−p (possible by coprimality). Then Im γτ=1/(m² y)→∞, L=16exp(πiγτ)(1+o(1)), and B=1/L or 1−1/L by the parity computation. Hence log|B|=π/(m² y)−log16+o(1). Since (1−exp(−πy))/y→π, the claimed radial equality follows. This argument strengthens the old series-based phase gap and uses no product identities.
 
 For use in the lower construction, let Q(T)=(1−T)/(1+T), Re T>0. As |T|→∞ with Re T→∞, q=Q(T)→−1 and the local branch
 
@@ -186,7 +196,7 @@ The second quotient is bounded for each fixed x since 1−|η_n(q_n)|≤1−|p_n
 
     liminf (1−|p_n|)log|B(p_n)| ≥ π² k_x.
 
-If ξ≠1, the phase gap of §1 bounds the limsup by π²/4. Choose x close enough to 1 to contradict this. Hence ξ=1, all rotations are the identity and ψ_n→id locally uniformly on D.
+If ξ≠1, the phase gap of §1 bounds the limsup by π²/9. Choose x close enough to 1 to contradict this. Hence ξ=1, all rotations are the identity and ψ_n→id locally uniformly on D.
 
 For z=1−δ_n w and compact subsets of Re w>0, z∈E eventually and W_n(z)→w uniformly. Therefore Q_n(z)→Q(w), and B(ψ_n(Q_n(z)))→B(Q(w)) locally uniformly. This proves the last assertion of Theorem B.
 

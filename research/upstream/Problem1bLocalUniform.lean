@@ -22,13 +22,14 @@ theorem continuous_comp_local_limit {F : ℕ → ℂ → ℂ} {g T : ℂ → ℂ
   have hu := h K hKU hK
   rw [Metric.tendstoUniformlyOn_iff] at hu ⊢
   intro e he
-  obtain ⟨d',hd',h⟩ := Metric.uniformContinuousOn_iff.mp huc e he
+  obtain ⟨d',hd',huc'⟩ := Metric.uniformContinuousOn_iff.mp huc e he
   filter_upwards [hu (min d d') (lt_min hd hd')] with n hn z hz
   have hz1 := hn z hz
-  have hgmem := self_subset_cthickening d (mem_image_of_mem g hz)
+  have hgmem : g z ∈ cthickening d (g '' K) :=
+    mem_cthickening_of_dist_le (g z) (g z) d _ (mem_image_of_mem g hz) (by simpa using hd.le)
   have hFmem := mem_cthickening_of_dist_le (F n z) (g z) d _
     (mem_image_of_mem g hz) (by rw [dist_comm]; exact (hz1.trans_le (min_le_left _ _)).le)
-  exact h _ hgmem _ hFmem (hz1.trans_le (min_le_right _ _))
+  exact huc' _ hgmem _ hFmem (hz1.trans_le (min_le_right _ _))
 
 end Goldberg1bPortable
 

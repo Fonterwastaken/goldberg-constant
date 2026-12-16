@@ -117,3 +117,5 @@ jobs:
               raise SystemExit('MISSING OR NONSTANDARD: '+', '.join(errors))
           PY
           exit "$failed"
+
+# Recheck diameter and lower profile after observed diagnostics.

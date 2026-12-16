@@ -30,7 +30,7 @@ noncomputable def ExtremeSequence.delta (S : ExtremeSequence) (n : ℕ) : ℝ :=
   1-‖S.b n‖
 
 theorem extreme_log_diverges (S : ExtremeSequence) : Tendsto S.L atTop atTop := by
-  apply tendsto_atTop.mpr
+  apply Filter.tendsto_atTop.mpr
   intro M
   let k := Real.pi^2/2
   have hk : 0 < k := by dsimp [k]; positivity
@@ -51,11 +51,11 @@ theorem extreme_log_diverges (S : ExtremeSequence) : Tendsto S.L atTop atTop := 
 
 theorem extreme_deriv_diverges (S : ExtremeSequence) :
     Tendsto (fun n => ‖deriv (S.f n) 0‖) atTop atTop := by
-  apply tendsto_atTop.mpr
+  apply Filter.tendsto_atTop.mpr
   intro D
   let D' := max D 1
   have hp : 0<D' := one_pos.trans_le (le_max_right _ _)
-  filter_upwards [(tendsto_atTop.mp (extreme_log_diverges S)) (Real.log D'+1)] with n hn
+  filter_upwards [(Filter.tendsto_atTop.mp (extreme_log_diverges S)) (Real.log D'+1)] with n hn
   have hnorm : 0<‖deriv (S.f n) 0‖ := norm_pos_iff.mpr (S.admissible n).1.2.2.1
   have hl : Real.log D' < Real.log ‖deriv (S.f n) 0‖ := by change Real.log D'+1≤Real.log ‖deriv (S.f n) 0‖ at hn; linarith
   have hD : D'<‖deriv (S.f n) 0‖ := by
@@ -66,7 +66,7 @@ theorem extreme_deriv_diverges (S : ExtremeSequence) :
 theorem extreme_ordered_escape (S : ExtremeSequence) (t : ℝ) (ht : 0<t) (ht1 : t<1) :
     ∀ᶠ n in atTop, ‖S.a n‖<t ∧ t<‖S.b n‖ := by
   obtain ⟨D,hD,h⟩ := admissible_global_escape t ht ht1
-  filter_upwards [(tendsto_atTop.mp (extreme_deriv_diverges S)) (D+1)] with n hn
+  filter_upwards [(Filter.tendsto_atTop.mp (extreme_deriv_diverges S)) (D+1)] with n hn
   obtain ⟨a,b,ha,hb,hbU,ha1,hb1,_,_,hex⟩ :=
     h (S.f n) (S.admissible n).1 (by linarith)
   have haU : a∈disk := ha.trans ht1

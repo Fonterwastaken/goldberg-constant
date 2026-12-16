@@ -171,13 +171,15 @@ theorem r77_actual_jensen_lower (c : Configuration)
     nlinarith only [hh,hR2]
   have hRcap : R≤jensenR := by
     have h := jensenR_bounds
-    nlinarith only [h.1,h.2.2,hR,hR2,sq_nonneg (R-jensenR)]
+    by_contra! hbad
+    have hp := mul_pos (sub_pos.mpr hbad) (add_pos hR h.1)
+    nlinarith only [h.2.2,hR2,hp]
   have hnorm (z : ℂ) (hz : ‖z‖≤r) : ‖z/(R:ℂ)‖≤jensenR := by
     rw [norm_div,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hR]
     apply (div_le_iff₀ hR).2
     exact hz.trans (by
       rw [← hR2,pow_two]
-      exact mul_le_mul_of_nonneg_right hRcap hR.le)
+      simpa only [mul_comm] using mul_le_mul_of_nonneg_right hRcap hR.le)
   have ha (i : Σ _ : ℂ, ℕ) (hi : i∈s) : ‖a i‖≤jensenR :=
     hnorm _ (hc.1 _ (normalizedZeroIndex_mem c i hi))
   have hβ : ‖β‖≤jensenR := hnorm _ (hc.2 _ hb)

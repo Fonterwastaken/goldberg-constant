@@ -7,10 +7,10 @@ open Set Metric Filter Complex Goldberg1bAnalytic
 open scoped Topology
 
 theorem unique_simple_zero_of_estimates (G : ℂ → ℂ) (c A : ℂ) (d : ℝ)
-    (hd : 0<d) (hA : A≠0)
+    (hd : 0 < d) (hA : A≠0)
     (hhol : ∀ z∈closedBall c d, DifferentiableAt ℂ G z)
-    (hval : ‖G c‖/‖A‖<d/2)
-    (hder : ∀ z∈closedBall c d, ‖deriv G z-A‖≤‖A‖/2) :
+    (hval : ‖G c‖/‖A‖ < d/2)
+    (hder : ∀ z∈closedBall c d, ‖deriv G z-A‖ ≤ ‖A‖/2) :
     ∃ w∈ball c d, G w=0 ∧ deriv G w≠0 ∧
       ∀ z∈closedBall c d, G z=0 → z=w := by
   let k : ℂ → ℂ := fun z => z-G (c+z)/A
@@ -26,19 +26,19 @@ theorem unique_simple_zero_of_estimates (G : ℂ → ℂ) (c A : ℂ) (d : ℝ)
     have hcomp : HasDerivAt (fun w : ℂ => G (c+w)) (deriv G (c+z)) z := by simpa [Function.comp_def] using hh
     exact (hasDerivAt_id z).sub (hcomp.div_const A)
   have hkhol (z : ℂ) (hz : z∈closedBall (0:ℂ) d) : DifferentiableAt ℂ k z := (hkd z hz).differentiableAt
-  have hkb (z : ℂ) (hz : z∈closedBall (0:ℂ) d) : ‖deriv k z‖≤1/2 := by
+  have hkb (z : ℂ) (hz : z∈closedBall (0:ℂ) d) : ‖deriv k z‖ ≤ 1/2 := by
     rw [(hkd z hz).deriv]
     have he : (1:ℂ)-deriv G (c+z)/A = -(deriv G (c+z)-A)/A := by field_simp [hA] <;> ring
     rw [he,norm_div,norm_neg]
     apply (div_le_iff₀ hAp).mpr
     have hh := hder (c+z) (hshift z hz)
     linarith
-  have hk0 : ‖k 0‖<d/2 := by simpa [k,norm_div] using hval
-  have hkm (z : ℂ) (hz : z∈closedBall (0:ℂ) d) : ‖k z‖<d := by
+  have hk0 : ‖k 0‖ < d/2 := by simpa [k,norm_div] using hval
+  have hkm (z : ℂ) (hz : z∈closedBall (0:ℂ) d) : ‖k z‖ < d := by
     have h0 : (0:ℂ)∈closedBall (0:ℂ) d := mem_closedBall_self hd.le
     have hh := (convex_closedBall (0:ℂ) d).norm_image_sub_le_of_norm_deriv_le hkhol hkb h0 hz
     rw [sub_zero] at hh
-    have hn : ‖z‖≤d := by simpa [mem_closedBall,dist_zero_right] using hz
+    have hn : ‖z‖ ≤ d := by simpa [mem_closedBall,dist_zero_right] using hz
     have hnorm := norm_sub_norm_le (k z) (k 0)
     linarith
   obtain ⟨y,hy,hyfix,hyder,hyuniq⟩ := unique_fixed_point_disk k d hd hkhol hkm hkb
@@ -78,24 +78,24 @@ theorem eventual_simple_zero {ι : Type*} {p : Filter ι} [p.NeBot]
     (hconv : TendstoLocallyUniformlyOn G g p U)
     (hhol : ∀ᶠ i in p, DifferentiableOn ℂ (G i) U)
     (c : ℂ) (hc : c∈U) (hzero : g c=0) (hder : deriv g c≠0)
-    (ε : ℝ) (he : 0<ε) :
-    ∃ d : ℝ, 0<d ∧ d<ε ∧ closedBall c d⊆U ∧
+    (ε : ℝ) (he : 0 < ε) :
+    ∃ d : ℝ, 0 < d ∧ d < ε ∧ closedBall c d⊆U ∧
       ∀ᶠ i in p, ∃ w∈ball c d, G i w=0 ∧ deriv (G i) w≠0 ∧
         ∀ z∈closedBall c d, G i z=0 → z=w := by
   let A := deriv g c
-  have hA : 0<‖A‖ := norm_pos_iff.mpr hder
+  have hA : 0 < ‖A‖ := norm_pos_iff.mpr hder
   have hgd := hconv.differentiableOn hhol hU
   have hcont : ContinuousAt (deriv g) c := (hgd.analyticAt (hU.mem_nhds hc)).deriv.continuousAt
   obtain ⟨R,hR,hRU⟩ := Metric.isOpen_iff.mp hU c hc
   obtain ⟨δ,hδ,hδb⟩ := Metric.continuousAt_iff.mp hcont (‖A‖/4) (by positivity)
   let d := min (ε/2) (min (R/2) (δ/2))
-  have hd : 0<d := lt_min (half_pos he) (lt_min (half_pos hR) (half_pos hδ))
-  have hdε : d<ε := (min_le_left _ _).trans_lt (by linarith)
-  have hdR : d<R := ((min_le_right _ _).trans (min_le_left _ _)).trans_lt (by linarith)
-  have hdδ : d<δ := ((min_le_right _ _).trans (min_le_right _ _)).trans_lt (by linarith)
+  have hd : 0 < d := lt_min (half_pos he) (lt_min (half_pos hR) (half_pos hδ))
+  have hdε : d < ε := (min_le_left _ _).trans_lt (by linarith)
+  have hdR : d < R := ((min_le_right _ _).trans (min_le_left _ _)).trans_lt (by linarith)
+  have hdδ : d < δ := ((min_le_right _ _).trans (min_le_right _ _)).trans_lt (by linarith)
   have hsub : closedBall c d⊆U := (closedBall_subset_ball hdR).trans hRU
-  have hloc (z : ℂ) (hz : z∈closedBall c d) : ‖deriv g z-A‖<‖A‖/4 := by
-    have hh := hδb (show dist z c<δ from (mem_closedBall.mp hz).trans_lt hdδ)
+  have hloc (z : ℂ) (hz : z∈closedBall c d) : ‖deriv g z-A‖ < ‖A‖/4 := by
+    have hh := hδb (show dist z c < δ from (mem_closedBall.mp hz).trans_lt hdδ)
     simpa [dist_eq_norm,A] using hh
   have hdconv := hconv.deriv hhol hU
   have hu := (tendstoLocallyUniformlyOn_iff_forall_isCompact hU).mp hdconv
@@ -106,11 +106,11 @@ theorem eventual_simple_zero {ι : Type*} {p : Filter ι} [p.NeBot]
   refine ⟨d,hd,hdε,hsub,?_⟩
   filter_upwards [hhol,hu (‖A‖/4) (by positivity),
     hcenter (d*‖A‖/4) (by positivity)] with i hi hdi hci
-  have hval : ‖G i c‖/‖A‖<d/2 := by
-    have hh : ‖G i c‖<d*‖A‖/4 := by simpa [dist_zero_right] using hci
+  have hval : ‖G i c‖/‖A‖ < d/2 := by
+    have hh : ‖G i c‖ < d*‖A‖/4 := by simpa [dist_zero_right] using hci
     exact (div_lt_iff₀ hA).mpr (by linarith)
-  have hder' (z : ℂ) (hz : z∈closedBall c d) : ‖deriv (G i) z-A‖≤‖A‖/2 := by
-    have hh : ‖deriv (G i) z-deriv g z‖<‖A‖/4 := by
+  have hder' (z : ℂ) (hz : z∈closedBall c d) : ‖deriv (G i) z-A‖ ≤ ‖A‖/2 := by
+    have hh : ‖deriv (G i) z-deriv g z‖ < ‖A‖/4 := by
       simpa [Function.comp_apply,dist_eq_norm,norm_sub_rev] using hdi z hz
     have htri := norm_add_le (deriv (G i) z-deriv g z) (deriv g z-A)
     have heq : deriv (G i) z-deriv g z+(deriv g z-A)=deriv (G i) z-A := by ring

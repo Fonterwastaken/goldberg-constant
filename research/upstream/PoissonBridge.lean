@@ -62,8 +62,8 @@ theorem r32_poisson_at_one {ι : Type*} (s : Finset ι) (a : ι → ℂ)
     have hzn : ‖z‖=1 := by simpa [mem_sphere,dist_zero_right] using hz'
     have hzc : z∈closedBall (0:ℂ) 1 := by
       simpa [mem_closedBall,dist_zero_right] using hzn.le
+    change poissonKernel 0 β z * Real.log ‖f z‖ = poissonKernel 0 β z * Real.log ‖G z‖
     rw [hfac z hzc,norm_mul,r32_product_boundary s a ha z hzn,one_mul]
-    rfl
   have hb : β∈closedBall (0:ℂ) 1 := ball_subset_closedBall hβ
   have hn := congrArg (fun z : ℂ => ‖z‖) (hfac β hb)
   rw [hOne,norm_one,norm_mul] at hn

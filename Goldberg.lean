@@ -33,3 +33,4 @@ import Goldberg.R36StationaryKernel
 import Goldberg.R36FourierAlias
 import Goldberg.R36StationaryInterior
 import Goldberg.R37Barycenter
+import Goldberg.R37MuScalar

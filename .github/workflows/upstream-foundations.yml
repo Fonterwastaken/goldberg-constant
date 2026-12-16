@@ -8,6 +8,7 @@ on:
       - 'Goldberg/R34FiniteFactorization.lean'
       - 'Goldberg/R35ThetaTail.lean'
       - 'Goldberg/R49ThetaEnvelope.lean'
+      - 'Goldberg/R55SampleTail.lean'
       - '.github/workflows/upstream-foundations.yml'
   workflow_dispatch:
 permissions:
@@ -45,12 +46,14 @@ jobs:
           cp research/upstream/ThetaPairing.lean /tmp/nwd/ThetaPairing.lean
           cp research/upstream/ModularOrbit.lean /tmp/nwd/ModularOrbit.lean
           cp research/upstream/ActualThetaEnvelope.lean /tmp/nwd/ActualThetaEnvelope.lean
+          cp research/upstream/ActualSampleTail.lean /tmp/nwd/ActualSampleTail.lean
           cp research/upstream/ConfigurationMontel.lean /tmp/nwd/ConfigurationMontel.lean
           cp research/upstream/ConfigurationLogLift.lean /tmp/nwd/ConfigurationLogLift.lean
           mkdir -p /tmp/nwd/Goldberg
           cp Goldberg/Model.lean /tmp/nwd/Goldberg/Model.lean
           sed '1s/import Goldberg.R35JensenLower/import Mathlib/' Goldberg/R35ThetaTail.lean > /tmp/nwd/Goldberg/R35ThetaTail.lean
           cp Goldberg/R49ThetaEnvelope.lean /tmp/nwd/Goldberg/R49ThetaEnvelope.lean
+          cp Goldberg/R55SampleTail.lean /tmp/nwd/Goldberg/R55SampleTail.lean
           cp research/upstream/ConfigurationLift.lean /tmp/nwd/ConfigurationLift.lean
           cp research/upstream/PoissonBridge.lean /tmp/nwd/PoissonBridge.lean
           cp research/upstream/GlobalDeck.lean /tmp/nwd/GlobalDeck.lean
@@ -83,6 +86,8 @@ jobs:
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ModularOrbit.olean ModularOrbit.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R35ThetaTail.olean Goldberg/R35ThetaTail.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R49ThetaEnvelope.olean Goldberg/R49ThetaEnvelope.lean | tee -a /tmp/foundations-audit.txt
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/R55SampleTail.olean Goldberg/R55SampleTail.lean | tee -a /tmp/foundations-audit.txt
+          LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ActualSampleTail.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean ActualThetaEnvelope.lean | tee -a /tmp/foundations-audit.txt
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o Goldberg/Model.olean Goldberg/Model.lean
           LEAN_PATH=".:$(lake env printenv LEAN_PATH)" lake env lean -o ConfigurationLift.olean ConfigurationLift.lean | tee -a /tmp/foundations-audit.txt
@@ -96,8 +101,8 @@ jobs:
           import re
           s=open('/tmp/foundations-audit.txt').read()
           rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",s)
-          assert len(rows)==63,rows
+          assert len(rows)==70,rows
           for row in rows:
               assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'},row
-          print('PASS: eight upstream statements and fifty-five Goldberg analytic bridge statements checked')
+          print('PASS: eight upstream statements and sixty-two Goldberg analytic bridge statements checked')
           PY

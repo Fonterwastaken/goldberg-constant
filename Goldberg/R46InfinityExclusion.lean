@@ -83,7 +83,11 @@ theorem r46_boundary_not_infinity (c : Configuration) (r R : ℝ)
   have hG : ContinuousOn G (sphere (0:ℂ) R) := ha.sub hb
   have hzero := r46_primitive_circle F G R hR0.le hF hG
   change (∮ z in C(0,R), deriv c.f z/(c.f z-1)-deriv c.f z/c.f z)=0 at hzero
-  rw [circleIntegral.integral_sub (ha.circleIntegrable hR0.le) (hb.circleIntegrable hR0.le),
+  have hsubint := circleIntegral.integral_sub
+    (f := fun z : ℂ => deriv c.f z/(c.f z-1))
+    (g := fun z : ℂ => deriv c.f z/c.f z)
+    (ha.circleIntegrable hR0.le) (hb.circleIntegrable hR0.le)
+  rw [hsubint,
     r46_configuration_one_contour c r R hc hrR hR0 hR1,
     r45_configuration_zero_contour c r R hc hrR hR0 hR1,
     sub_eq_zero] at hzero

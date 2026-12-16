@@ -190,10 +190,9 @@ integer lower row and determinant one. The disjunction isolates the
 only arithmetic property of that row needed by the proof. -/
 theorem r49_mobius_height (x y c d : ℝ) (hy : 0<y)
     (hrow : (c=0 ∧ d^2=1) ∨ 1≤c^2) :
-    y/((c*x+d)^2+(c*y)^2)≤max y (1/y) := by
+    y/((c*x+d)^2+(c*y)^2)≤ max y (1/y) := by
   rcases hrow with ⟨hc,hd⟩|hc
-  · rw [hc,zero_mul,zero_mul,zero_add,hd,zero_pow (by decide : (2:ℕ)≠0),
-      add_zero,div_one]
+  · simp [hc,hd]
     exact le_max_left _ _
   · have hyy : 0<y^2 := by positivity
     have hh := mul_le_mul_of_nonneg_right hc (sq_nonneg y)
@@ -208,10 +207,10 @@ theorem r49_mobius_height (x y c d : ℝ) (hy : 0<y)
 modular orbit values. The actual modular reduction supplies hheight
 and the orbit norm supplies hbox. -/
 theorem r49_global_log_from_box (y Y x : ℝ) (hy : 0<y)
-    (hheight : Y≤max y (1/y))
+    (hheight : Y≤ max y (1/y))
     (hbox : Real.exp (-Real.pi*Y)/128≤x ∧
       x≤128/Real.exp (-Real.pi*Y)) :
-    |Real.log x|≤Real.pi*max y (1/y)+Real.log 128 := by
+    |Real.log x|≤ Real.pi * max y (1/y)+Real.log 128 := by
   have hq := Real.exp_pos (-Real.pi*Y)
   have hh := r49_log_box (Real.exp (-Real.pi*Y)) x hq hbox
   rw [Real.log_div (by norm_num : (128:ℝ)≠0) (ne_of_gt hq),Real.log_exp] at hh

@@ -117,10 +117,11 @@ jobs:
               source=pathlib.Path('Goldberg',p.stem+'.lean').read_text()
               rows=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",p.read_text())
               declarations=len(re.findall(r'^\s*#print axioms\s+',source,re.M))
-              assert len(rows)==declarations,(p, len(rows), declarations)
+              empty=len(re.findall(r'does not depend on any axioms',p.read_text()))
+              assert len(rows)+empty==declarations,(p,len(rows),empty,declarations)
               for row in rows:
                   assert {x.strip() for x in row.split(',') if x.strip()} <= allowed,(p,row)
-              count+=len(rows)
+              count+=len(rows)+empty
           print(f'PASS: audited {count} dependency declarations across {len(files)} active modules')
           PY
       - name: Publication gate (unconditional theorem required)

@@ -56,7 +56,8 @@ theorem next_entry (u v : List ℕ) (k : ℕ) (j : ℤ)
     have hi : ((n:ℤ)-3)+3=(n:ℤ) := by ring
     have hnon : ¬ (n:ℤ)<0 := by omega
     simp [getU,hi,hcast,hnon]
-  · intro x _ y _ h
+  · intro x hx y hy h
+    change (x:ℤ)-3=(y:ℤ)-3 at h
     omega
 
 /-- The actual finite-window recurrence is sound at every Taylor

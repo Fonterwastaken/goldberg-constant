@@ -22,8 +22,7 @@ theorem r64_coeffOn (f : ℝ → ℂ) (n : ℤ) :
   rw [fourier_coe_apply]
   simp only [div_one,Int.cast_neg,smul_eq_mul,r55_phase]
   rw [mul_comm (Complex.exp _) (f x)]
-  congr 1
-  ring
+  congr 1 <;> norm_num <;> ring
 
 /-- Parseval for the exact interval integrals already used in R55.
 The proof consumes the library theorem, not an assumed coefficient

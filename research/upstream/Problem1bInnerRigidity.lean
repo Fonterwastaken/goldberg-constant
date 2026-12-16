@@ -12,7 +12,7 @@ theorem extreme_reciprocal_deriv_small (S : ExtremeSequence) (e : ℝ) (he : 0 <
       ‖deriv (reciprocalFactor (S.f n)) z‖ ≤ e := by
   obtain ⟨D,hD,h⟩ := admissible_global_smallness (3/4) (e/4)
     (by norm_num) (by norm_num) (by positivity)
-  filter_upwards [(tendsto_atTop.mp (extreme_deriv_diverges S)) (D+1)] with n hn
+  filter_upwards [(Filter.tendsto_atTop.mp (extreme_deriv_diverges S)) (D+1)] with n hn
   obtain ⟨hd,_,_,_⟩ := reciprocal_factor_properties (S.f n) (S.admissible n).1
   intro z hz
   have hsub : closedBall z (1/4) ⊆ closedBall (0:ℂ) (3/4) := by

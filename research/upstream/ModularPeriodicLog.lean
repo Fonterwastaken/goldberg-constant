@@ -23,7 +23,9 @@ theorem r61_lambda_reflection (n : ℤ) (τ : ℂ) (hτ : 0<τ.im) :
       ring
     rw [he,Complex.exp_add,Complex.exp_int_mul,Complex.exp_two_pi_mul_I,_root_.one_zpow,one_mul]
   rw [goldberg_lambda_paired _ ht,goldberg_lambda_paired _ hτ]
-  simp [goldbergS2,goldbergS3,hq,Complex.conj_tsum] <;> norm_num
+  have h16 : conj (16:ℂ)=16 := by apply Complex.ext <;> norm_num
+  have h2 : conj (2:ℂ)=2 := by apply Complex.ext <;> norm_num
+  simp [goldbergS2,goldbergS3,hq,Complex.conj_tsum,h16,h2]
 
 /-- Apply the periodic logarithm theorem to a genuine modular
 function composed with a holomorphic axis/strip lift. The deck

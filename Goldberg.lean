@@ -28,3 +28,4 @@ import Goldberg.R27CertificateSoundness
 import Goldberg.R29Trace14
 import Goldberg.R34FiniteFactorization
 import Goldberg.R35JensenLower
+import Goldberg.R35ThetaTail

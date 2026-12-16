@@ -23,7 +23,9 @@ theorem lowerF_derivative (v s : ℝ) (hv : 0 < v) (hv1 : v < 1) (hs : 0 < s) :
   have h := (hasDerivAt_id (0:ℂ)).mul
     (((J_holomorphicAt v hv hv1 _ (W_positive s hs 0 hz).le).comp 0
       (W_holomorphicAt s 0 hz)).hasDerivAt)
-  simpa [lowerF,W,id] using h.deriv
+  have he : (id * (J v ∘ W s)) = lowerF v s := by rfl
+  rw [← he]
+  simpa [W,id,Function.comp_def] using h.deriv
 
 theorem lowerReciprocal_holomorphic (v s : ℝ) (hv : 0 < v) (hv1 : v < 1) (hs : 0 < s) :
     DifferentiableOn ℂ (lowerReciprocal v s) disk := by
@@ -107,13 +109,13 @@ theorem lowerG_uniform (v : ℝ) (hv : 0 < v) (hv1 : v < 1)
   have hb := Z_dist_one s hsp w (hsub hw)
   have h1 := mul_le_mul_of_nonneg_right hb (norm_nonneg (J v w))
   have h2 : (2*‖w‖/s)*‖J v w‖ ≤ L/s := by
-    have hD' := (hD w hw).trans (le_max_left D 1)
+    have hD' : ‖w‖ ≤ max D 1 := (hD w hw).trans (le_max_left D 1)
     have hA' := (hA w hw).trans (le_max_left A 1)
     have hp := mul_le_mul hD' hA' (norm_nonneg _) (by positivity)
     dsimp [L]
     apply (le_div_iff₀ hsp).mpr
     calc
-      2*‖w‖/s*‖J v w‖*s = 2*(‖w‖*‖J v w‖) := by field_simp [hsp.ne']; ring
+      2*‖w‖/s*‖J v w‖*s = 2*(‖w‖*‖J v w‖) := by field_simp [hsp.ne'] <;> ring
       _ ≤ _ := by linarith
   exact (h1.trans h2).trans_lt ((div_lt_iff₀ hsp).mpr (by
     have hh := (div_lt_iff₀ he).mp hs
@@ -152,14 +154,15 @@ theorem lower_outer (v e : ℝ) (hv : 0 < v) (hv1 : v < 1) (he : 0 < e) :
   let K := (closedBall (0:ℂ) L ∩ closedHalf) \ ball (v:ℂ) d
   have hclosed : IsClosed closedHalf := isClosed_le continuous_const Complex.continuous_re
   have hK : IsCompact K := (isCompact_closedBall _ _).of_isClosed_subset
-    ((isClosed_closedBall.inter hclosed).diff isOpen_ball) (fun w hw => hw.1.1)
+    ((isClosed_closedBall.inter hclosed).inter isOpen_ball.isClosed_compl) (fun w hw => hw.1.1)
   have hKhalf : K ⊆ closedHalf := fun w hw => hw.1.2
   have hsep : ∃ m : ℝ, 0 < m ∧ ∀ w ∈ K, m ≤ ‖J v w-1‖ := by
     rcases K.eq_empty_or_nonempty with hE|hN
     · exact ⟨1,one_pos,by simp [hE]⟩
+    have hJc : ContinuousOn (J v) K := fun w hw =>
+      (J_holomorphicAt v hv hv1 w (hKhalf hw)).continuousAt.continuousWithinAt
     have hcont : ContinuousOn (fun w => ‖J v w-1‖) K :=
-      continuous_norm.comp_continuousOn ((fun w hw =>
-        (J_holomorphicAt v hv hv1 w (hKhalf hw)).continuousAt.continuousWithinAt : ContinuousOn (J v) K).sub continuousOn_const)
+      (hJc.sub continuousOn_const).norm
     obtain ⟨w,hw,hmin⟩ := hK.exists_isMinOn hN hcont
     refine ⟨‖J v w-1‖,norm_pos_iff.mpr ?_,hmin⟩
     intro hzero

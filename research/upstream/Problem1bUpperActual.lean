@@ -4,6 +4,8 @@ import Problem1bHarnack
 
 /- The sharp upper half of the extremal problem, on the same portable
    counted class and actual supremum, with an explicit finite cutoff. -/
+set_option maxHeartbeats 3000000
+
 namespace Goldberg1bPortable
 open Filter Set Metric Complex NoWanderingDomains
 open scoped Topology
@@ -96,11 +98,17 @@ theorem upper_actual (e : ℝ) (he : 0 < e) :
     have hPt : P=K*t/(2-4*t) := by
       dsimp [P,c,x]
       have hden : 2-4*t≠0 := by linarith
-      field_simp [hden] <;> ring
+      have hden' : 1-2*t≠0 := by linarith
+      field_simp [hden,hden'] <;> ring
     rw [hAt,hPt]
     have hden : 0 < 2-4*t := by linarith
     have heq : (2+t)/t*(K*t/(2-4*t)) = K+5*K*t/(2-4*t) := by
-      field_simp [ht.ne',hden.ne'] <;> ring
+      calc
+        (2+t)/t*(K*t/(2-4*t)) = K*(2+t)/(2-4*t) := by field_simp [ht.ne'] <;> ring
+        _ = K+5*K*t/(2-4*t) := by
+          apply (div_eq_iff hden.ne').mpr
+          rw [add_mul,div_mul_cancel₀ _ hden.ne']
+          ring
     rw [heq]
     have hkt := (le_div_iff₀ (show 0 < 20*K by positivity)).mp htE
     have hle : 5*K*t/(2-4*t) ≤ e/2 := by
@@ -174,8 +182,10 @@ theorem upper_actual (e : ℝ) (he : 0 < e) :
       have hsc : (s-c)*(1-x)/(x-c) ≤ (1-c)*(1-x)/(x-c) :=
         div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (by linarith) h1x) hxc.le
       change (1-s)*Real.log ‖f (u*(x:ℂ))‖ ≤ K*((s-c)*(1-x)/(x-c)+(1-s))/2+(1-s)*C at hdiam
-      dsimp [P]
-      nlinarith [mul_le_mul_of_nonneg_left hsc hK.le]
+      have hh := mul_le_mul_of_nonneg_left hsc (show 0≤K/2 by positivity)
+      have hP : P = K/2*((1-c)*(1-x)/(x-c)) := by dsimp [P]; ring
+      rw [hP]
+      linarith only [hdiam,hh]
     have hscaled := mul_le_mul_of_nonneg_left hh hsδ.le
     have hlog := Real.log_nonneg (by linarith : 1 ≤ ‖deriv f 0‖)
     have hsr : s ≤ r := hf.2 b hbU hb1
@@ -211,7 +221,8 @@ theorem supremum_upper_actual (e : ℝ) (he : 0 < e) :
   have hbound : ∀ d∈Values r, d ≤ Real.exp ((Real.pi^2+e)/(1-r)) := by
     rintro d ⟨f,hf,rfl⟩
     have hp : 0 < ‖deriv f 0‖ := norm_pos_iff.mpr hf.1.2.2.1
-    have hh := (le_div_iff₀ hδ).mpr (by simpa [mul_comm] using h r hr hr1 f hf)
+    have hh : Real.log ‖deriv f 0‖ ≤ (Real.pi^2+e)/(1-r) :=
+      (le_div_iff₀ hδ).mpr (by rw [mul_comm]; exact h r hr hr1 f hf)
     rw [← Real.exp_log hp]
     exact Real.exp_le_exp.mpr hh
   have hb : BddAbove (Values r) := ⟨_,hbound⟩

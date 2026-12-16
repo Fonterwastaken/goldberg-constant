@@ -30,7 +30,7 @@ theorem periodic_of_high (W : ℂ → ℂ) (A : ℝ)
   have hm : MapsTo (fun z : ℂ => z+2) upper upper := by
     intro z hz
     change 0 < (z+2).im
-    simpa using hz
+    simpa [upper] using hz
   have hs : DifferentiableOn ℂ (fun z : ℂ => W (z+2)) upper :=
     hd.comp ((differentiable_id.add_const (2 : ℂ)).differentiableOn) hm
   have hA : AnalyticOnNhd ℂ W upper := fun z hz => hd.analyticAt (upper_open.mem_nhds hz)

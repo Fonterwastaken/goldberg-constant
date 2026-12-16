@@ -131,7 +131,8 @@ theorem r51_action_height (g : SL(2,ℤ)) (τ : UpperHalfPlane) :
     have hd : d=1 ∨ d= -1 := by
       have hh : a*d=1 := by simpa [hc] using hdet
       have hdvd : d ∣ (1:ℤ) := ⟨a,by simpa [mul_comm] using hh.symm⟩
-      exact Int.dvd_one.mp hdvd
+      have hu : IsUnit d := isUnit_iff_dvd_one.mpr hdvd
+      exact Int.isUnit_iff.mp hu
     constructor
     · exact_mod_cast hc
     · rcases hd with hd|hd <;> simp [hd]

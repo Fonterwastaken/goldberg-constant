@@ -75,7 +75,9 @@ theorem goldberg_periodic_mean {h : ℝ} (hh : 0 < h) {g : ℂ → ℂ}
     intro z hz
     have hd1 := (hP (z+1) (hshift z hz)).comp z ((hasDerivAt_id z).add_const 1)
     have hd2 := hd1.sub (hP z hz)
-    simpa [D,hper z hz] using hd2
+    change HasDerivAt D (g (z+1)*1-g z) z at hd2
+    rw [hper z hz,mul_one,sub_self] at hd2
+    exact hd2
   refine ⟨D 0,?_⟩
   intro y hylo hyhi
   let p : ℂ := (y:ℂ)*Complex.I
@@ -87,7 +89,10 @@ theorem goldberg_periodic_mean {h : ℝ} (hh : 0 < h) {g : ℂ → ℂ}
     fun z hz => Complex.hasDerivAt_starPrimitive hU (hC.starConvex hp) hd hz
   have hPQ : ∀ z∈U, HasDerivAt (fun z => P z-Q z) 0 z := by
     intro z hz
-    simpa using (hP z hz).sub (hQ z hz)
+    have hh := (hP z hz).sub (hQ z hz)
+    change HasDerivAt (fun w : ℂ => P w-Q w) (g z-g z) z at hh
+    rw [sub_self] at hh
+    exact hh
   have he := eq_of_deriv_zero_convex hU hC (fun z => P z-Q z) hPQ
     (hshift p hp) hp
   have hQp : Q p=0 := by simp [Q,Complex.starPrimitive]
@@ -145,7 +150,7 @@ theorem goldberg_strip_width {hs ht : ℝ} (hpos : 0 < hs) {F : ℂ → ℂ}
       linarith
     rw [him] at hl hu
     norm_num at hl hu
-    exact ⟨hl,hu⟩
+    exact ⟨by linarith only [hl],by linarith only [hu]⟩
   have ht0 : 0≤ht := by
     have hh := hmean 0 (by linarith) hpos
     linarith

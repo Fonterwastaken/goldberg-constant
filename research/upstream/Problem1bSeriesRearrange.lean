@@ -60,8 +60,10 @@ theorem term_column_sum (q : ℂ) (hq : ‖q‖ < 1) (k : ℕ) :
 theorem odd_double_series (q : ℂ) (hq : ‖q‖ < 1) :
     (∑' j : ℕ, ∑' k : ℕ, term q j k) =
       ∑' k : ℕ, q^(2*k+1)/(((2*k+1:ℕ):ℂ)*(1-q^(2*(2*k+1)))) := by
-  rw [Summable.tsum_comm (term_summable q hq)]
-  exact tsum_congr (term_column_sum q hq)
+  calc
+    (∑' j : ℕ, ∑' k : ℕ, term q j k) = ∑' k : ℕ, ∑' j : ℕ, term q j k := by
+      exact Summable.tsum_comm (term_summable q hq)
+    _ = _ := tsum_congr (term_column_sum q hq)
 
 end Goldberg1bSeries
 

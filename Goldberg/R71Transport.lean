@@ -2,7 +2,7 @@ import Goldberg.R64G1Integration
 import Mathlib.Analysis.Complex.RemovableSingularity
 
 namespace Goldberg
-open Metric Set Filter
+open Metric Set Filter Classical
 open scoped Topology BigOperators
 noncomputable section
 
@@ -20,8 +20,9 @@ theorem r71_transport_order (f F : ℂ → ℂ) (e : ℂ ≃ₜ ℂ)
   have hp0 : p∈ball p ε := mem_ball_self hε
   have hpre : ∀ᶠ z in 𝓝 (e p), e.symm z∈ball p ε := by
     have hc : ContinuousAt e.symm (e p) := e.symm.continuous.continuousAt
-    apply hc.tendsto
-    simpa using isOpen_ball.mem_nhds hp0
+    have hn : ball p ε ∈ 𝓝 (e.symm (e p)) := by
+      simpa using isOpen_ball.mem_nhds hp0
+    exact hc.tendsto hn
   have hsmall : ∀ᶠ z in 𝓝 (e p),
       z∈disk ∧ z∈ball (e p) ρ ∧ e.symm z∈ball p ε ∧
         F z=f (e.symm z) := by
@@ -78,8 +79,14 @@ def r71_transport_configuration (c : Configuration) (e : ℂ ≃ₜ ℂ)
   zeros_spec := by
     intro z
     obtain ⟨p,rfl⟩ := e.surjective z
-    have he : e p∈c.zeros.map e.toEquiv.toEmbedding ↔ p∈c.zeros :=
-      Finset.mem_map_equiv
+    have he : e p∈c.zeros.map e.toEquiv.toEmbedding ↔ p∈c.zeros := by
+      constructor
+      · intro h
+        obtain ⟨q,hq,hqp⟩ := Finset.mem_map.mp h
+        have heq : q=p := e.injective hqp
+        simpa [heq] using hq
+      · intro h
+        exact Finset.mem_map.mpr ⟨p,h,rfl⟩
     rw [he,c.zeros_spec,hdisk]
     constructor
     · rintro ⟨hp,hp0⟩
@@ -89,8 +96,14 @@ def r71_transport_configuration (c : Configuration) (e : ℂ ≃ₜ ℂ)
   ones_spec := by
     intro z
     obtain ⟨p,rfl⟩ := e.surjective z
-    have he : e p∈c.ones.map e.toEquiv.toEmbedding ↔ p∈c.ones :=
-      Finset.mem_map_equiv
+    have he : e p∈c.ones.map e.toEquiv.toEmbedding ↔ p∈c.ones := by
+      constructor
+      · intro h
+        obtain ⟨q,hq,hqp⟩ := Finset.mem_map.mp h
+        have heq : q=p := e.injective hqp
+        simpa [heq] using hq
+      · intro h
+        exact Finset.mem_map.mpr ⟨p,h,rfl⟩
     rw [he,c.ones_spec,hdisk]
     constructor
     · rintro ⟨hp,hp1⟩

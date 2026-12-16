@@ -167,7 +167,7 @@ For z=1−δ_n w and compact subsets of Re w>0, z∈E eventually and W_n(z)→w 
 ## 6. Source audit and limitations
 
 Classical facts used:
-- Z. Nehari, On bounded analytic functions, Amer. J. Math. 69 (1947), 77–84, pp. 79–81, equations (13), (13a) and the radial growth analysis: https://www.math.purdue.edu/~eremenko/Pdf/nehari.pdf . The omitted-value subordination and sharp radial growth of the classical covering function itself are not novel claims here.
+- Z. Nehari, The Elliptic Modular Function and a Class of Analytic Functions First Considered by Hurwitz, Amer. J. Math. 69 (1947), 70–86, pp. 79–81, equations (13), (13a) and the radial growth analysis: https://www.math.purdue.edu/~eremenko/Pdf/nehari.pdf . The omitted-value subordination and sharp radial growth of the classical covering function itself are not novel claims here.
 - W. Bergweiler and A. Eremenko, Goldberg's constants, J. d'Analyse Math. 119 (2013), 365–402, §1 (Hurwitz–Nehari function), §2 (Γ(2) uniformization), §6 (covering subordination); arXiv:1111.2296; https://www.math.purdue.edu/~eremenko/dvi/goldbergconst.pdf .
 - NIST DLMF §20.5, Jacobi products; §23.15 and §23.18, lambda and modular transformations: https://dlmf.nist.gov/20.5 ; https://dlmf.nist.gov/23.15 ; https://dlmf.nist.gov/23.18 .
 - Classical Rouché, Montel, Harnack, Schwarz–Pick, Herglotz and Fatou theorems. No unproved A₂ hypothesis.

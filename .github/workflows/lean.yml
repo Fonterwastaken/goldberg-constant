@@ -97,7 +97,7 @@ jobs:
       - name: Audit active theorem dependencies
         run: |
           set -o pipefail
-          for m in Reduction Bounds Arithmetic Witness R8 R9 R11 R12 R13 R14 R14ABC R14D R17Collision R17 R19Stationary R19Complex R20Blaschke R21Foundations R21Round R22Words R23Analytic R23Weights R24MuBarrier R24Factorization R24ShortCertificate R27CertificateSoundness R29Trace14 R34FiniteFactorization R35JensenLower R35ThetaTail R36StationaryKernel R36FourierAlias R36StationaryInterior R37Barycenter R37MuScalar R38Variation R38Interval R38CutoffWitness R40Orientation; do
+          for m in Reduction Bounds Arithmetic Witness R8 R9 R11 R12 R13 R14 R14ABC R14D R17Collision R17 R19Stationary R19Complex R20Blaschke R21Foundations R21Round R22Words R23Analytic R23Weights R24MuBarrier R24Factorization R24ShortCertificate R27CertificateSoundness R29Trace14 R34FiniteFactorization R35JensenLower R35ThetaTail R36StationaryKernel R36FourierAlias R36StationaryInterior R37Barycenter R37MuScalar R38Variation R38Interval R38CutoffWitness R40Orientation R40MuBarrierComplex; do
             lake env lean "Goldberg/$m.lean" | tee "$m-axioms.txt"
           done
           if grep -q 'sorryAx' *-axioms.txt; then exit 1; fi

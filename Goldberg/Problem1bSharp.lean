@@ -201,9 +201,8 @@ theorem radial_majorant_limit :
         hder.tendsto_slope_zero_right
     have hden := hs.const_mul (k n)
     have hden0 : k n * k n ≠ 0 := mul_ne_zero (hk n).ne' (hk n).ne'
-    have hquot := tendsto_const_nhds.div hden hden0
     have hquot' : Tendsto (fun h : ℝ => 8/(k n*(h⁻¹*Real.sinh (k n*h)))) (𝓝[>] 0)
-        (𝓝 (8/(k n*k n))) := hquot
+        (𝓝 (8/(k n*k n))) := tendsto_const_nhds.div hden hden0
     have heq : ∀ᶠ h : ℝ in 𝓝[>] 0,
         8/(k n*(h⁻¹*Real.sinh (k n*h))) = a h n := by
       filter_upwards [self_mem_nhdsWithin] with h hh

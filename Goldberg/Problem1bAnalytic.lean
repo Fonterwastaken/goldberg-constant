@@ -19,11 +19,11 @@ theorem unique_fixed_point_disk (g : ℂ → ℂ) (r : ℝ) (hr : 0 < r)
     change g z ∈ closedBall (0 : ℂ) r
     rw [mem_closedBall, dist_zero_right]
     exact (hm z hz).le
-  have hLip : LipschitzOnWith (1/2 : ℝ≥0) g S := by
+  have hLip : LipschitzOnWith (1/2 : NNReal) g S := by
     apply (convex_closedBall (0 : ℂ) r).lipschitzOnWith_of_nnnorm_deriv_le hd
     intro z hz
     exact_mod_cast hb z hz
-  have hcon : ContractingWith (1/2 : ℝ≥0) (hmap.restrict g S S) :=
+  have hcon : ContractingWith (1/2 : NNReal) (hmap.restrict g S S) :=
     ⟨by norm_num, (hmap.lipschitzOnWith_iff_restrict).mp hLip⟩
   have hcomplete : IsComplete S := isClosed_closedBall.isComplete
   have hz0 : (0 : ℂ) ∈ S := mem_closedBall_self hr.le

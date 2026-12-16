@@ -1,5 +1,5 @@
 """R93 finite degree and exact evaluation checks for the actual short recurrence.
-Uses Gaussian rational arithmetic; not a replacement for the general Lean theorem.
+Uses exact rational arithmetic; not a replacement for the general Lean theorem.
 """
 from fractions import Fraction as Q
 from pathlib import Path

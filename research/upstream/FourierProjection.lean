@@ -13,16 +13,11 @@ local instance : Fact (0<(1:ℝ)) := ⟨by norm_num⟩
 interval Fourier coefficients, without a periodic extension premise. -/
 theorem r64_coeffOn (f : ℝ → ℂ) (n : ℤ) :
     fourierCoeffOn (show (0:ℝ)<1 by norm_num) f n = r55_coeff f n := by
-  rw [fourierCoeffOn_eq_integral]
-  norm_num only [sub_zero,div_one,one_smul]
-  unfold r55_coeff
-  apply intervalIntegral.integral_congr
-  intro x hx
-  change fourier (-n) (x : AddCircle (1:ℝ)) • f x = f x*r55_phase n x
-  rw [fourier_coe_apply]
-  simp only [div_one,Int.cast_neg,smul_eq_mul,r55_phase]
-  rw [mul_comm (Complex.exp _) (f x)]
-  congr 1 <;> norm_num <;> ring
+  have h := fourierCoeff_liftIco_eq (T := (1:ℝ)) (a := 0) f n
+  have he : fourierCoeff (T := (1:ℝ)) (AddCircle.liftIco 1 0 f) n =
+      fourierCoeffOn (show (0:ℝ)<1 by norm_num) f n := by
+    simpa only [zero_add] using h
+  exact he.symm.trans (r63_circle_coeff f n)
 
 /-- Parseval for the exact interval integrals already used in R55.
 The proof consumes the library theorem, not an assumed coefficient
@@ -41,9 +36,12 @@ theorem r64_actual_bessel (f : ℝ → ℂ) (hf : Continuous f) (C : ℝ)
     hs.summable.sum_le_tsum s (fun j _ => sq_nonneg _)
   rw [hs.tsum_eq] at hsum
   have hconst : Continuous (fun _ : ℝ => C^2) := continuous_const
+  have hfI : IntervalIntegrable (fun x : ℝ => ‖f x‖^2) volume 0 1 :=
+    (hf.norm.pow 2).intervalIntegrable 0 1
+  have hcI : IntervalIntegrable (fun _ : ℝ => C^2) volume 0 1 :=
+    hconst.intervalIntegrable 0 1
   have hi := intervalIntegral.integral_mono_on (by norm_num : (0:ℝ)≤1)
-    ((hf.norm.pow 2).intervalIntegrable 0 1)
-    (hconst.intervalIntegrable 0 1)
+    hfI hcI
     (fun x hx => pow_le_pow_left₀ (norm_nonneg _) (hb x hx) 2)
   have hi' : (∫ x in (0:ℝ)..1, ‖f x‖^2)≤C^2 := by simpa using hi
   exact hsum.trans hi'

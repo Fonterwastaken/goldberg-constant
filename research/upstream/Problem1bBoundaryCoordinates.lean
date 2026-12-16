@@ -91,7 +91,6 @@ theorem diameterQ_inverse (c s : ℝ) (hc : 0 < c) (hcs : c < s) (hs : s < 1)
   let q := diameterQ c s z
   have hden := realDiskAut_den t ht hq
   have he : (m:ℂ)+(k:ℂ)*realDiskAut t q=z := by
-    unfold realDiskAut
     have hkt : (k:ℂ)*(t:ℂ)=(s:ℂ)-(m:ℂ) := by
       have hh : k*t=s-m := by dsimp [t]; field_simp [hk.ne']
       exact_mod_cast hh
@@ -100,15 +99,25 @@ theorem diameterQ_inverse (c s : ℝ) (hc : 0 < c) (hcs : c < s) (hs : s < 1)
       (div_eq_iff hd).mp rfl
     have hsum : (m:ℂ)+(k:ℂ)=1 := by dsimp [m,k]; push_cast; ring
     have hdiff : (m:ℂ)-(k:ℂ)=(c:ℂ) := by dsimp [m,k]; push_cast; ring
+    have hsEq : (s:ℂ)=(m:ℂ)+(k:ℂ)*(t:ℂ) := by linear_combination -hkt
+    have hD : ((1-s:ℝ):ℂ)*(z-(c:ℂ))+((s-c:ℝ):ℂ)*(1-z)=
+        2*(k:ℂ)*((k:ℂ)+(m:ℂ)*(t:ℂ)-(t:ℂ)*z) := by
+      push_cast
+      rw [← hsum,← hdiff,hsEq]
+      ring
+    have hN : ((1-s:ℝ):ℂ)*(z-(c:ℂ))-((s-c:ℝ):ℂ)*(1-z)=
+        2*(k:ℂ)*(z-(s:ℂ)) := by
+      push_cast
+      rw [← hsum,← hdiff]
+      ring
+    rw [hD,hN] at hqEq
+    have hcross : q*((k:ℂ)+(m:ℂ)*(t:ℂ)-(t:ℂ)*z)=z-(s:ℂ) := by
+      apply mul_left_cancel₀ (mul_ne_zero (by norm_num : (2:ℂ)≠0) hkC)
+      linear_combination hqEq
+    unfold realDiskAut
     apply (eq_of_sub_eq_zero)
-    have hqden : ((1-s:ℝ):ℂ)*(z-(c:ℂ))+((s-c:ℝ):ℂ)*(1-z)≠0 := hd
-    change (m:ℂ)+(k:ℂ)*((q+(t:ℂ))/(1+(t:ℂ)*q))-z=0
     field_simp [hden]
-    dsimp only [q,diameterQ,t]
-    push_cast at *
-    have hk' : (1-(c:ℂ))/2≠0 := by
-      intro h; apply hkC; dsimp [k]; push_cast; exact h
-    field_simp [hqden,hkC,hk'] <;> ring
+    linear_combination hcross-hkt
   exact he
 
 /-- At the shrinking physical scale, the inverse coordinate simplifies

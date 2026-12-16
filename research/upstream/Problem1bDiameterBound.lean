@@ -14,7 +14,7 @@ theorem realDiskAut_den (t : ℝ) (ht : |t| < 1) {z : ℂ} (hz : z∈ball (0:ℂ
   have hh : (t:ℂ)*z = -1 := by linear_combination h
   have hn := congrArg norm hh
   rw [norm_mul,Complex.norm_real,Real.norm_eq_abs,norm_neg,norm_one] at hn
-  have hlt : |t|*‖z‖ < 1 :=
+  have hlt : |t| * ‖z‖ < 1 :=
     mul_lt_one_of_nonneg_of_lt_one_left (abs_nonneg t) ht (mem_ball_zero_iff.mp hz).le
   linarith
 
@@ -24,7 +24,7 @@ theorem realDiskAut_maps (t : ℝ) (ht : |t| < 1) :
   have hden := realDiskAut_den t ht hz
   have htl := (abs_lt.mp ht).1
   have htu := (abs_lt.mp ht).2
-  have ht2 : 0 < 1-t^2 := by nlinarith [mul_pos (sub_pos.mpr htu) (show 0<1+t by linarith)]
+  have ht2 : 0 < 1-t^2 := by nlinarith [mul_pos (sub_pos.mpr htu) (show 0 < 1+t by linarith)]
   have hz2 : 0 < 1-‖z‖^2 := by nlinarith [norm_nonneg z,mem_ball_zero_iff.mp hz]
   have h := norm_one_sub_conj_mul_sq z (-(t:ℂ))
   have hc : (starRingEnd ℂ) (-(t:ℂ)) = -(t:ℂ) := by simp
@@ -51,7 +51,7 @@ theorem realDiskAut_preimage_center (t : ℝ) (ht : |t| < 1) {z : ℂ}
   have hne : 1-(t:ℂ)^2 ≠ 0 := by
     intro heq
     have ht2 : t^2 < 1 := by
-      nlinarith [mul_pos (sub_pos.mpr (abs_lt.mp ht).2) (show 0<1+t by linarith [(abs_lt.mp ht).1])]
+      nlinarith [mul_pos (sub_pos.mpr (abs_lt.mp ht).2) (show 0 < 1+t by linarith [(abs_lt.mp ht).1])]
     have heq' : ((1-t^2:ℝ):ℂ) = 0 := by exact_mod_cast heq
     have hr : 1-t^2 = 0 := by exact_mod_cast heq'
     linarith
@@ -60,17 +60,17 @@ theorem realDiskAut_preimage_center (t : ℝ) (ht : |t| < 1) {z : ℂ}
 /-- Sharp global bound on an individual normalized disk map with its
     only 1-point at the center. -/
 theorem goldberg_centered_log_bound (C : ℝ)
-    (hC : ∀ q : ℂ, ‖q‖<1 → Real.log ‖goldbergCyclicB q‖ ≤ Real.pi^2/(1-‖q‖)+C)
+    (hC : ∀ q : ℂ, ‖q‖ <  1 → Real.log ‖goldbergCyclicB q‖ ≤ Real.pi^2/(1-‖q‖)+C)
     (f : ℂ → ℂ) (hd : DifferentiableOn ℂ f (ball (0:ℂ) 1))
     (h0 : f 0=1) (hn : ∀ z∈ball (0:ℂ) 1, f z≠0)
     (h1 : ∀ z∈ball (0:ℂ) 1, f z=1 → z=0)
     (z : ℂ) (hz : z∈ball (0:ℂ) 1) :
     Real.log ‖f z‖ ≤ Real.pi^2/(1-‖z‖)+C := by
   obtain ⟨ω,hω,hωm,hω0,hωeq⟩ := goldberg_centered_subordination f hd h0 hn h1
-  have hq : ‖ω z‖<1 := mem_ball_zero_iff.mp (hωm hz)
-  have hz1 : ‖z‖<1 := mem_ball_zero_iff.mp hz
+  have hq : ‖ω z‖ <  1 := mem_ball_zero_iff.mp (hωm hz)
+  have hz1 : ‖z‖ <  1 := mem_ball_zero_iff.mp hz
   have hmap : MapsTo ω (ball (0:ℂ) 1) (ball (ω 0) 1) := by simpa [hω0] using hωm
-  have hnorm := Complex.dist_le_div_mul_dist_of_mapsTo_ball hω hmap hz
+  have hnorm := Complex.dist_le_div_mul_dist_of_mapsTo_ball hω (fun w hw => ball_subset_closedBall (hmap hw)) hz
   simp [hω0,dist_zero_right] at hnorm
   rw [← hωeq z hz]
   have hh := hC (ω z) hq
@@ -81,48 +81,48 @@ theorem goldberg_centered_log_bound (C : ℝ)
 /-- Diameter-disk estimate, evaluated at any fixed real x between c and
     the outer point radius s. No asymptotic or normal family hypothesis. -/
 theorem goldberg_diameter_log_bound (C c x s : ℝ)
-    (hC : ∀ q : ℂ, ‖q‖<1 → Real.log ‖goldbergCyclicB q‖ ≤ Real.pi^2/(1-‖q‖)+C)
-    (hc : 0<c) (hcx : c<x) (hxs : x<s) (hs : s<1)
+    (hC : ∀ q : ℂ, ‖q‖ <  1 → Real.log ‖goldbergCyclicB q‖ ≤ Real.pi^2/(1-‖q‖)+C)
+    (hc : 0 < c) (hcx : c < x) (hxs : x < s) (hs : s< 1)
     (u : ℂ) (hu : ‖u‖=1) (f : ℂ → ℂ)
     (hd : DifferentiableOn ℂ f (ball (0:ℂ) 1))
     (hn : ∀ z∈ball (0:ℂ) 1, f z=0 → z=0)
     (h1 : f (u*(s:ℂ))=1)
-    (hex : ∀ z∈ball (0:ℂ) 1, c<‖z‖ → f z=1 → z=u*(s:ℂ)) :
+    (hex : ∀ z∈ball (0:ℂ) 1, c < ‖z‖ → f z=1 → z=u*(s:ℂ)) :
     (1-s)*Real.log ‖f (u*(x:ℂ))‖ ≤
       Real.pi^2*((s-c)*(1-x)/(x-c)+(1-s))/2+(1-s)*C := by
   let m := (1+c)/2
   let k := (1-c)/2
-  have hk : 0<k := by dsimp [k]; linarith
-  have hm : 0<m := by dsimp [m]; linarith
+  have hk : 0 < k := by dsimp [k]; linarith
+  have hm : 0 < m := by dsimp [m]; linarith
   have hmk1 : m+k=1 := by dsimp [m,k]; ring
   have hmkc : m-k=c := by dsimp [m,k]; ring
   let t := (s-m)/k
   let v := (x-m)/k
-  have htlo : -1<t := (lt_div_iff₀ hk).mpr (by linarith)
-  have htup : t<1 := (div_lt_one hk).mpr (by linarith)
-  have hvlo : -1<v := (lt_div_iff₀ hk).mpr (by linarith)
-  have hvup : v<1 := (div_lt_one hk).mpr (by linarith)
-  have hvt : v<t := (div_lt_div_iff_of_pos_right hk).mpr (by linarith)
-  have ht : |t|<1 := abs_lt.mpr ⟨htlo,htup⟩
-  have hv : |v|<1 := abs_lt.mpr ⟨hvlo,hvup⟩
+  have htlo : -1 < t := (lt_div_iff₀ hk).mpr (by linarith)
+  have htup : t< 1 := (div_lt_one hk).mpr (by linarith)
+  have hvlo : -1 < v := (lt_div_iff₀ hk).mpr (by linarith)
+  have hvup : v< 1 := (div_lt_one hk).mpr (by linarith)
+  have hvt : v < t := (div_lt_div_iff_of_pos_right hk).mpr (by linarith)
+  have ht : |t| <  1 := abs_lt.mpr ⟨htlo,htup⟩
+  have hv : |v| <  1 := abs_lt.mpr ⟨hvlo,hvup⟩
   have hkv : k*v=x-m := by dsimp [v]; field_simp [hk.ne']
   have hkt : k*t=s-m := by dsimp [t]; field_simp [hk.ne']
-  have hden : 0<1-t*v := by
-    have hh : |t|*|v|<1 := mul_lt_one_of_nonneg_of_lt_one_left (abs_nonneg t) ht hv.le
+  have hden : 0 < 1-t*v := by
+    have hh : |t| * |v| <  1 := mul_lt_one_of_nonneg_of_lt_one_left (abs_nonneg t) ht hv.le
     rw [← abs_mul] at hh
     linarith [le_abs_self (t*v)]
   let w := (v-t)/(1-t*v)
-  have hwneg : w<0 := div_neg_of_neg_of_pos (sub_neg.mpr hvt) hden
-  have hwlo : -1<w := by
+  have hwneg : w < 0 := div_neg_of_neg_of_pos (sub_neg.mpr hvt) hden
+  have hwlo : -1 < w := by
     apply (lt_div_iff₀ hden).mpr
-    nlinarith [mul_pos (show 0<1-t by linarith) (show 0<1+v by linarith)]
+    nlinarith [mul_pos (show 0 < 1-t by linarith) (show 0 < 1+v by linarith)]
   have hwU : (w:ℂ)∈ball (0:ℂ) 1 := by
     rw [mem_ball_zero_iff,Complex.norm_real,Real.norm_eq_abs,abs_lt]
     exact ⟨hwlo,hwneg.trans one_pos⟩
   let A : ℂ → ℂ := fun z => u*((m:ℂ)+(k:ℂ)*realDiskAut t z)
   have hu0 : u≠0 := norm_ne_zero_iff.mp (by rw [hu]; norm_num)
   have hAmap (z : ℂ) (hz : z∈ball (0:ℂ) 1) :
-      A z∈ball (0:ℂ) 1 ∧ c<‖A z‖ := by
+      A z∈ball (0:ℂ) 1 ∧ c < ‖A z‖ := by
     have hq := mem_ball_zero_iff.mp (realDiskAut_maps t ht hz)
     have hupper := norm_add_le (m:ℂ) ((k:ℂ)*realDiskAut t z)
     rw [norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hm,
@@ -177,8 +177,8 @@ theorem goldberg_diameter_log_bound (C c x s : ℝ)
   have hb := goldberg_centered_log_bound C hC F hFd hF0 hFn hF1 (w:ℂ) hwU
   change Real.log ‖f (A (w:ℂ))‖ ≤ _ at hb
   rw [hAw,Complex.norm_real,Real.norm_eq_abs,abs_of_neg hwneg] at hb
-  have hδ : 0<1-s := sub_pos.mpr hs
-  have hwp : 0<1+w := by linarith
+  have hδ : 0 < 1-s := sub_pos.mpr hs
+  have hwp : 0 < 1+w := by linarith
   have hfactor : (1-s)/(1+w)=((s-c)*(1-x)/(x-c)+(1-s))/2 := by
     have hxc : x-c≠0 := sub_ne_zero.mpr hcx.ne'
     have htm : 1-t≠0 := sub_ne_zero.mpr htup.ne'

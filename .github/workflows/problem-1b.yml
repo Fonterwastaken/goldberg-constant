@@ -66,7 +66,7 @@ jobs:
               if deps - allowed:
                   raise SystemExit("Unexpected dependencies: " + str(deps - allowed))
           sharp = Path("problem-1b-sharp-axioms.txt").read_text()
-          for name in ("odd_basel", "radial_majorant_bound", "diameter_factor", "sharp_endpoint_reduction", "poisson_endpoint", "schwarz_deficit", "rigidity_endpoint"):
+          for name in ("odd_basel", "radial_majorant_bound", "diameter_factor", "sharp_endpoint_reduction", "poisson_endpoint", "schwarz_deficit", "rigidity_endpoint", "radial_majorant_limit", "radial_disk_bound"):
               match = re.search(r"'Goldberg1bSharp\." + name + r"' depends on axioms: \[([^\]]*)\]", sharp)
               if not match:
                   raise SystemExit("Missing sharp axiom report for " + name)

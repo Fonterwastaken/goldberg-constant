@@ -77,7 +77,7 @@ def projection(profile):
     assert R**2*(1+R**2)/(1-R**2)**3<Q(17,100)**2
     assert exp(Q(349,300)).hi()<(1+r)/(2*R)
     cd=lambda a,d:(a+d-1)//d
-    out=[]
+    out=[]; sharp_out=[]
     for i in range(4):
         tlo=-E+2*E*i/4;thi=-E+2*E*(i+1)/4
         sp=exp(-2*p*I.raw(I(tlo).l,I(thi).h));sl,sh=sp.lo(),sp.hi();ub={0:0};plus,minus=E-tlo,E+thi
@@ -119,8 +119,14 @@ def projection(profile):
                     cval=sum(cd(dv[n,k]*v.get(j-n,0),S) for n in range(-NA,NA+1))
                     total+=cd(cval*rw[j-1],S)
             assert Q(total,S)<Q(349,100)
+            sharp=total-ceilq(S*cap)+ceilq(S*(cap-3*r*r/(2*(1-r))))
+            assert Q(sharp,S)<Q(349,100)
+            sharp_out.append(sharp)
         out.append(total)
     expected={21:[790715932,569351302,514830752,627478336],32:[3488144083914,2879446125149,2347979447396,1889319923985]}
     assert out==expected[profile],out
+    if profile==32:
+        assert sharp_out==[3487143186017,2878445227252,2346978549500,1888319026089],sharp_out
+        print('PASS: R104 sharper actual-negative-tail conditional projection',sharp_out,'scale',S)
     print('PASS: R74 conditional projection',profile,out,'scale',S)
 for profile in (21,32):projection(profile)

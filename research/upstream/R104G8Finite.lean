@@ -1,4 +1,5 @@
 import R103G8Jensen
+import Goldberg.R104ScaledSoundness
 
 namespace Goldberg
 open Complex Metric Set NoWanderingDomains
@@ -167,14 +168,36 @@ theorem r104_signed_cancellation (N : ℕ) (D : ℕ → ℂ)
     ring
   calc
     _ = (∑ i∈Finset.range (N+1),F i)-(∑ i∈Finset.range (N+1),G i) := by
-      rw [hF,hG]
-      rfl
+      rw [hF,hG] <;> rfl
     _ = ∑ i∈Finset.range (N+1),F i-G i := (Finset.sum_sub_distrib).symm
     _ = _ := by
       apply Finset.sum_congr rfl
       intro i hi
       dsimp [F,G]
       ring
+
+/-- Connect the signed cancellation to the actual exact convolution
+recurrence and the same outward-rounded integer products as R74. -/
+theorem r104_cancelled_scaled_degree (N : ℕ) (D : ℕ → ℂ)
+    (s : Finset ℤ) (U : ℤ → ℂ) (Ub : ℤ → ℕ)
+    (scale k : ℕ) (xi a : ℂ) (offset : ℤ) (K : ℕ → ℕ)
+    (hs : 0<scale) (hxi : xi≠0) (hD : D N=0)
+    (hU : ∀ i,‖U i‖*(scale:ℝ)≤(Ub i:ℝ))
+    (hK : ∀ i∈Finset.range (N+1),
+      ‖(D i-a*(if i=0 then 0 else D (i-1)))*xi^((i:ℤ)-offset)‖*
+        (scale:ℝ)≤(K i:ℝ)) :
+    let V := CertificateSoundness.exactCoeff s U k
+    ‖(∑ i∈Finset.range N,D i*xi^((i:ℤ)-offset)*V (offset-(i:ℤ)))-
+      (a*xi)*(∑ i∈Finset.range N,D i*xi^((i:ℤ)-offset)*V (offset-(i:ℤ)-1))‖*
+      (scale:ℝ)≤((∑ i∈Finset.range (N+1),ShortG1.ceilDiv
+        (K i*CertificateSoundness.intCoeff s Ub scale k (offset-(i:ℤ))) scale:ℕ):ℝ) := by
+  dsimp only
+  rw [r104_signed_cancellation N D (CertificateSoundness.exactCoeff s U k)
+    xi a offset hxi hD]
+  exact CertificateSoundness.r104_taylor_scaled_sum (Finset.range (N+1))
+    s U Ub scale k
+    (fun i => (D i-a*(if i=0 then 0 else D (i-1)))*xi^((i:ℤ)-offset))
+    K (fun i => offset-(i:ℤ)) hs hU hK
 
 end
 end Goldberg
@@ -187,3 +210,5 @@ end Goldberg
 #print axioms Goldberg.r104_poly_projection
 #print axioms Goldberg.r104_finite_approx_bound
 #print axioms Goldberg.r104_signed_cancellation
+
+#print axioms Goldberg.r104_cancelled_scaled_degree

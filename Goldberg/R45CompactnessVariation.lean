@@ -60,7 +60,7 @@ theorem r45_neumann_quadratic {E : Type*} [NormedAddCommGroup E]
   have hp := mul_le_mul hqsmall hnorm (norm_nonneg h) (mul_nonneg hC he)
   calc
     _ ≤ q*‖h‖+K*ε^2 := htri.trans (add_le_add hfix herror)
-    _ ≤ (C*ε)*(2*M*ε)+K*ε^2 := add_le_add_right hp _
+    _ ≤ (C*ε)*(2*M*ε)+K*ε^2 := add_le_add hp (le_refl _)
     _ = _ := by ring
 
 end

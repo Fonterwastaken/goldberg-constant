@@ -20,6 +20,7 @@ on:
       - 'research/check_r100_quadratic.py'
       - 'research/check_r104_signed.py'
       - 'research/check_r105_input.py'
+      - 'research/check_r106_source_boxes.py'
       - 'research/round/check_r74_dft_links.py'
   workflow_dispatch:
 concurrency:
@@ -67,6 +68,7 @@ jobs:
           python3 research/check_r100_quadratic.py
           python3 research/check_r104_signed.py
           python3 research/check_r105_input.py
+          python3 research/check_r106_source_boxes.py
           python3 research/round/check_r74_dft_links.py
           python3 research/check_r91_residual.py
           # Original sources; only checked R65 module boundaries are reorganized below.
@@ -148,7 +150,7 @@ jobs:
           blocked=()
           timedout=()
           declare -A result
-          python3 unified_order.py --root . Goldberg Goldberg/R86GammaGeneration Goldberg/R87CompactSurgery Goldberg/R88G1Table Goldberg/R89MuBoundary Goldberg/R95MuGeometry Goldberg/R90CauchyBudget Goldberg/R93LaurentEvaluation Goldberg/R94SimpleBudget Goldberg/R99QuadraticMinimizer Goldberg/R100QuadraticBudget Goldberg/R100CriticalGap Goldberg/R104ScaledSoundness R90CauchyProjection R101MonomialProjection R93FiniteProjection FoundationsAudit SmoothStraightening R91Residual PrincipalLinearDisplacement ActualSmoothStraighten DiskReflectionCorrection R82ReflectedCoefficient R88SurgeryAssembly UniformPrincipalCorrection AnnulusLift StripWidth PeriodicLog FourierHeight RealFourierHeight FourierReconstruction FourierProjection SourceDeficit R96SourceMass R96SourceScalars ActualTargetHeight ThetaPairing ModularPeriodicLog FixedModularAxis AxisInverse ModularOrbit ActualFourierAlias ActualAliasError ActualInverseHeight ActualHalfGrid ActualSampleTail ActualThetaEnvelope ConfigurationLift PoissonBridge NormalizedPoisson ActualJensenLower GlobalDeck ConfigurationMontel R83MontelDichotomy R83Attainment R84ExtremalBridge R85MinimumAssembly R89ActualMinimum ConfigurationLogLift ActualSourceWinding R85SourceBridge R86DeckWinding R92LogProjection R102NegativeMoment R102ActualLogSplit R103G8Kernel R103G8Jensen R104G8Finite R105ActualInput R105InputScalars WideThetaSample R65Actual21 R65Actual32 DFT65_21 DFT65_32 ResidualFourier R84FourierEnvelope R84AxisEnvelope R85FullTarget R85Trace14Axis R85Trace14Envelope R85ActualComposition R94SimpleApproximation R55PointBounds ActualSample31 DFT31 > /tmp/goldberg-module-order.tsv
+          python3 unified_order.py --root . Goldberg Goldberg/R86GammaGeneration Goldberg/R87CompactSurgery Goldberg/R88G1Table Goldberg/R89MuBoundary Goldberg/R95MuGeometry Goldberg/R90CauchyBudget Goldberg/R93LaurentEvaluation Goldberg/R94SimpleBudget Goldberg/R99QuadraticMinimizer Goldberg/R100QuadraticBudget Goldberg/R100CriticalGap Goldberg/R104ScaledSoundness R90CauchyProjection R101MonomialProjection R93FiniteProjection FoundationsAudit SmoothStraightening R91Residual PrincipalLinearDisplacement ActualSmoothStraighten DiskReflectionCorrection R82ReflectedCoefficient R88SurgeryAssembly UniformPrincipalCorrection AnnulusLift StripWidth PeriodicLog FourierHeight RealFourierHeight FourierReconstruction FourierProjection SourceDeficit R96SourceMass R96SourceScalars R106SourceBoxes ActualTargetHeight ThetaPairing ModularPeriodicLog FixedModularAxis AxisInverse ModularOrbit ActualFourierAlias ActualAliasError ActualInverseHeight ActualHalfGrid ActualSampleTail ActualThetaEnvelope ConfigurationLift PoissonBridge NormalizedPoisson ActualJensenLower GlobalDeck ConfigurationMontel R83MontelDichotomy R83Attainment R84ExtremalBridge R85MinimumAssembly R89ActualMinimum ConfigurationLogLift ActualSourceWinding R85SourceBridge R86DeckWinding R92LogProjection R102NegativeMoment R102ActualLogSplit R103G8Kernel R103G8Jensen R104G8Finite R105ActualInput R105InputScalars WideThetaSample R65Actual21 R65Actual32 DFT65_21 DFT65_32 ResidualFourier R84FourierEnvelope R84AxisEnvelope R85FullTarget R85Trace14Axis R85Trace14Envelope R85ActualComposition R94SimpleApproximation R55PointBounds ActualSample31 DFT31 > /tmp/goldberg-module-order.tsv
           while IFS=$'\t' read -r m deps; do
             bad=()
             for dep in $deps; do

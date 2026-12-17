@@ -36,8 +36,17 @@ theorem r45_polynomial_log_deriv (s : Finset ℂ) (k : ℂ → ℕ) (z : ℂ)
         cases hk : k a with
         | zero => simp
         | succ n => simp [Nat.succ_sub_one,pow_succ,mul_assoc]
-      field_simp [hp,hq,pow_ne_zero _ hp]
-      linear_combination hpow * (zeroPolynomial s k z - (zeroPolynomial s k z)^2)
+      let P := (z-a)^k a
+      let Q := zeroPolynomial s k z
+      let D := deriv (zeroPolynomial s k) z
+      let A := (k a:ℂ)*(z-a)^(k a-1)
+      have hP : P≠0 := pow_ne_zero _ hp
+      have hQ : Q≠0 := hq
+      have hA : A/P=(k a:ℂ)/(z-a) :=
+        (div_eq_div_iff hP hp).2 hpow
+      change (A*Q+P*D)/(P*Q)=(k a:ℂ)/(z-a)+D/Q
+      rw [← hA]
+      field_simp [hP,hQ] <;> ring
 
 /-- The nonvanishing analytic factor contributes no logarithmic
 contour integral. This is Cauchy's theorem applied to H'/H. -/

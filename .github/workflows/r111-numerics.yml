@@ -1,0 +1,34 @@
+name: R111 exact arithmetic regression
+on:
+  push:
+    branches: [research/r108-g8-signed]
+    paths:
+      - 'research/check_r108_g8_signed_boxes.py'
+      - 'research/check_r109_g8_projection.py'
+      - 'research/check_r110_laurent.py'
+      - 'research/check_r111_full_projection.py'
+      - '.github/workflows/r111-numerics.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Fetch exact revision and replay
+        run: |
+          set -euo pipefail
+          case "${#GITHUB_SHA}" in
+            64) fmt=sha256 ;;
+            40) fmt=sha1 ;;
+            *) exit 1 ;;
+          esac
+          git init --object-format="$fmt" .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 research/check_r111_full_projection.py
+          python3 research/check_r109_g8_projection.py
+          python3 research/check_r110_laurent.py

@@ -37,7 +37,7 @@ theorem r45_polynomial_log_deriv (s : Finset ℂ) (k : ℂ → ℕ) (z : ℂ)
         | zero => simp
         | succ n => simp [Nat.succ_sub_one,pow_succ,mul_assoc]
       field_simp [hp,hq,pow_ne_zero _ hp]
-      linear_combination hpow * (zeroPolynomial s k z)^2
+      linear_combination hpow * (zeroPolynomial s k z - (zeroPolynomial s k z)^2)
 
 /-- The nonvanishing analytic factor contributes no logarithmic
 contour integral. This is Cauchy's theorem applied to H'/H. -/

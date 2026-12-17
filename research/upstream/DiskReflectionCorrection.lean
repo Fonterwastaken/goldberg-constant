@@ -63,14 +63,11 @@ theorem r81_reflected_equation (F μ : ℂ → ℂ) (z : ℂ) (hz : z≠0)
   change dz (F ∘ r81_J) z = _ at hdz
   change dzbar (F ∘ r81_J) z = _ at hdb
   rw [hdz,hdb,hj.1,hj.2]
-  simp only [zero_mul,zero_add,map_mul,hμ]
+  simp only [zero_mul,mul_zero,zero_add,add_zero,hμ]
   rw [hs]
-  calc
-    _ = -((conj (F (r81_J z)))^2)⁻¹ *
-      (conj (μ (r81_J z))*conj (dz F (r81_J z))*(-((conj z)^2)⁻¹)) := by ring
-    _ = _ := by
-      conv_lhs => rw [he]
-      ring
+  simp only [map_mul,map_neg,map_inv₀,map_pow,Complex.conj_conj,map_zero,
+    zero_mul,mul_zero,zero_add,add_zero]
+  field_simp [hz,hc] <;> ring
 
 /-- A homeomorphism of the plane fixing 0 has a continuous
 circle-reflected conjugate at 0. Compactness of inverse images

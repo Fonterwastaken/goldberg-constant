@@ -59,7 +59,7 @@ theorem r89_dual_muF (b : ℝ) (u : ℂ) (hb : 1<b) (hu : u.re=1) :
     have hp'' : (b:ℂ)+1/(2*u)≠0 := hp'
     dsimp [r89_dual]
     field_simp [hu0,hb0,hm,hp,hm'',hp'']
-    <;> field_simp [hm,hp,show -1+(b:ℂ)*u*2≠0 by simpa [sub_eq_add_neg,mul_comm,mul_left_comm,mul_assoc,add_comm] using hm,show 1+(b:ℂ)*u*2≠0 by simpa [mul_comm,mul_left_comm,mul_assoc,add_comm] using hp] <;> ring
+    <;> ring
   rw [he]
   have hdiv (z : ℂ) : (z/(b:ℂ)).re=z.re/b := by
     rw [div_eq_mul_inv,Complex.mul_re,← Complex.ofReal_inv]

@@ -54,6 +54,7 @@ theorem r81_reflected_equation (F μ : ℂ → ℂ) (z : ℂ) (hz : z≠0)
       (z/conj z)^2*conj (-((conj z)^2)⁻¹) := by
     rw [map_neg,map_inv₀,map_pow,Complex.conj_conj]
     field_simp [hz,hc] <;> ring
+  change dzbar (fun w => r81_J ((F ∘ r81_J) w)) z = μ z * dz (fun w => r81_J ((F ∘ r81_J) w)) z
   rw [dzbar_comp hD hL,dz_comp hD hL,hl.1,hl.2,
     dz_comp hJ hF,dzbar_comp hJ hF,hj.1,hj.2]
   simp only [zero_mul,zero_add,map_mul,hμ]
@@ -119,8 +120,12 @@ theorem r81_normalized_commutes (e : ℂ ≃ₜ ℂ) (μ : ℂ → ℂ)
     ∀ z,e (r81_J z)=r81_J (e z) := by
   let R : ℂ → ℂ := fun z => r81_J (e (r81_J z))
   let Q : ℂ → ℂ := fun w => R (e.symm w)
-  have he0 : e.symm 0=0 := by rw [← h0,e.symm_apply_apply]
-  have he1 : e.symm 1=1 := by rw [← h1,e.symm_apply_apply]
+  have he0 : e.symm 0=0 := by
+    apply e.injective
+    rw [e.apply_symm_apply,h0]
+  have he1 : e.symm 1=1 := by
+    apply e.injective
+    rw [e.apply_symm_apply,h1]
   have hR0 : R 0=0 := by simp [R,r81_J,h0]
   have hR1 : R 1=1 := by simp [R,r81_J,h1]
   have hQ0 : Q 0=0 := by simp [Q,he0,hR0]
@@ -138,8 +143,9 @@ theorem r81_normalized_commutes (e : ℂ ≃ₜ ℂ) (μ : ℂ → ℂ)
     have hE : e (r81_J z)≠0 := by
       intro h
       exact r81_J_ne z hz (e.injective (h.trans h0.symm))
-    have hR : DifferentiableAt ℝ R z :=
-      (r81_J_real_diff _ hE).comp z ((he _).comp z (r81_J_real_diff z hz))
+    have hR : DifferentiableAt ℝ R z := by
+      change DifferentiableAt ℝ (r81_J ∘ (e ∘ r81_J)) z
+      exact (r81_J_real_diff (e (r81_J z)) hE).comp z ((he (r81_J z)).comp z (r81_J_real_diff z hz))
     have hcomp : (fun a => Q (e a))=R := by funext a; simp [Q]
     have hq : DifferentiableAt ℝ Q (e z) := by
       have hR' : DifferentiableAt ℝ R (e.symm (e z)) := by simpa using hR
@@ -171,7 +177,8 @@ theorem r81_normalized_commutes (e : ℂ ≃ₜ ℂ) (μ : ℂ → ℂ)
   have heq : r81_J (e (r81_J z))=e z := by
     simpa [Q,R,ha1,hb0] using hh
   have hh' := congrArg r81_J heq
-  simpa only [r81_J_involution] using hh'
+  rw [r81_J_involution (e (r81_J z))] at hh'
+  exact hh'
 
 
 theorem r81_J_fixed_circle (z : ℂ) (hz : z≠0) :
@@ -229,7 +236,9 @@ theorem r81_disk_of_commutes (e : ℂ ≃ₜ ℂ) (h0 : e 0=0)
     have hj := (r81_J_fixed_circle (E w) hEw0).2 hEw
     have hj' : r81_J w=w := E.injective ((hEc w).trans hj)
     exact (ne_of_lt hw) ((r81_J_fixed_circle w hw0).1 hj')
-  have hi0 : e.symm 0=0 := by rw [← h0,e.symm_apply_apply]
+  have hi0 : e.symm 0=0 := by
+    apply e.injective
+    rw [e.apply_symm_apply,h0]
   have hic (z : ℂ) : e.symm (r81_J z)=r81_J (e.symm z) := by
     apply e.injective
     rw [e.apply_symm_apply,hc,e.apply_symm_apply]
@@ -266,7 +275,7 @@ theorem r81_normalized_displacement (ψ : ℂ → ℂ) (ε : ℝ)
     calc
       _ ≤ ‖(ψ z-z)-ψ 0‖+‖z*(d-1)‖ := norm_sub_le _ _
       _ ≤ (‖ψ z-z‖+‖ψ 0‖)+‖z*(d-1)‖ :=
-        add_le_add_right (norm_sub_le _ _) _
+        add_le_add (norm_sub_le _ _) (le_refl _)
       _ ≤ 4*ε := by linarith only [h,h0,hprod]
   apply (div_le_iff₀ (by linarith only [hd'] : 0<‖d‖)).2
   have hb := mul_le_mul_of_nonneg_left hd' (by linarith only [hε] : 0≤8*ε)

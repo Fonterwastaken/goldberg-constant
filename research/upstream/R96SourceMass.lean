@@ -26,7 +26,11 @@ theorem r96_pair_envelope (a b q R E t ε : ℝ)
   have hsum : a+b≤8*Real.pi*ε*(q+q^3)/(1-q^4) := by
     have h := add_le_add ha hb
     rw [← add_div] at h
-    convert h using 1 <;> ring
+    have heq : (4*Real.pi*(q*(ε+t)+q^3*(ε-t))+
+        4*Real.pi*(q*(ε-t)+q^3*(ε+t)))/(1-q^4) =
+        8*Real.pi*ε*(q+q^3)/(1-q^4) := by ring
+    rw [heq] at h
+    exact h
   have hq3 := pow_le_pow_left₀ hq hqR 3
   have hq4 := pow_le_pow_left₀ hq hqR 4
   have hn : 8*Real.pi*ε*(q+q^3)≤8*Real.pi*E*(R+R^3) := by
@@ -49,7 +53,8 @@ theorem r96_geometric_mass (C R : ℝ) (N : ℕ)
     (C*R^(3*(N+1)))
   have he (k : ℕ) : C*(R^(k+N+1)+R^(3*(k+N+1))) =
       (C*R^(N+1))*R^k+(C*R^(3*(N+1)))*(R^3)^k := by
-    rw [show k+N+1=(N+1)+k by omega, pow_add, Nat.mul_add,pow_add,pow_mul R 3 k]
+    rw [show k+N+1=(N+1)+k by omega, Nat.mul_add, pow_add R (N+1) k,
+      pow_add R (3*(N+1)) (3*k),pow_mul R 3 k]
     ring
   simp_rw [he]
   refine ⟨hA.add hB,?_⟩
@@ -62,12 +67,14 @@ the two signed tails may be paired without changing its sum. -/
 theorem r96_pair_tsum {E : Type*} [NormedAddCommGroup E] [CompleteSpace E]
     (f : ℤ → E) (hf : Summable f) (h0 : f 0=0) :
     (∑' n : ℤ,f n)=∑' k : ℕ,(f ((k+1:ℕ):ℤ)+f (-((k+1:ℕ):ℤ))) := by
-  have hnat := (summable_int_iff_summable_nat_and_neg_add_one.mp hf).1
-  have hneg := (summable_int_iff_summable_nat_and_neg_add_one.mp hf).2
+  have hnat := (summable_int_iff_summable_nat_and_neg.mp hf).1
+  have hn := (summable_int_iff_summable_nat_and_neg.mp hf).2
   have hp : Summable (fun k : ℕ => f ((k+1:ℕ):ℤ)) :=
     (summable_nat_add_iff 1).2 hnat
-  have hm : Summable (fun k : ℕ => f (-((k+1:ℕ):ℤ))) := by
-    simpa only [Nat.cast_add,Nat.cast_one] using hneg
+  have hm : Summable (fun k : ℕ => f (-((k+1:ℕ):ℤ))) :=
+    (summable_nat_add_iff 1).2 hn
+  have hneg : Summable (fun k : ℕ => f (-((k:ℤ)+1))) := by
+    simpa only [Nat.cast_add,Nat.cast_one] using hm
   rw [← tsum_nat_add_neg_add_one hf,hnat.tsum_add hneg,hnat.tsum_eq_zero_add,h0,zero_add]
   rw [hp.tsum_add hm]
   simp only [Nat.cast_add,Nat.cast_one]
@@ -98,17 +105,13 @@ theorem r96_actual_source_mass (f : ℝ → ℂ) (C R : ℝ)
   have hB : Summable B := by simpa [B] using (r96_geometric_mass C R 0 hC hR hR1).1
   have hP : Summable (fun k : ℕ => ‖A ((k+1:ℕ):ℤ)‖) :=
     hB.of_nonneg_of_le (fun _ => norm_nonneg _) (fun k => by
-      have h := hb k
-      dsimp [A,B] at *
-      linarith [norm_nonneg (r55_coeff f (-((k+1:ℕ):ℤ)))])
+      exact (le_add_of_nonneg_right (norm_nonneg (A (-((k+1:ℕ):ℤ))))).trans (hb k))
   have hM : Summable (fun k : ℕ => ‖A (-((k+1:ℕ):ℤ))‖) :=
     hB.of_nonneg_of_le (fun _ => norm_nonneg _) (fun k => by
-      have h := hb k
-      dsimp [A,B] at *
-      linarith [norm_nonneg (r55_coeff f ((k+1:ℕ):ℤ))])
+      exact (le_add_of_nonneg_left (norm_nonneg (A ((k+1:ℕ):ℤ)))).trans (hb k))
   have hs : Summable (fun j : ℤ => ‖A j‖) := by
-    apply summable_int_iff_summable_nat_and_neg_add_one.mpr
-    exact ⟨(summable_nat_add_iff 1).1 hP, by simpa [Nat.cast_add] using hM⟩
+    apply summable_int_iff_summable_nat_and_neg.mpr
+    exact ⟨(summable_nat_add_iff 1).1 hP, (summable_nat_add_iff 1).1 hM⟩
   have hmass : (∑' j : ℤ,‖A j‖)≤C*(R/(1-R)+R^3/(1-R^3)) := by
     rw [r96_pair_tsum _ hs (by simp [A,hzero])]
     have ht := (hP.add hM).tsum_le_tsum hb hB

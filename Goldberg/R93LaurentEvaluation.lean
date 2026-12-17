@@ -14,7 +14,7 @@ def r93_eval (s : Finset ℤ) (U : ℤ → ℂ) (m k : ℕ) (z : ℂ) : ℂ :=
   ∑ j ∈ r93_window m k, CertificateSoundness.exactCoeff s U k j * z^j
 
 theorem r93_shift_sum (s : Finset ℤ) (U : ℤ → ℂ) (m k : ℕ)
-    (hs : ∀ i∈s,-(m:ℤ)≤i ∧ i≤(m:ℤ)) (i : ℤ) (hi : i∈s)
+    (hs : ∀ i ∈ s, -(m:ℤ) ≤ i ∧ i ≤ (m:ℤ)) (i : ℤ) (hi : i∈s)
     (z : ℂ) (hz : z≠0) :
     (∑ j∈r93_window m (k+1),
       CertificateSoundness.exactCoeff s U k (j-i)*z^j) =
@@ -58,7 +58,7 @@ theorem r93_shift_sum (s : Finset ℤ) (U : ℤ → ℂ) (m k : ℕ)
 In particular the integer certificate is about the finite Taylor
 polynomial of the original Laurent series, not an arbitrary sequence. -/
 theorem r93_exactCoeff_eval (s : Finset ℤ) (U : ℤ → ℂ) (m : ℕ)
-    (hs : ∀ i∈s,-(m:ℤ)≤i ∧ i≤(m:ℤ))
+    (hs : ∀ i ∈ s, -(m:ℤ) ≤ i ∧ i ≤ (m:ℤ))
     (z : ℂ) (hz : z≠0) (k : ℕ) :
     r93_eval s U m k z =
       (∑ i∈s,U i*z^i)^k/(k.factorial:ℂ) := by

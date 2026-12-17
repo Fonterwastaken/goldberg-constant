@@ -10,8 +10,9 @@ def r89_dual (u : ℂ) : ℂ := 1/(2*u)
 theorem r89_dual_re (u : ℂ) (hu : u.re=1) :
     (r89_dual u).re=1/(2*(1+u.im^2)) := by
   rw [r89_dual,one_div,Complex.inv_re,Complex.normSq_apply]
-  simp only [Complex.mul_re,Complex.mul_im,Complex.ofNat_re,Complex.ofNat_im,
+  simp only [Complex.mul_re,Complex.mul_im,
     zero_mul,mul_zero,sub_zero,add_zero,hu]
+  norm_num at *
   have h : (0:ℝ)<1+u.im^2 := by positivity
   field_simp [ne_of_gt h, show (2:ℝ)*1*(2*1)+(2*u.im)^2≠0 by positivity]
   <;> ring
@@ -58,17 +59,17 @@ theorem r89_dual_muF (b : ℝ) (u : ℂ) (hb : 1<b) (hu : u.re=1) :
     have hp'' : (b:ℂ)+1/(2*u)≠0 := hp'
     dsimp [r89_dual]
     field_simp [hu0,hb0,hm,hp,hm'',hp'']
-    <;> ring
+    <;> field_simp [hm,hp,show -1+(b:ℂ)*u*2≠0 by simpa [sub_eq_add_neg,mul_comm,mul_left_comm,mul_assoc,add_comm] using hm,show 1+(b:ℂ)*u*2≠0 by simpa [mul_comm,mul_left_comm,mul_assoc,add_comm] using hp] <;> ring
   rw [he]
   have hdiv (z : ℂ) : (z/(b:ℂ)).re=z.re/b := by
     rw [div_eq_mul_inv,Complex.mul_re,← Complex.ofReal_inv]
-    simp [div_eq_mul_inv]
+    simp only [Complex.ofReal_re,Complex.ofReal_im,mul_zero,sub_zero,div_eq_mul_inv]
   rw [hdiv,Complex.add_re]
   simp only [one_div,Complex.inv_re,Complex.normSq_apply,Complex.sub_re,
     Complex.sub_im,Complex.add_re,Complex.add_im,Complex.mul_re,Complex.mul_im,
-    Complex.ofReal_re,Complex.ofReal_im,Complex.ofNat_re,Complex.ofNat_im,
+    Complex.ofReal_re,Complex.ofReal_im,
     Complex.one_re,Complex.one_im,zero_mul,mul_zero,sub_zero,add_zero,zero_add,hu]
-  ring_nf
+  norm_num <;> ring_nf
 
 /-- The actual complex barrier, not a supplied scalar function,
 has the exact certified boundary residual. -/
@@ -83,7 +84,8 @@ theorem r89_inner_boundary_identity (u : ℂ) (hu : u.re=1) :
   rw [r89_dual_re u hu,h7,h2,h5,
     r40_muF_re (7/4) u,r40_muF_re 2 u,r40_muF_re (5/2) u,hu]
   unfold muBoundaryOriginal
-  ring_nf
+  have hs : 0≤u.im^2 := sq_nonneg _
+  field_simp <;> ring_nf <;> positivity
 
 theorem r89_inner_boundary (u : ℂ) (hu : u.re=1) :
     (muBarrier u (r89_dual u)).re≤1 := by

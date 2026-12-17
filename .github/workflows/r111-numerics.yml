@@ -7,6 +7,7 @@ on:
       - 'research/check_r109_g8_projection.py'
       - 'research/check_r110_laurent.py'
       - 'research/check_r111_full_projection.py'
+      - 'research/check_r112_target_budgets.py'
       - '.github/workflows/r111-numerics.yml'
   workflow_dispatch:
 permissions:
@@ -30,5 +31,6 @@ jobs:
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           python3 research/check_r111_full_projection.py
+          python3 research/check_r112_target_budgets.py
           python3 research/check_r109_g8_projection.py
           python3 research/check_r110_laurent.py

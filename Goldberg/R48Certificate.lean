@@ -141,7 +141,9 @@ theorem r48_four_box_of_finite (i : Fin 4) (x e : ℝ)
   have h := r48_finite_majorization (boxU.getD i.val []) (boxA.getD i.val [])
     U D A e hU hD hA he
   have hh := (le_div_iff₀ hs).2 ((mul_le_mul_of_nonneg_right hx hs.le).trans h)
-  convert hh using 1 <;> norm_num [S]
+  have hS : (S:ℝ)=10^9 := by norm_num [S]
+  rw [hS] at hh
+  exact hh
 
 end ShortG1
 end

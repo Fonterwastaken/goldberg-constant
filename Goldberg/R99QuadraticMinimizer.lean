@@ -3,8 +3,8 @@ import Goldberg.R59VelocityBridge
 import Goldberg.R21Foundations
 
 namespace Goldberg
-open Complex Filter Set
-open scoped Topology BigOperators
+open Complex Filter Set Classical
+open scoped Topology BigOperators ComplexConjugate
 noncomputable section
 
 /-- Only one-sided quadratic accuracy is needed for an admissible

@@ -77,7 +77,7 @@ theorem r102_actual_log_split (c : Configuration) (r : ℝ)
     have he : a i*(Z w)⁻¹=i.1/Complex.exp (r73_sourceZ r w) := by
       rw [hZ w]
       change (i.1/(R:ℂ))*(Z w)⁻¹=i.1/((R:ℂ)*Z w)
-      field_simp [hRn,hZn w]
+      field_simp [hRn,hZn w] <;> ring
     rw [he]
     simpa [disk,mem_ball,dist_zero_right] using hratio
   have hQ : DifferentiableOn ℂ Q V := by
@@ -192,6 +192,8 @@ theorem r102_actual_log_split (c : Configuration) (r : ℝ)
     have hsum : (N z-N 0).re=∑ i∈S,(B (a i*z)-B 0).re := by
       dsimp [N]
       simp only [mul_zero,add_sub_add_left_eq_sub,← Finset.sum_sub_distrib]
+      change Complex.reAddGroupHom (∑ i∈S,(B (a i*z)-B 0)) =
+        ∑ i∈S,Complex.reAddGroupHom (B (a i*z)-B 0)
       exact map_sum Complex.reAddGroupHom _ _
     rw [hsum]
     exact (Finset.sum_le_sum hterm).trans_eq (by simp [hcard,nsmul_eq_mul])

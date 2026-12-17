@@ -104,8 +104,9 @@ theorem stationary_kernel_identity (x t s : ℂ)
     (h1 : 1-t*x≠0) (h2 : 1-s*t*x≠0) :
     (1+t*x)/(1-t*x)-(1+s*t*x)/(1-s*t*x) =
       2*t*(1-s)*x+2*t^2*x^2*(1/(1-t*x)-s^2/(1-s*t*x)) := by
-  field_simp [h1,h2]
-  <;> ring
+  have h2' : 1-t*x*s≠0 := by
+    convert h2 using 1 <;> ring
+  field_simp [h1,h2,h2'] <;> ring
 
 /-- Summing the pointwise cancellation and using the first moment
 proves the exact stationary Cauchy-transform identity (R17 §5.2).

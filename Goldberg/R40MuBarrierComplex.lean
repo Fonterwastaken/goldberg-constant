@@ -80,7 +80,7 @@ theorem r40_muBarrier_center :
     have hm : b-x≠0 := by linarith only [hb,hx1]
     have hp' : b+x≠0 := by linarith only [hb,hx0]
     have hden : b^2-1/2≠0 := by nlinarith only [hb]
-    have he (y : ℝ) (hy : y≠0) : y/y^2=1/y := by field_simp [hy]; ring
+    have he (y : ℝ) (hy : y≠0) : y/y^2=1/y := by field_simp [hy] <;> ring
     rw [he _ hm,he _ hp']
     rw [← hx2]
     have hden' : b^2-x^2≠0 := by rw [hx2]; exact hden

@@ -22,9 +22,9 @@ theorem r101_positive_monomial (s : ℝ) (w : ℂ) (k : ℕ)
   have h := r90_log_derivative_projection L L N hL.differentiableOn
     hN.differentiableOn hL.continuous.continuousOn
     (fun z _ => by simp [N]) s w hw
-  change _=(s:ℂ)*deriv L w at h
-  rw [h,hder]
-  ring
+  change Real.circleAverage (fun z => r90_kernel s w z*z^(k+1)) 0 1 = (s:ℂ)*deriv L w at h
+  rw [hder] at h
+  simpa only [mul_assoc] using h
 
 /-- Negative modes and the constant mode vanish, including at w=0. -/
 theorem r101_nonpositive_monomial (s : ℝ) (w : ℂ) (k : ℕ)
@@ -36,7 +36,7 @@ theorem r101_nonpositive_monomial (s : ℝ) (w : ℂ) (k : ℕ)
   have hL : Differentiable ℂ L := by unfold L; fun_prop
   have hN : Differentiable ℂ N := by unfold N; fun_prop
   have hg : ContinuousOn g (sphere (0:ℂ) 1) := by
-    apply (hN.continuous.comp_continuousOn _)
+    apply hN.continuous.comp_continuousOn
     apply continuousOn_id.inv₀
     intro z hz
     change z≠0

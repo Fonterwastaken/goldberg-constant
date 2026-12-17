@@ -9,6 +9,7 @@ on:
       - 'research/check_r111_full_projection.py'
       - 'research/check_r112_target_budgets.py'
       - 'research/check_r114_polynomial.py'
+      - 'research/check_r115_integer.py'
       - '.github/workflows/r111-numerics.yml'
   workflow_dispatch:
 permissions:
@@ -34,5 +35,6 @@ jobs:
           python3 research/check_r111_full_projection.py
           python3 research/check_r112_target_budgets.py
           python3 research/check_r114_polynomial.py
+          python3 research/check_r115_integer.py
           python3 research/check_r109_g8_projection.py
           python3 research/check_r110_laurent.py

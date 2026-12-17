@@ -55,7 +55,9 @@ theorem r81_reflected_equation (F μ : ℂ → ℂ) (z : ℂ) (hz : z≠0)
     rw [map_neg,map_inv₀,map_pow,Complex.conj_conj]
     field_simp [hz,hc] <;> ring
   change dzbar (fun w => r81_J ((F ∘ r81_J) w)) z = μ z * dz (fun w => r81_J ((F ∘ r81_J) w)) z
-  rw [dzbar_comp hD hL,dz_comp hD hL,hl.1,hl.2,
+  rw [dzbar_comp hD hL,dz_comp hD hL]
+  simp only [Function.comp_apply]
+  rw [hl.1,hl.2,
     dz_comp hJ hF,dzbar_comp hJ hF,hj.1,hj.2]
   simp only [zero_mul,zero_add,map_mul,hμ]
   rw [hs]

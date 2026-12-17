@@ -24,7 +24,7 @@ theorem r90_kernel_norm (s : ℝ) (w z : ℂ)
   rw [r90_kernel,norm_div,norm_mul,norm_pow,Complex.norm_real,Real.norm_eq_abs,
     abs_of_nonneg hs,hz,mul_one,poissonKernel_def]
   simp only [sub_zero,one_pow]
-  field_simp [h0.ne',hd]
+  field_simp [h0.ne',hd] <;> simp [hz]
 
 theorem r90_circleAverage_norm_le (f : ℂ → ℂ) :
     ‖Real.circleAverage f 0 1‖≤Real.circleAverage (fun z => ‖f z‖) 0 1 := by
@@ -41,7 +41,7 @@ theorem r90_kernel_average (s : ℝ) (w : ℂ) (hs : 0≤s) (hw : ‖w‖<1) :
       s/(1-‖w‖^2) := by
   have hw' : w∈ball (0:ℂ) 1 := by simpa [mem_ball,dist_zero_right] using hw
   have hconst : DiffContOnCl ℂ (fun _ : ℂ => (1:ℂ)) (ball (0:ℂ) 1) :=
-    (differentiableOn_const : DifferentiableOn ℂ (fun _ : ℂ => (1:ℂ))
+    (differentiableOn_const (1:ℂ) : DifferentiableOn ℂ (fun _ : ℂ => (1:ℂ))
       (closedBall (0:ℂ) 1)).mono closure_ball_subset_closedBall |>.diffContOnCl
   have hpoisson := hconst.circleAverage_poissonKernel_smul hw'
   have hpi : Real.circleAverage (poissonKernel 0 w) 0 1=1 := by
@@ -66,8 +66,7 @@ theorem r90_kernel_average (s : ℝ) (w : ℂ) (hs : 0≤s) (hw : ‖w‖<1) :
       have hz' : ‖z‖=1 := by simpa [mem_sphere,dist_zero_right] using hz
       exact r90_kernel_norm s w z hs hw hz'
     _ = (s/(1-‖w‖^2))*Real.circleAverage (poissonKernel 0 w) 0 1 := by
-      simpa only [smul_eq_mul] using
-        (Real.circleAverage_fun_smul (a := s/(1-‖w‖^2))
+      exact (Real.circleAverage_fun_smul (a := s/(1-‖w‖^2))
           (f := poissonKernel 0 w) (c := (0:ℂ)) (R := (1:ℝ)))
     _ = _ := by rw [hpi,mul_one]
 
@@ -88,6 +87,7 @@ theorem r90_project_error (e : ℂ → ℂ) (s C : ℝ) (w : ℂ)
     apply sub_ne_zero.mpr
     intro h
     have hh : ‖z‖=1 := by simpa [mem_sphere,dist_zero_right] using hz
+    change z=w at h
     rw [h] at hh
     linarith
   have hf : ContinuousOn (fun z => ‖r90_kernel s w z*e z‖) (sphere (0:ℂ) 1) :=
@@ -189,6 +189,7 @@ theorem r90_log_derivative_projection (g L N : ℂ → ℂ)
       intro z hz
       have hn : ‖z‖=1 := by simpa [mem_sphere,dist_zero_right] using hz
       intro h
+      change z-v=0 at h
       rw [sub_eq_zero.mp h] at hn
       linarith
     have hLc := hL.continuousOn.mono sphere_subset_closedBall
@@ -197,6 +198,7 @@ theorem r90_log_derivative_projection (g L N : ℂ → ℂ)
       · apply continuousOn_id.inv₀
         intro z hz
         have hn : ‖z‖=1 := by simpa [mem_sphere,dist_zero_right] using hz
+        change z≠0
         exact norm_ne_zero_iff.mp (by rw [hn]; norm_num)
       · intro z hz
         have hn : ‖z‖=1 := by simpa [mem_sphere,dist_zero_right] using hz
@@ -206,10 +208,16 @@ theorem r90_log_derivative_projection (g L N : ℂ → ℂ)
         _=Real.circleAverage (fun z => k z*L z+k z*N z⁻¹) 0 1 := by
           apply Real.circleAverage_congr_sphere
           intro z hz
+          change k z*g z=k z*L z+k z*N z⁻¹
           rw [hdec z (by simpa using hz),mul_add]
         _=L v+N 0 := by
-          rw [Real.circleAverage_fun_add ((hk.mul hLc).circleIntegrable (by norm_num))
-            ((hk.mul hNc).circleIntegrable (by norm_num))]
+          have hsum := Real.circleAverage_fun_add
+            ((hk.mul hLc).circleIntegrable (by norm_num))
+            ((hk.mul hNc).circleIntegrable (by norm_num))
+          change Real.circleAverage (fun z => k z*L z+k z*N z⁻¹) 0 1 =
+            Real.circleAverage (fun z => k z*L z) 0 1+
+              Real.circleAverage (fun z => k z*N z⁻¹) 0 1 at hsum
+          rw [hsum]
           exact congrArg₂ (·+·) (r90_positive_projection L v hL hv)
             (r90_negative_projection N v hN hv)
     have h2 : CircleIntegrable (fun z => (2:ℂ) • (k z*g z)) 0 1 :=

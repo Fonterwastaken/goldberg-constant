@@ -1,0 +1,9 @@
+# R108 — G8 signed target interval bridge
+
+The actual nonzero target coefficients are real and satisfy the DFT65_32 box and the analytic envelope in R85. Intersect both enclosures before signed multiplication. For a real product use all four endpoint products; for D(n,k)-alpha D(n-1,k) subtract the product interval BEFORE taking its absolute value. Here alpha=A1/3, D(0,1)=3, D(0,k)=0 otherwise, and D outside [-10,10] is zero. In particular K(1,1)=A1-(A1/3)*3=0 exactly, and K(11,k)=-(A1/3)*10^k*A10 must not be dropped.
+
+On each of the four R106 closed mean intervals apply the R107 rational upper exponential (including negative arguments) to the signed interval. The independent exact BigInt replay on the live DFT65_32 source evaluated 840 D and 880 K bounds, all 4 exact cancellation checks and 40 nonzero endpoint checks. For 838 D and 874 K entries, the 16-term upper ceiling equals the 32-term certified lower ceiling at scale 10^12. The remaining 8 entries differ by at most 6 scaled units. The repository Python regression reproduces this calculation but has not yet been observed in CI.
+
+R108G8SignedBoxes.lean supplies seven candidate lemmas: signed scalar multiplication, four-corner product, actual coefficient intersection, exact cancellation, endpoint, signed difference, and phase modulus. They still require kernel verification. The phase envelopes and the R104 integer recurrence still need a fully formal finite instantiation; no new unconditional cap is asserted. The old R105 conditional cap is unchanged.
+
+R107 strict run 50132023251 was pending at inspection; R104 strict 50128412452 was running, R106 active audit 50130968817 running, R104 active audit failed. To avoid replacing pending main runs, this revision is on a separate research branch with a branch-specific strict CI trigger. No full mathematical gate or publication gate has closed.

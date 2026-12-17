@@ -66,8 +66,9 @@ theorem r90_kernel_average (s : ℝ) (w : ℂ) (hs : 0≤s) (hw : ‖w‖<1) :
       have hz' : ‖z‖=1 := by simpa [mem_sphere,dist_zero_right] using hz
       exact r90_kernel_norm s w z hs hw hz'
     _ = (s/(1-‖w‖^2))*Real.circleAverage (poissonKernel 0 w) 0 1 := by
-      exact (Real.circleAverage_fun_smul (a := s/(1-‖w‖^2))
-          (f := poissonKernel 0 w) (c := (0:ℂ)) (R := (1:ℝ)))
+      change Real.circleAverage (fun z => (s/(1-‖w‖^2)) • poissonKernel 0 w z) 0 1 =
+        (s/(1-‖w‖^2)) • Real.circleAverage (poissonKernel 0 w) 0 1
+      exact Real.circleAverage_fun_smul
     _ = _ := by rw [hpi,mul_one]
 
 /-- Direct bound for the actual error function, rather than a

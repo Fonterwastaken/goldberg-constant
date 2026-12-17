@@ -38,8 +38,10 @@ theorem r103_poisson_split (g L N : ℂ → ℂ) (w : ℂ)
     exact Complex.continuous_re.comp_continuousOn (continuousOn_herglotzRieszKernel_sphere hw)
   have hcL : ContinuousOn L (sphere (0:ℂ) 1) := hL.continuousOn.mono sphere_subset_closedBall
   have hcN := r103_inv_on_sphere N hN
-  have hL' := (hL.mono closure_ball_subset_closedBall).diffContOnCl
-  have hN' := (hN.mono closure_ball_subset_closedBall).diffContOnCl
+  have hL' : DiffContOnCl ℂ L (ball (0:ℂ) 1) :=
+    (hL.mono closure_ball_subset_closedBall).diffContOnCl
+  have hN' : DiffContOnCl ℂ N (ball (0:ℂ) 1) :=
+    (hN.mono closure_ball_subset_closedBall).diffContOnCl
   have hwc : conj w∈ball (0:ℂ) 1 := by
     simpa [mem_ball,dist_zero_right,Complex.norm_conj] using hw
   have hLp : Real.circleAverage (fun z => p z • L z) 0 1=L w := by
@@ -70,7 +72,7 @@ theorem r103_poisson_split (g L N : ℂ → ℂ) (w : ℂ)
   have hi : CircleIntegrable (fun z => p z • g z) 0 1 := (hp.smul hg).circleIntegrable (by norm_num)
   have he := Complex.reCLM.circleAverage_comp_comm hi
   rw [hsplit] at he
-  simpa [Function.comp_def,Complex.smul_re,p] using he
+  simpa [Function.comp_def,Complex.smul_re,smul_eq_mul,p] using he
 
 /-- The subtracted Cauchy functional isolates precisely the part
 bounded by the signed finite G8 polynomial certificate. -/
@@ -97,8 +99,13 @@ theorem r103_joint_functional (g L N : ℂ → ℂ) (w c : ℂ)
         change k z*g z=k z*L z+k z*N z⁻¹
         rw [hdec z (by simpa using hz),mul_add]
       _ = _ := by
-        rw [Real.circleAverage_fun_add ((hk.mul hLc).circleIntegrable (by norm_num))
-          ((hk.mul hNc).circleIntegrable (by norm_num))]
+        have hsum := Real.circleAverage_fun_add
+          ((hk.mul hLc).circleIntegrable (by norm_num))
+          ((hk.mul hNc).circleIntegrable (by norm_num))
+        change Real.circleAverage (fun z => k z*L z+k z*N z⁻¹) 0 1 =
+          Real.circleAverage (fun z => k z*L z) 0 1+
+            Real.circleAverage (fun z => k z*N z⁻¹) 0 1 at hsum
+        rw [hsum]
         exact congrArg₂ (·+·) (r90_positive_projection L w hL hw)
           (r90_negative_projection N w hN hw)
   have h1 : CircleIntegrable (fun z => k z*g z) 0 1 := (hk.mul hg).circleIntegrable (by norm_num)

@@ -96,8 +96,9 @@ theorem r36_three_stationary_cancelled (u v w l m n t : ℂ) (r : ℝ)
   have hcross : η*((t-a)*P ((r:ℂ)^2*t)-
       (r:ℂ)^4*((r:ℂ)^2*t-a)*P t)=0 := by
     have h' : η*(t-a)/P t = ((r:ℂ)^4*(η*((r:ℂ)^2*t-a)))/P ((r:ℂ)^2*t) := by
-      rw [mul_div_assoc]
-      exact hQ
+      calc
+        _ = (r:ℂ)^4*(η*((r:ℂ)^2*t-a)/P ((r:ℂ)^2*t)) := hQ
+        _ = _ := (mul_div_assoc _ _ _).symm
     have hc := (div_eq_div_iff hP1 hP2).mp h'
     linear_combination hc
   have hzero := (mul_eq_zero.mp hcross).resolve_left hη

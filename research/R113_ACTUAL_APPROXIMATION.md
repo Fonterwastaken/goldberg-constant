@@ -1,0 +1,7 @@
+# R113 — actual target approximation from the paired bounds
+
+Use B(j)=actual target Fourier coefficient times the same complex mean phase and unit-circle phase, W(j)=norm(B(j))*exp(0.26*|j|), T(j)=norm(B(j))*2*(0.26*|j|)^11/11!. For j != 0 the all-mode envelope is W(j) <= 640*(0.38)^|j|, using R105 decay and R112 phase bound. The finite pair bounds come from the R112 tables. Both finite error sums have zero contribution at j=0, irrespective of the imaginary part of the mean log coefficient. The complement of [-10,10] is split into the six pairs 11..16 and the single paired geometric tail starting at 17. This uses the R96 signed-series pairing and the exact complementary HasSum identity, rather than a new independent assumption on a tail.
+
+R113ActualApproximation.lean provides seven candidate declarations, culminating in r113_actual_approximation: the same actual target series admits the R105 uniform residual 2338/10^6 given the actual strip/source bounds and R85 coefficient boxes. No independent weighted, tail or Taylor budget in the concluding theorem statement. Kernel acceptance pending, including the subtype/tsum bookkeeping and casts. No closed G8 gate claimed. Next: identify the actual Taylor expression with the R110/R112 Laurent polynomial and instantiate the signed and positive certificate in Lean. Global geometry and minimizer obligations remain.
+
+R112 exact arithmetic CI 50140253467 passed; strict R108 still running, R112 strict pending when inspected. No new arithmetic precision pursued. Changes cumulative on the research branch, not main.

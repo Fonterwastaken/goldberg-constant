@@ -70,10 +70,12 @@ theorem r103_joint_square_mean (w c : ℂ) (hw : ‖w‖<1) :
     continuousOn_const.mul (Complex.continuous_im.comp_continuousOn hq)
   have hqre : Real.circleAverage (fun z => (q z).re) 0 1=0 := by
     have h := Complex.reCLM.circleAverage_comp_comm hi
+    change _ = Complex.reCLM (Real.circleAverage (r103_q w) 0 1) at h
     rw [r103_q_mean w hw] at h
     simpa [Function.comp_def] using h
   have hqim : Real.circleAverage (fun z => (q z).im) 0 1=0 := by
     have h := Complex.imCLM.circleAverage_comp_comm hi
+    change _ = Complex.imCLM (Real.circleAverage (r103_q w) 0 1) at h
     rw [r103_q_mean w hw] at h
     simpa [Function.comp_def] using h
   have hd0 : Real.circleAverage d 0 1=0 := by
@@ -94,10 +96,10 @@ theorem r103_joint_square_mean (w c : ℂ) (hw : ‖w‖<1) :
       exact hnorm z
     _ = Real.circleAverage a 0 1+Real.circleAverage b 0 1-
           Real.circleAverage d 0 1-Real.circleAverage e 0 1 := by
-      rw [Real.circleAverage_fun_sub ((ha.add hb).sub hd).circleIntegrable'
-        he.circleIntegrable',
-        Real.circleAverage_fun_sub (ha.add hb).circleIntegrable' hd.circleIntegrable',
-        Real.circleAverage_fun_add ha.circleIntegrable' hb.circleIntegrable']
+      rw [Real.circleAverage_fun_sub (((ha.add hb).sub hd).circleIntegrable (by norm_num))
+        (he.circleIntegrable (by norm_num)),
+        Real.circleAverage_fun_sub ((ha.add hb).circleIntegrable (by norm_num)) (hd.circleIntegrable (by norm_num)),
+        Real.circleAverage_fun_add (ha.circleIntegrable (by norm_num)) (hb.circleIntegrable (by norm_num))]
     _ = _ := by
       rw [hd0,he0,sub_zero,sub_zero]
       change Real.circleAverage (fun z => ‖r103_q w z‖^2) 0 1+

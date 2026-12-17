@@ -57,8 +57,12 @@ theorem r81_reflected_equation (F μ : ℂ → ℂ) (z : ℂ) (hz : z≠0)
   change dzbar (fun w => r81_J ((F ∘ r81_J) w)) z = μ z * dz (fun w => r81_J ((F ∘ r81_J) w)) z
   rw [dzbar_comp hD hL,dz_comp hD hL]
   simp only [Function.comp_apply]
-  rw [hl.1,hl.2,
-    dz_comp hJ hF,dzbar_comp hJ hF,hj.1,hj.2]
+  rw [hl.1,hl.2]
+  have hdz := dz_comp hJ hF
+  have hdb := dzbar_comp hJ hF
+  change dz (F ∘ r81_J) z = _ at hdz
+  change dzbar (F ∘ r81_J) z = _ at hdb
+  rw [hdz,hdb,hj.1,hj.2]
   simp only [zero_mul,zero_add,map_mul,hμ]
   rw [hs]
   calc

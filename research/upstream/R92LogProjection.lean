@@ -58,7 +58,8 @@ theorem r92_actual_log_split (f H J : ℂ → ℂ) (a b : ℂ) (R h : ℝ)
       · exact (differentiableOn_const _).mul
           (hZ.differentiableOn.inv (fun w _ => hZ0 w))
       · intro w hw
-        simpa [div_eq_mul_inv] using hm w hw
+        change (v/(R:ℂ))*(Z w)⁻¹∈disk
+        exact (div_eq_mul_inv (v/(R:ℂ)) (Z w)) ▸ hm w hw
     exact hd₁.add (((hd₂ a (fun w hw => (hmap w hw).2.1)).add
       (hd₂ b (fun w hw => (hmap w hw).2.2))).add_const _)
   have he (w : ℂ) (hw : w∈goldberg_horizStrip h) :
@@ -73,9 +74,11 @@ theorem r92_actual_log_split (f H J : ℂ → ℂ) (a b : ℂ) (R h : ℝ)
       have he : Real.exp (2*Real.log R)=R^2 := by
         rw [show (2*Real.log R:ℝ)=((2:ℕ):ℝ)*Real.log R by norm_num,Real.exp_nat_mul,Real.exp_log hR]
       rw [he,Complex.ofReal_pow]
-    dsimp [Q,L,N₀]
+    change f ((R:ℂ)*Z w)/(Z w)^2 = Complex.exp (G ((R:ℂ)*Z w)+(B ((a/(R:ℂ))*(Z w)⁻¹)+B ((b/(R:ℂ))*(Z w)⁻¹)+((2*Real.log R:ℝ):ℂ)))
     rw [Complex.exp_add,Complex.exp_add,Complex.exp_add,hGe _ hm.1,
       hBe _ hma,hBe _ hmb,hRexp,hfac _ hm.1]
+    simp only [Pi.sub_apply]
+    change ((R:ℂ)*Z w-a)*((R:ℂ)*Z w-b)*H ((R:ℂ)*Z w)/(Z w)^2 = _
     field_simp [hRn,hZ0 w] <;> ring
   have h0 : (0:ℂ)∈goldberg_horizStrip h := by
     change -h<(0:ℂ).im ∧ (0:ℂ).im<h
@@ -204,6 +207,7 @@ theorem r92_actual_g1_projection (c : Configuration) (H J : ℂ → ℂ)
     · apply continuousOn_id.inv₀
       intro z hz
       have h : ‖z‖=1 := by simpa [mem_sphere,dist_zero_right] using hz
+      change z≠0
       exact norm_ne_zero_iff.mp (by rw [h]; norm_num)
     · intro z hz
       have h : ‖z‖=1 := by simpa [mem_sphere,dist_zero_right] using hz

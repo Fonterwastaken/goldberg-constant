@@ -59,7 +59,7 @@ actual source configuration supplies an actual degree-one map and
 a strip-width inequality in the original radius. -/
 theorem r85_axis_source (c : Configuration) (r b a L k m : ℝ)
     (hr : 0<r) (hr1 : r<1)
-    (ha : 0<a) (hL : 0<L) (hm : 0<m)
+    (ha : 0<a) (hL : 0<L) (hm : 0 < m)
     (hdet : k^2-m^2*a^2=1) (hex : Real.exp L=(k+m*a)^2)
     (G : ℂ → ℂ)
     (hG : DifferentiableOn ℂ G (goldberg_horizStrip (r73_sourceH r)))

@@ -28,6 +28,9 @@ theorem r45_polynomial_log_deriv (s : Finset ℂ) (k : ℂ → ℕ) (z : ℂ)
       have h2 := (zeroPolynomial_diff s k z).hasDerivAt
       have hd := (h1.mul h2).deriv
       simp only [id_eq,mul_one] at hd
+      change deriv (fun x => (x-a)^k a*zeroPolynomial s k x) z =
+        (k a:ℂ)*(z-a)^(k a-1)*zeroPolynomial s k z+
+        (z-a)^k a*deriv (zeroPolynomial s k) z at hd
       rw [he,hd,Finset.sum_insert ha,← ih hzs]
       have hpow : (k a:ℂ)*(z-a)^(k a-1)*(z-a) = (k a:ℂ)*(z-a)^k a := by
         cases hk : k a with
@@ -124,7 +127,11 @@ theorem r45_configuration_zero_contour (c : Configuration) (r R : ℝ)
     apply continuousOn_const.div (continuous_id.sub continuous_const).continuousOn
     intro z hz
     have hzn : ‖z‖=R := by simpa [mem_sphere,dist_zero_right] using hz
-    exact sub_ne_zero.mpr (fun he => (not_lt_of_ge (by rw [← he]; exact hzn.ge)) (hmarks a ha))
+    apply sub_ne_zero.mpr
+    intro he
+    change z=a at he
+    rw [he] at hzn
+    exact (not_lt_of_ge hzn.ge) (hmarks a ha)
   have hlogcont := hlog.continuousOn.mono (sphere_subset_closedBall.trans hsub)
   calc
     _ = ∮ z in C(0,R), (∑ a ∈ c.zeros,(c.zeroOrder a:ℂ)/(z-a))+deriv H z/H z := by
@@ -144,8 +151,12 @@ theorem r45_configuration_zero_contour (c : Configuration) (r R : ℝ)
       rw [hd,hfac z hzd,← r45_polynomial_log_deriv c.zeros c.zeroOrder z hzs]
       field_simp [hp,hh] <;> ring
     _ = _ := by
-      rw [circleIntegral.integral_add (hsumcont.circleIntegrable hR0.le)
-        (hlogcont.circleIntegrable hR0.le),
+      have hsum := circleIntegral.integral_add (hsumcont.circleIntegrable hR0.le)
+        (hlogcont.circleIntegrable hR0.le)
+      change (∮ z in C(0,R), (∑ a ∈ c.zeros,(c.zeroOrder a:ℂ)/(z-a))+deriv H z/H z) =
+        (∮ z in C(0,R), ∑ a ∈ c.zeros,(c.zeroOrder a:ℂ)/(z-a))+
+        (∮ z in C(0,R), deriv H z/H z) at hsum
+      rw [hsum,
         r45_marked_sum_contour c.zeros c.zeroOrder R hR0.le hmarks,
         r45_zero_free_contour H R hR0.le hR1 hHd hH0,add_zero]
       rfl

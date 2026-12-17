@@ -16,7 +16,7 @@ theorem r79_phase_real (n : ℤ) (x : ℝ) :
     simp [Complex.mul_re,Complex.mul_im]
   have him : z.im=-(2*Real.pi*(n:ℝ)*x) := by
     dsimp [z]
-    simp [Complex.mul_re,Complex.mul_im] <;> ring
+    norm_num [Complex.mul_re,Complex.mul_im] <;> ring
   change (Complex.exp z).re=_
   rw [Complex.exp_re,hre,Real.exp_zero,one_mul,him,Real.cos_neg]
 
@@ -65,7 +65,9 @@ theorem r79_dft_half_real (U : ℝ → ℝ) (hs : ∀ x : ℝ,U (1-x)=U x)
     rw [hc]
   have h32 : (32:ℂ)=((32:ℝ):ℂ) := by norm_num
   rw [h32,Complex.div_ofReal_re]
+  change Complex.reAddGroupHom (∑ j∈Finset.range 32, (U ((j:ℝ)/32):ℂ)*r55_phase (n:ℤ) ((j:ℝ)/32))/32 = _
   rw [map_sum (Complex.reAddGroupHom)]
+  simp only [Complex.reAddGroupHom_apply]
   simp only [Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]
   change (∑ j∈Finset.range 32,v j)/32=_
   rw [r79_half_sum v hp]

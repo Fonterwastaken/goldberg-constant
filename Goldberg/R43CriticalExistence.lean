@@ -166,6 +166,7 @@ theorem r43_critical_exists (f H : ℂ → ℂ) (a b : ℂ) (R : ℝ)
   have hder := (((h1.mul h2).mul hHdiff.hasDerivAt).congr_of_eventuallyEq hlocal).deriv
   refine ⟨d,hd,?_⟩
   rw [hder]
+  simp only [Pi.mul_apply]
   have hn := hH0 d hdd
   have hh : ((1*(d-b)+(d-a)*1)*H d+(d-a)*(d-b)*deriv H d) = G d*H d := by
     dsimp [G,P]

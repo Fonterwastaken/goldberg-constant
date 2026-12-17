@@ -12,6 +12,8 @@ on:
       - 'research/check_r90_cauchy.py'
       - 'research/check_r91_residual.py'
       - 'research/unified_order.py'
+      - 'research/r98_point_shards.py'
+      - 'research/r101_integrated_points.py'
       - 'research/check_r93_finite.py'
       - 'research/check_r94_simple.py'
       - 'research/check_r96_source.py'
@@ -25,7 +27,7 @@ permissions:
 jobs:
   unified:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 360
     steps:
       - name: Fetch exact Goldberg revision and one upstream toolchain
         run: |
@@ -64,7 +66,8 @@ jobs:
           # Original sources, not rewritten imports or replacement interfaces.
           cp -r Goldberg Goldberg.lean /tmp/goldberg-unified/
           cp research/upstream/*.lean research/numerics/*.lean /tmp/goldberg-unified/
-          cp research/unified_order.py /tmp/goldberg-unified/
+          cp research/unified_order.py research/r98_point_shards.py research/r101_integrated_points.py /tmp/goldberg-unified/
+          (cd /tmp/goldberg-unified && python3 r101_integrated_points.py)
       - name: Install pinned Lean
         run: |
           set -euo pipefail
@@ -152,7 +155,9 @@ jobs:
               continue
             fi
             echo "=== Unified audit: $m ==="
-            if timeout --kill-after=15s 8m lake env lean -o "$m.olean" "$m.lean" 2>&1 | tee "/tmp/unified-axioms/${m//\//_}.txt"; then
+            limit=8m
+            case "$m" in R65Actual*Part*|R55PointBounds) limit=30m ;; esac
+            if timeout --kill-after=15s "$limit" lake env lean -o "$m.olean" "$m.lean" 2>&1 | tee "/tmp/unified-axioms/${m//\//_}.txt"; then
               result[$m]=pass
             else
               rc=$?

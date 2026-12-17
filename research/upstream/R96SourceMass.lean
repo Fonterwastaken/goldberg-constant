@@ -75,7 +75,8 @@ theorem r96_pair_tsum {E : Type*} [NormedAddCommGroup E] [CompleteSpace E]
     (summable_nat_add_iff 1).2 hn
   have hneg : Summable (fun k : ℕ => f (-((k:ℤ)+1))) := by
     simpa only [Nat.cast_add,Nat.cast_one] using hm
-  rw [← tsum_nat_add_neg_add_one hf,hnat.tsum_add hneg,hnat.tsum_eq_zero_add,h0,zero_add]
+  rw [← tsum_nat_add_neg_add_one hf,hnat.tsum_add hneg,hnat.tsum_eq_zero_add]
+  simp only [Nat.cast_zero,h0,zero_add]
   rw [hp.tsum_add hm]
   simp only [Nat.cast_add,Nat.cast_one]
 

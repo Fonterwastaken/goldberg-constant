@@ -95,8 +95,11 @@ theorem r36_three_stationary_cancelled (u v w l m n t : ℂ) (r : ℝ)
   change η*(t-a)/P t = (r:ℂ)^4*(η*((r:ℂ)^2*t-a)/P ((r:ℂ)^2*t)) at hQ
   have hcross : η*((t-a)*P ((r:ℂ)^2*t)-
       (r:ℂ)^4*((r:ℂ)^2*t-a)*P t)=0 := by
-    field_simp [hP1,hP2] at hQ
-    linear_combination hQ
+    have h' : η*(t-a)/P t = ((r:ℂ)^4*(η*((r:ℂ)^2*t-a)))/P ((r:ℂ)^2*t) := by
+      rw [mul_div_assoc]
+      exact hQ
+    have hc := (div_eq_div_iff hP1 hP2).mp h'
+    linear_combination hc
   have hzero := (mul_eq_zero.mp hcross).resolve_left hη
   have hpoly (x : ℂ) : P x = 1-x*star a-η*x^2*(x-a) := by
     have hh := r21_three_blaschke_numerator u v w x hu hv hw
@@ -117,8 +120,23 @@ theorem r36_two_stationary_impossible (x t s : ℂ)
     (h3 : 1-s*t*x≠0) (h4 : 1+s*t*x≠0)
     (h : x^2/(1-t*x)+x^2/(1+t*x) =
       s^2*(x^2/(1-s*t*x)+x^2/(1+s*t*x))) : False := by
-  field_simp [h1,h2,h3,h4] at h
-  have hzero : (2:ℂ)*x^2*(1-s^2)=0 := by linear_combination h
+  have ha : 1-x*t≠0 := by simpa [mul_comm] using h1
+  have hb : 1+x*t≠0 := by simpa [mul_comm] using h2
+  have hc : 1-x*s*t≠0 := by simpa [mul_comm,mul_left_comm,mul_assoc] using h3
+  have hd : 1+x*s*t≠0 := by simpa [mul_comm,mul_left_comm,mul_assoc] using h4
+  have he : x^2*(1/(1-t*x)+1/(1+t*x)) =
+      x^2*(s^2*(1/(1-s*t*x)+1/(1+s*t*x))) := by
+    simp only [mul_add,mul_one_div]
+    linear_combination h
+  have hh := mul_left_cancel₀ (pow_ne_zero 2 hx) he
+  have hL : 1/(1-t*x)+1/(1+t*x)=2/((1-t*x)*(1+t*x)) := by
+    field_simp [h1,h2,ha,hb] <;> ring
+  have hR : 1/(1-s*t*x)+1/(1+s*t*x)=2/((1-s*t*x)*(1+s*t*x)) := by
+    field_simp [h3,h4,hc,hd] <;> ring
+  rw [hL,hR,← mul_div_assoc] at hh
+  have hcross := (div_eq_div_iff (mul_ne_zero h1 h2) (mul_ne_zero h3 h4)).mp hh
+  have hzero : (2:ℂ)*x^2*(1-s^2)=0 := by
+    linear_combination x^2*hcross
   exact (mul_ne_zero (mul_ne_zero (by norm_num) (pow_ne_zero _ hx))
     (sub_ne_zero.mpr (Ne.symm hs))) hzero
 

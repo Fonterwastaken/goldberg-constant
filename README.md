@@ -52,3 +52,7 @@ See research/R14ABC_STRUCTURE.md for cyclic-strip Fourier rigidity, core critica
 ## R14D update
 
 Candidate global G8 exclusion (all (3,2) multiplicities) by modular Fourier and Poisson–Jensen: see research/R14D_G8_JENSEN.md. Exact standard-library source archive: research/g8-jensen-certificate.zip. Reproduce by extracting and running cert_modular_exact.py then check_jensen.py. This bypasses the unfinished Clark/moduli search. G1 and the full conjecture remain unresolved; no independent review or full analytic Lean formalization.
+
+## Licensing
+
+Original project software and verification code: [Apache-2.0](LICENSE). Original project-authored research text, diagrams, and documentation for which the project controls rights: [CC BY 4.0](CONTENT-LICENSE.md). Third-party works and imported material retain their own licenses and attribution; see [NOTICE](NOTICE). Licensing is not independent validation or a publication-status change.

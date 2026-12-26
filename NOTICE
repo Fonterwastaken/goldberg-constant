@@ -1,0 +1,9 @@
+goldberg-constant
+Copyright 2026 Konrad Spyrka and project contributors.
+
+Original software and verification code are licensed under Apache-2.0, to the extent the project controls the applicable rights. Original project-authored research text, diagrams, and documentation are separately available under CC BY 4.0 as described in CONTENT-LICENSE.md.
+
+Third-party notices and scope:
+External conformal representations, published analytic inputs, Mathlib and upstream formalization material retain original rights. Original adapters and verification scripts are included only to the extent the project controls their rights.
+
+Do not remove applicable upstream notices. No license to material not controlled by the project is asserted. Existing research, validation and release limitations remain unchanged.
